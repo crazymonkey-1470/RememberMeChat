@@ -43,25 +43,90 @@ public struct ImportResult: Sendable, Equatable {
     public var plan: ImportPlan
 }
 
+/// What reading a paste gave (phase 2, section 6.3).
+public enum ImportOutcome: Sendable, Equatable {
+    /// The usual format.
+    case ok(PreparedImport)
+    /// Salvaged from a cut-off or damaged reply.
+    case partial(PreparedImport)
+    /// No JSON; built from a list or table. The person reviews every item.
+    case plainList(PreparedImport)
+    /// The AI says it has no memory of the person.
+    case refusal(aiKey: String, aiLabel: String)
+    case failure(ParseError)
+
+    public var prepared: PreparedImport? {
+        switch self {
+        case .ok(let p), .partial(let p), .plainList(let p): return p
+        case .refusal, .failure: return nil
+        }
+    }
+}
+
 public enum Importer {
-    /// Parses and cleans a paste, and resolves which AI it came from.
-    /// The reply's own `ai` wins over the AI picked on screen.
+    /// Reads, cleans and resolves a paste. The reply's own `ai` wins over the AI picked on screen.
+    public static func read(_ paste: String, pickedKey: String, pickedLabel: String,
+                            registry: ServiceRegistry = .shared) -> ImportOutcome {
+        let parsed: ParsedReply
+        switch ReplyParser.read(paste) {
+        case .failure(let error):
+            return .failure(error)
+        case .refusal(let name):
+            let (key, label) = resolve(name, pickedKey: pickedKey, pickedLabel: pickedLabel, registry: registry)
+            return .refusal(aiKey: key, aiLabel: label)
+        case .reply(let reply):
+            parsed = reply
+        }
+        let clean: CleanReply
+        do {
+            clean = try Cleanup.clean(parsed)
+        } catch {
+            // A JSON reply whose facts all went, next to refusal wording, is a refusal.
+            if error == .zeroFacts, ReplyParser.isRefusal(ReplyParser.normalize(paste)) {
+                let (key, label) = resolve(parsed.ai, pickedKey: pickedKey, pickedLabel: pickedLabel, registry: registry)
+                return .refusal(aiKey: key, aiLabel: label)
+            }
+            return .failure(error)
+        }
+        let (key, label) = resolve(clean.aiName, pickedKey: pickedKey, pickedLabel: pickedLabel, registry: registry)
+        let prepared = PreparedImport(aiKey: key, aiLabel: label, pickedKey: pickedKey, pickedLabel: pickedLabel,
+                                      reply: clean, rawText: Cleanup.redactSecrets(paste))
+        switch clean.shape {
+        case .json: return .ok(prepared)
+        case .salvaged: return .partial(prepared)
+        case .plainList: return .plainList(prepared)
+        }
+    }
+
+    /// `read`, throwing instead of returning a refusal or failure (a refusal throws `.zeroFacts`).
     public static func prepare(_ paste: String, pickedKey: String, pickedLabel: String,
                                registry: ServiceRegistry = .shared) throws(ParseError) -> PreparedImport {
-        let parsed = try ReplyParser.parse(paste)
-        let clean = try Cleanup.clean(parsed)
-        var key = pickedKey
-        var label = pickedLabel
-        if let name = clean.aiName {
-            let matched = registry.match(name)
-            // A reply naming an unknown AI while "Other" was picked keeps the picked name.
-            if !(matched.key.hasPrefix("other:") && pickedKey.hasPrefix("other:")) {
-                key = matched.key
-                label = matched.label
-            }
+        switch read(paste, pickedKey: pickedKey, pickedLabel: pickedLabel, registry: registry) {
+        case .ok(let p), .partial(let p), .plainList(let p): return p
+        case .refusal: throw .zeroFacts
+        case .failure(let error): throw error
         }
-        return PreparedImport(aiKey: key, aiLabel: label, pickedKey: pickedKey, pickedLabel: pickedLabel,
-                              reply: clean, rawText: Cleanup.redactSecrets(paste))
+    }
+
+    /// The AI a name means. A name the registry doesn't know, while "Other" was picked, keeps the picked name.
+    static func resolve(_ name: String?, pickedKey: String, pickedLabel: String,
+                        registry: ServiceRegistry) -> (key: String, label: String) {
+        guard let name else { return (pickedKey, pickedLabel) }
+        let matched = registry.match(name)
+        if matched.key.hasPrefix("other:") && pickedKey.hasPrefix("other:") { return (pickedKey, pickedLabel) }
+        return (matched.key, matched.label)
+    }
+
+    /// The refusal message (exact wording from the brief).
+    public static func refusalMessage(aiKey: String, aiLabel: String, registry: ServiceRegistry = .shared) -> String {
+        let memory = registry.isKnown(aiKey) ? registry.info(for: aiKey).controls.memory : ""
+        let place = memory.isEmpty ? "its settings" : memory
+        return "\(aiLabel) says it doesn't have a memory of you. Turn on memory in \(aiLabel) (\(place)), or chat with it a little first, then try again."
+    }
+
+    /// The template-only message.
+    public static func templateMessage(aiLabel: String) -> String {
+        "\(aiLabel) sent back the blank template instead of facts. Paste the prompt again in a new chat."
     }
 }
 

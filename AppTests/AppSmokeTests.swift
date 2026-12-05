@@ -59,7 +59,7 @@ final class LaunchOptionsTests: XCTestCase {
     func testParsesEveryArgument() {
         let o = LaunchOptions.parse(["RememberMeChat", "-RMCResetState", "YES", "-RMCSample", "YES", "-RMCGradeSample", "YES",
                                      "-RMCScreen", "request-compose", "-RMCMotion", "NO", "-RMCJurisdiction", "us-nj",
-                                     "-RMCDebugBoxes", "YES"])
+                                     "-RMCDebugBoxes", "YES", "-RMCPasteFixture", "01-clean-fenced"])
         XCTAssertTrue(o.resetState)
         XCTAssertTrue(o.sample)
         XCTAssertTrue(o.gradeSample)
@@ -67,6 +67,7 @@ final class LaunchOptionsTests: XCTestCase {
         XCTAssertEqual(o.motion, false)
         XCTAssertEqual(o.jurisdiction, "us-nj")
         XCTAssertTrue(o.debugBoxes)
+        XCTAssertEqual(o.pasteFixture, "01-clean-fenced")
     }
 
     func testDefaultsAndUnknownScreens() {
@@ -84,7 +85,7 @@ final class LaunchOptionsTests: XCTestCase {
         for name in LaunchOptions.screens {
             XCTAssertEqual(LaunchOptions.parse(["-RMCScreen", name]).screen, name)
         }
-        XCTAssertEqual(LaunchOptions.screens.count, 16)
+        XCTAssertEqual(LaunchOptions.screens.count, 17)
     }
 }
 
@@ -220,5 +221,52 @@ final class ShieldTests: XCTestCase {
         Shield.shared.update(model: model)
         XCTAssertNil(Shield.shared.window)
         XCTAssertEqual(window?.isHidden, true)
+    }
+}
+
+/// Phase 2, 6.3: the review screen's wording.
+final class ReviewTextTests: XCTestCase {
+    func item(_ paste: String, chip: String = "chatgpt", label: String = "ChatGPT") throws -> ReviewItem {
+        try XCTUnwrap(ReviewItem(Importer.read(paste, pickedKey: chip, pickedLabel: label)))
+    }
+
+    func testUsualReply() throws {
+        let i = try item(SamplePerson.replies().first { $0.key == "chatgpt" }!.text)
+        XCTAssertEqual(i.kind, .usual)
+        XCTAssertEqual(ReviewSheet.summary(i), "7 facts from ChatGPT")
+        XCTAssertEqual(ReviewSheet.banners(i, registry: .shared), [])
+        XCTAssertEqual(ReviewSheet.notes(i.prepared.reply), [])
+    }
+
+    func testNotesAndHasMore() throws {
+        let paste = #"{"ai": "Claude", "complete": false, "facts": [{"text": "Likes jazz"}, {"text": "likes jazz."}, {"text": "Password is hunter2"}]}"#
+        let i = try item(paste, chip: "claude", label: "Claude")
+        XCTAssertEqual(ReviewSheet.summary(i), "1 fact from Claude")
+        XCTAssertEqual(ReviewSheet.notes(i.prepared.reply),
+                       ["Skipped 1 item that looked like a password, key or account number.", "Merged 1 repeat"])
+        XCTAssertEqual(ReviewSheet.banners(i, registry: .shared),
+                       ["Claude has more. Type continue in that chat, then paste the next reply here."])
+    }
+
+    func testPartialAndPlainListBanners() throws {
+        let cut = try item("```json\n{\"ai\": \"ChatGPT\", \"facts\": [{\"text\": \"Likes jazz\"}, {\"text\": \"Plays ch")
+        XCTAssertEqual(cut.kind, .partial)
+        XCTAssertEqual(ReviewSheet.banners(cut, registry: .shared),
+                       ["ChatGPT's reply was cut off, so only the complete items are listed. ChatGPT has more. Type continue in that chat, then paste the next reply here."])
+        let damaged = try item(#"{"facts": [{"text": "Likes jazz"}, {"text": "Plays chess"} "complete": true"#)
+        XCTAssertEqual(damaged.kind, .partial)
+        XCTAssertEqual(ReviewSheet.banners(damaged, registry: .shared), ["Part of this reply was damaged, so check each item before adding."])
+        let list = try item("I can't remember past chats, but here:\n- Likes jazz\n- Plays chess", chip: "claude", label: "Claude")
+        XCTAssertEqual(list.kind, .plainList)
+        let banners = ReviewSheet.banners(list, registry: .shared)
+        XCTAssertEqual(banners.count, 2)
+        XCTAssertTrue(banners[0].hasPrefix("Claude says it doesn't have a memory of you."))
+        XCTAssertEqual(banners[1], "This reply wasn't in the usual format, so check each item before adding.")
+    }
+
+    func testFailureMessages() {
+        XCTAssertEqual(AddAIScreen.message(for: .templateOnly, ai: "Gemini"),
+                       "Gemini sent back the blank template instead of facts. Paste the prompt again in a new chat.")
+        XCTAssertTrue(AddAIScreen.message(for: .noJSON, ai: "Grok").hasPrefix("That doesn't look like the reply."))
     }
 }

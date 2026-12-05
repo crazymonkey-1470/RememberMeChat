@@ -1,0 +1,36 @@
+```json
+{
+  "rmc": "0.1",
+  "ai": "ChatGPT",
+  "facts": [
+    {
+      "text": "1. Likes jazz",
+      "category": "other",
+      "scope": "personal",
+      "basis": "stated",
+      "source": "past_chats"
+    },
+    {
+      "text": "- Plays chess",
+      "category": "other",
+      "scope": "personal",
+      "basis": "stated",
+      "source": "past_chats"
+    },
+    {
+      "text": "• Reads sci-fi",
+      "category": "other",
+      "scope": "personal",
+      "basis": "stated",
+      "source": "past_chats"
+    },
+    {
+      "text": "Ran 5k - twice",
+      "category": "other",
+      "scope": "personal",
+      "basis": "stated",
+      "source": "past_chats"
+    }
+  ]
+}
+```

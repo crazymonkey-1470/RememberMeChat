@@ -42,5 +42,7 @@ shot 15-rights          -RMCSample YES -RMCJurisdiction us-nj -RMCScreen rights
 shot 16-report-card     -RMCSample YES -RMCGradeSample YES -RMCJurisdiction us-nj -RMCScreen report-card
 shot 17-map-large-text  -RMCSample YES -RMCScreen map -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 shot 18-about-troubleshooting -RMCSample YES -RMCScreen about
+shot 19-review           -RMCScreen review -RMCPasteFixture 01-clean-fenced
+shot 20-review-plain-list -RMCScreen review -RMCPasteFixture 42-bulleted-list
 xcrun simctl terminate "$DEV" "$BUNDLE_ID" >/dev/null 2>&1 || true
 exit $fail

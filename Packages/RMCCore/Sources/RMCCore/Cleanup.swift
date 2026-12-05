@@ -23,29 +23,45 @@ public struct CleanReply: Sendable, Equatable {
     public var skippedSecrets: Int
     /// Facts ignored past the per-import cap.
     public var overCap: Int
+    /// Facts dropped because the same fact came earlier in the same paste.
+    public var mergedRepeats: Int = 0
+    /// Template wording ("<short phrase>") dropped.
+    public var droppedPlaceholders: Int = 0
+    public var shape: ReplyShape = .json
+    /// The reply also says the AI has no memory of the person.
+    public var refusalNoted = false
+
+    /// Only the first 2,000 facts are kept.
+    public var capped: Bool { overCap > 0 }
 }
 
 public enum Cleanup {
     public static let maxFactsPerImport = 2000
     public static let maxTextLength = 200
 
-    /// Validates and cleans a parsed reply. Throws `.broken` for an unsupported format version
-    /// and `.zeroFacts` when nothing usable is left.
+    /// Validates and cleans a parsed reply (text cleanup v2, phase 2 section 6.2). Throws `.broken` for
+    /// an unsupported format version and `.zeroFacts` when nothing usable is left.
     public static func clean(_ reply: ParsedReply) throws(ParseError) -> CleanReply {
         if let rmc = reply.rmc?.trimmingCharacters(in: .whitespaces), !rmc.isEmpty, !rmc.hasPrefix("0.") {
             throw .broken
         }
         var facts: [CleanFact] = []
-        var skipped = 0
+        var seen = Set<String>()
+        var skipped = 0, repeats = 0, placeholders = 0
         for raw in reply.facts {
-            guard let text = cleanText(raw.text ?? "") else { continue }
+            let untangled = untangle(raw.text ?? "")
+            if FieldValues.isPlaceholder(untangled) { placeholders += 1; continue }
+            guard let text = finish(untangled) else { continue }
             if looksSecret(text) { skipped += 1; continue }
+            let key = Normalize.factKey(text)
+            guard !key.isEmpty else { continue }
+            guard seen.insert(key).inserted else { repeats += 1; continue }
             facts.append(CleanFact(
                 text: text,
-                category: Category(rawValue: lowered(raw.category)) ?? .other,
-                scope: Scope(rawValue: lowered(raw.scope)) ?? .personal,
-                basis: Basis(rawValue: lowered(raw.basis)) ?? .inferred,
-                source: SourceKind(rawValue: lowered(raw.source)) ?? .this_chat))
+                category: FieldValues.category(raw.category) ?? .other,
+                scope: FieldValues.scope(raw.scope) ?? .personal,
+                basis: FieldValues.basis(raw.basis) ?? .inferred,
+                source: FieldValues.source(raw.source) ?? .this_chat))
         }
         var overCap = 0
         if facts.count > maxFactsPerImport {
@@ -53,21 +69,41 @@ public enum Cleanup {
             facts = Array(facts.prefix(maxFactsPerImport))
         }
         if facts.isEmpty { throw .zeroFacts }
-        let access = reply.memoryAccess.compactMap { SourceKind(rawValue: lowered($0)) }
-        var uniqueAccess: [SourceKind] = []
-        for a in access where !uniqueAccess.contains(a) { uniqueAccess.append(a) }
-        return CleanReply(aiName: reply.ai, memoryAccess: uniqueAccess, complete: reply.complete ?? true,
-                          facts: facts, skippedSecrets: skipped, overCap: overCap)
+        var access: [SourceKind] = []
+        for a in reply.memoryAccess.compactMap(FieldValues.source) where !access.contains(a) { access.append(a) }
+        return CleanReply(aiName: reply.ai, memoryAccess: access, complete: reply.complete ?? true,
+                          facts: facts, skippedSecrets: skipped, overCap: overCap, mergedRepeats: repeats,
+                          droppedPlaceholders: placeholders, shape: reply.shape, refusalNoted: reply.refusalNoted)
     }
 
-    private static func lowered(_ s: String?) -> String {
-        (s ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    /// Steps 1 to 4 and 6 of text cleanup. Nil when nothing is left.
+    public static func cleanText(_ raw: String) -> String? { finish(untangle(raw)) }
+
+    private static let wrappers: [(Character, Character)] = [("\"", "\""), ("\u{201C}", "\u{201D}"), ("'", "'"), ("\u{2018}", "\u{2019}")]
+    private static let listMarker = try! NSRegularExpression(pattern: #"^(?:[-*•·–—]|\d{1,3}[.)])\s+"#)
+
+    /// Collapses whitespace, strips quotes that wrap the whole text, and strips one leading list marker.
+    static func untangle(_ raw: String) -> String {
+        var s = collapse(raw)
+        for (open, close) in wrappers where s.count >= 2 && s.first == open && s.last == close {
+            let inner = s.dropFirst().dropLast()
+            if !inner.contains(close) { s = collapse(String(inner)) }
+            break
+        }
+        let ns = s as NSString
+        if let m = listMarker.firstMatch(in: s, range: NSRange(location: 0, length: ns.length)) {
+            s = ns.substring(from: m.range.upperBound)
+        }
+        return s
     }
 
-    /// Trims and collapses whitespace, removes a leading "User " or "The user ", capitalizes,
-    /// and cuts to 200 characters. Nil when nothing is left.
-    public static func cleanText(_ raw: String) -> String? {
-        var s = raw.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+    private static func collapse(_ s: String) -> String {
+        s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+    }
+
+    /// Removes a leading "User " or "The user ", capitalizes, and cuts to 200 characters.
+    static func finish(_ text: String) -> String? {
+        var s = text
         if ["user", "the user"].contains(s.lowercased()) { return nil }
         for prefix in ["the user ", "user "] where s.lowercased().hasPrefix(prefix) {
             s = String(s.dropFirst(prefix.count))

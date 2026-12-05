@@ -1,0 +1,15 @@
+```json
+{
+  "rmc": "0.1",
+  "ai": "Claude",
+  "facts": [
+    {
+      "text": "Enjoys long walks along the river on Sunday mornings, usually with a podcast about history or science, and often stops at the same small bakery for a coffee and a pastry before heading back home to plan the week ahead, which has become a ritual over the last few years. Enjoys long walks along the river on Sunday mornings, usually with a podcast abo",
+      "category": "interests",
+      "scope": "personal",
+      "basis": "stated",
+      "source": "past_chats"
+    }
+  ]
+}
+```

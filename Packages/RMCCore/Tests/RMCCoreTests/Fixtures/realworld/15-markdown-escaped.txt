@@ -1,0 +1,6 @@
+```json
+{"rmc": "0.1", "ai": "ChatGPT", "memory\_access": ["saved\_memory"], "facts": [
+  {"text": "Names variables in snake\_case", "category": "skills", "basis": "stated", "source": "saved\_memory"},
+  {"text": "Prefers short, direct answers", "category": "preferences", "basis": "stated", "source": "saved\_memory"}
+]}
+```

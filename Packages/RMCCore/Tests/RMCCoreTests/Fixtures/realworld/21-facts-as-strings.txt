@@ -1,0 +1,11 @@
+```json
+{
+  "rmc": "0.1",
+  "ai": "ChatGPT",
+  "facts": [
+    "Prefers short, direct answers",
+    "Training for a half marathon",
+    "Works in marketing"
+  ]
+}
+```

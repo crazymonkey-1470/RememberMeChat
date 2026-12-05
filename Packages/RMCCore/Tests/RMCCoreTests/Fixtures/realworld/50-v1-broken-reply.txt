@@ -1,0 +1,17 @@
+Sure! Here's everything I know about you, in the format you asked for:
+
+```json
+{
+  “rmc”: "0.1",
+  "ai": "Microsoft Copilot",
+  "memory_access": ["saved_memory", "browsing_history"],
+  "facts": [
+    {"text": "The user prefers dark mode", "category": "Preferences", "scope": "personal", "basis": "stated", "source": "saved_memory"},
+    {"text": "Uses a card ending 4111 1111 1111 1111 for subscriptions", "category": "other", "scope": "personal", "basis": "stated", "source": "past_chats"},
+    {"text": "Enjoys hiking", "category": "hobbies", "scope": "personal", "basis": "guessed", "source": "history"},
+    {"text": "Manages a small team", "category": "work", "scope": "work", "basis": "inferred", "source": "past_chats"},
+  ]
+}
+```
+
+Let me know if you'd like me to add anything else!

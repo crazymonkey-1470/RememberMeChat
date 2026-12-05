@@ -1,0 +1,1 @@
+{'rmc': '0.1', 'ai': 'Claude', 'complete': True, 'facts': [{'text': "Likes Kim's cooking", 'category': 'people', 'scope': 'personal', 'basis': 'stated', 'source': 'past_chats'}, {'text': 'Plays chess on Sundays', 'category': 'interests', 'scope': 'personal', 'basis': 'stated', 'source': 'past_chats'}]}

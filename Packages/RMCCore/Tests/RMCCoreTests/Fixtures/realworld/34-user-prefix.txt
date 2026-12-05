@@ -1,0 +1,29 @@
+```json
+{
+  "rmc": "0.1",
+  "ai": "ChatGPT",
+  "facts": [
+    {
+      "text": "The user prefers tea",
+      "category": "other",
+      "scope": "personal",
+      "basis": "stated",
+      "source": "past_chats"
+    },
+    {
+      "text": "User is learning Spanish",
+      "category": "other",
+      "scope": "personal",
+      "basis": "stated",
+      "source": "past_chats"
+    },
+    {
+      "text": "user's dog is Rex",
+      "category": "other",
+      "scope": "personal",
+      "basis": "stated",
+      "source": "past_chats"
+    }
+  ]
+}
+```

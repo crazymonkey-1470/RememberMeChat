@@ -1,0 +1,1 @@
+Here it is: { rmc 0.1 ai Grok facts { text Likes tea category preferences } { text Plays chess } } end

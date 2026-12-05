@@ -1,0 +1,6 @@
+{"text": "Follows tech news", "category": "interests", "scope": "personal", "basis": "inferred", "source": "past_chats"},
+    {"text": "Prefers dark mode", "category": "preferences", "scope": "personal", "basis": "stated", "source": "past_chats"}
+  ],
+  "complete": true
+}
+```

@@ -25,7 +25,7 @@ A fresh-eyes check of the code against v1 sections 4.3, 5, 7 and 8, done 2026-12
 | 3 | Medium | Release-only behavior (launch arguments ignored, no debug screens) is checked by reading code only | P3: Release build checks and `ReleaseBehaviorTests` |
 | 4 | Medium | No automated accessibility audit has run; labels were checked by hand | P3: `performAccessibilityAudit` UI test |
 | 5 | Medium | File protection, Face ID, Mail and notifications can't be checked on the simulator | P1 Troubleshooting section and P8 `DEVICE-TEST.md` |
-| 6 | Medium | Real AI replies have never been imported; parsing handles only the fixture shapes and a few repairs | P2 parser v2 and `REAL-AI-TEST.md` |
+| 6 | Medium | Real AI replies have never been imported; parsing handles only the fixture shapes and a few repairs | P2: parser v2, a 50-case real-world corpus, fuzzing, and a review screen before every import; `REAL-AI-TEST.md` for real replies |
 | 7 | Low | After "Tidy up duplicates", re-importing an AI can bring back a merged-away wording as its own fact | Known (v1 report); run Tidy up duplicates again |
 | 8 | Low | Map pills stop growing at Dynamic Type xxLarge; at accessibility sizes the whole Map scrolls instead | Known (v1 decision) |
 | 9 | Low | Share buttons render their PNG whenever the sheet redraws (for example on every wrong-guess pick), not when tapped | Later: render on demand |

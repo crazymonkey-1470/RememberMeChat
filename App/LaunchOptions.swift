@@ -10,9 +10,11 @@ struct LaunchOptions: Equatable, Sendable {
     var motion: Bool?
     var jurisdiction: String?
     var debugBoxes = false
+    /// `-RMCPasteFixture 01-clean-fenced`: fills the Add screen's paste box (phase 2, 6.5).
+    var pasteFixture: String?
 
     static let screens = ["map", "map-claude", "detail", "add", "grade", "card", "profile", "data", "forget", "privacy",
-                          "facts-chatgpt", "request-compose", "requests", "rights", "report-card", "about"]
+                          "facts-chatgpt", "request-compose", "requests", "rights", "report-card", "about", "review"]
 
     static func parse(_ arguments: [String]) -> LaunchOptions {
         var options = LaunchOptions()
@@ -29,6 +31,7 @@ struct LaunchOptions: Equatable, Sendable {
             case "-RMCMotion": options.motion = yes(value); i += 1
             case "-RMCJurisdiction": options.jurisdiction = value.isEmpty ? nil : value; i += 1
             case "-RMCDebugBoxes": options.debugBoxes = yes(value); i += 1
+            case "-RMCPasteFixture": options.pasteFixture = value.isEmpty ? nil : value; i += 1
             default: break
             }
             i += 1

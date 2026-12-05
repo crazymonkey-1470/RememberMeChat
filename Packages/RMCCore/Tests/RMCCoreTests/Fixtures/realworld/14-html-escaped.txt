@@ -1,0 +1,14 @@
+{
+  &quot;rmc&quot;: &quot;0.1&quot;,
+  &quot;ai&quot;: &quot;Claude&quot;,
+  &quot;memory_access&quot;: [&quot;saved_memory&quot;, &quot;past_chats&quot;],
+  &quot;complete&quot;: true,
+  &quot;facts&quot;: [
+    {&quot;text&quot;: &quot;Prefers short, direct answers.&quot;, &quot;category&quot;: &quot;preferences&quot;, &quot;scope&quot;: &quot;personal&quot;, &quot;basis&quot;: &quot;stated&quot;, &quot;source&quot;: &quot;saved_memory&quot;},
+    {&quot;text&quot;: &quot;Likes examples over theory&quot;, &quot;category&quot;: &quot;preferences&quot;, &quot;scope&quot;: &quot;personal&quot;, &quot;basis&quot;: &quot;stated&quot;, &quot;source&quot;: &quot;past_chats&quot;},
+    {&quot;text&quot;: &quot;Training for a half marathon&quot;, &quot;category&quot;: &quot;goals&quot;, &quot;scope&quot;: &quot;personal&quot;, &quot;basis&quot;: &quot;stated&quot;, &quot;source&quot;: &quot;past_chats&quot;},
+    {&quot;text&quot;: &quot;Learning Spanish&quot;, &quot;category&quot;: &quot;skills&quot;, &quot;scope&quot;: &quot;personal&quot;, &quot;basis&quot;: &quot;stated&quot;, &quot;source&quot;: &quot;past_chats&quot;},
+    {&quot;text&quot;: &quot;Manages a small team&quot;, &quot;category&quot;: &quot;work&quot;, &quot;scope&quot;: &quot;work&quot;, &quot;basis&quot;: &quot;stated&quot;, &quot;source&quot;: &quot;past_chats&quot;},
+    {&quot;text&quot;: &quot;Follows AI news&quot;, &quot;category&quot;: &quot;interests&quot;, &quot;scope&quot;: &quot;personal&quot;, &quot;basis&quot;: &quot;inferred&quot;, &quot;source&quot;: &quot;past_chats&quot;}
+  ]
+}
