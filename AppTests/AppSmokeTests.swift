@@ -1,4 +1,5 @@
 import XCTest
+import SwiftUI
 import RMCCore
 import LocalAuthentication
 import UserNotifications
@@ -269,5 +270,55 @@ final class ReviewTextTests: XCTestCase {
         XCTAssertEqual(AddAIScreen.message(for: .templateOnly, ai: "Gemini"),
                        "Gemini sent back the blank template instead of facts. Paste the prompt again in a new chat.")
         XCTAssertTrue(AddAIScreen.message(for: .noJSON, ai: "Grok").hasPrefix("That doesn't look like the reply."))
+    }
+}
+
+/// Phase 2, P3: WCAG 2 contrast of the v1 9.1 tokens. Text pairs need 4.5:1, AI dots 3:1 on surface.
+@MainActor
+final class ContrastTests: XCTestCase {
+    func luminance(_ color: Color) -> Double {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
+        func channel(_ c: CGFloat) -> Double {
+            let c = Double(c)
+            return c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+    }
+
+    func ratio(_ a: Color, _ b: Color) -> Double {
+        let (la, lb) = (luminance(a), luminance(b))
+        return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+    }
+
+    func rounded(_ value: Double) -> Double { (value * 100).rounded() / 100 }
+
+    func testReferenceRatios() {
+        let pairs: [(String, Color, Color, Double)] = [
+            ("text on ground", Tok.text, Tok.ground, 16.09),
+            ("text on surface", Tok.text, Tok.surface, 14.85),
+            ("muted on ground", Tok.muted, Tok.ground, 7.50),
+            ("muted on surface", Tok.muted, Tok.surface, 6.93),
+            ("guessText on guessBg", Tok.guessText, Tok.guessBg, 8.43),
+            ("danger on surface", Tok.danger, Tok.surface, 7.65),
+            ("Claude dot on surface", Tok.ai("claude"), Tok.surface, 6.30),
+            ("Gemini dot on surface", Tok.ai("gemini"), Tok.surface, 6.31),
+        ]
+        for (name, foreground, background, expected) in pairs {
+            XCTAssertEqual(rounded(ratio(foreground, background)), expected, name)
+        }
+    }
+
+    func testEveryTextPairAndDotMeetsTheMinimum() {
+        for (name, foreground, background) in [("text/ground", Tok.text, Tok.ground), ("text/surface", Tok.text, Tok.surface),
+                                                ("heading/ground", Tok.heading, Tok.ground), ("muted/ground", Tok.muted, Tok.ground),
+                                                ("muted/surface", Tok.muted, Tok.surface), ("guessText/guessBg", Tok.guessText, Tok.guessBg),
+                                                ("guessText/ground", Tok.guessText, Tok.ground), ("danger/surface", Tok.danger, Tok.surface),
+                                                ("onHeading/heading", Tok.onHeading, Tok.heading)] {
+            XCTAssertGreaterThanOrEqual(ratio(foreground, background), 4.5, name)
+        }
+        for service in ServiceRegistry.shared.services {
+            XCTAssertGreaterThanOrEqual(ratio(Tok.ai(service.key), Tok.surface), 3, service.key)
+        }
     }
 }

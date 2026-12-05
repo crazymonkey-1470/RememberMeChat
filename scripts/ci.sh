@@ -31,7 +31,7 @@ write_report() {
     echo
     echo "## First error lines"
     echo '```'
-    for f in "$OUT/privacy.log" "$OUT/core-tests.log" "$OUT/xcodegen.log" "$OUT/xcodebuild.log" "$OUT/screenshots.log" "$OUT/release.log" "$OUT/appstore.log"; do
+    for f in "$OUT/privacy.log" "$OUT/core-tests.log" "$OUT/xcodegen.log" "$OUT/xcodebuild.log" "$OUT/screenshots.log" "$OUT/release.log" "$OUT/release-test.log" "$OUT/check-binary.log" "$OUT/appstore.log"; do
       [ -f "$f" ] || continue
       grep -E "error:|error -|Forbidden|failed|FAILED|fatal" "$f" | grep -vE "^Test Suite .* passed|with 0 failures" | head -20 | sed "s#^#$(basename "$f"): #"
     done | head -60
@@ -39,12 +39,19 @@ write_report() {
     echo
     echo "## Failing tests"
     echo '```'
-    for f in "$OUT/core-tests.log" "$OUT/xcodebuild.log"; do
+    for f in "$OUT/core-tests.log" "$OUT/xcodebuild.log" "$OUT/release-test.log"; do
       [ -f "$f" ] || continue
       grep -E "Test Case .*(failed|error)|✘|XCTAssert.*failed|: error: -\[" "$f" | head -30
     done
     echo '```'
     echo
+    if [ -f "$OUT/xcodebuild.log" ] && grep -q "^AUDIT " "$OUT/xcodebuild.log"; then
+      echo "## Accessibility audit issues"
+      echo '```'
+      grep "^AUDIT " "$OUT/xcodebuild.log" | sort -u | head -60
+      echo '```'
+      echo
+    fi
     echo "## Screenshots"
     ls "$OUT/screenshots" 2>/dev/null | sed 's/^/- /'
     if [ -d "$OUT/appstore" ]; then
@@ -89,14 +96,33 @@ else
   record "screenshots (app not built)" FAIL
 fi
 
-# 7. Release build: what TestFlight archives, compiled without signing so Release-only errors show up here
+# 7. Release build for device, unsigned: what TestFlight archives, so Release-only errors show up here
 if xcodebuild build -project RememberMeChat.xcodeproj -scheme RememberMeChat -configuration Release \
-  -destination "generic/platform=iOS" -derivedDataPath build/ReleaseData \
+  -destination "generic/platform=iOS" -derivedDataPath build/DerivedDataRelease \
   CODE_SIGNING_ALLOWED=NO > "$OUT/release.log" 2>&1; then
   record "release build (device, unsigned)" pass
+  # 7b. Binary, Info.plist, privacy manifest and icon checks (one report line each)
+  bash scripts/check-binary.sh > "$OUT/check-binary.log" 2>&1
+  while IFS='|' read -r status name; do
+    [ -n "$name" ] || continue
+    if [ "$status" = "PASS" ]; then record "binary: $name" pass; else record "binary: $name" FAIL; fi
+  done < "$OUT/check-binary.log"
 else
   record "release build (device, unsigned)" FAIL
 fi
+
+# 7c. Release behavior: launch arguments do nothing in Release. Uninstall first so no earlier state remains.
+BUNDLE_ID="$(awk '/BUNDLE_ID:/ {print $2; exit}' project.yml)"
+xcrun simctl uninstall "$DEVICE" "$BUNDLE_ID" >/dev/null 2>&1 || true
+if xcodebuild test -project RememberMeChat.xcodeproj -scheme RememberMeChat -configuration Release \
+  -destination "id=$DEVICE" -derivedDataPath build/DerivedDataReleaseSim \
+  -only-testing:RememberMeChatUITests/ReleaseBehaviorTests ENABLE_TESTABILITY=YES \
+  CODE_SIGNING_ALLOWED=NO > "$OUT/release-test.log" 2>&1; then
+  record "release behavior test (launch arguments ignored)" pass
+else
+  record "release behavior test (launch arguments ignored)" FAIL
+fi
+grep -E "Executed [0-9]+ tests?|\*\* TEST (SUCCEEDED|FAILED) \*\*" "$OUT/release-test.log" | tail -2 | sed 's/^/release: /' >> "$OUT/summary.txt" || true
 
 # 8. App Store screenshots on a 6.9 inch iPhone (App Store Connect's required size)
 if [ -d "$APP" ]; then

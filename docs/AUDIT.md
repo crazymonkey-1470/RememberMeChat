@@ -22,8 +22,8 @@ A fresh-eyes check of the code against v1 sections 4.3, 5, 7 and 8, done 2026-12
 |---|---|---|---|
 | 1 | High | App switcher cover and app lock were under open sheets (see above) | Fixed in P0, with a test |
 | 2 | High | The import record kept the whole pasted reply (`rawText`), so a password or account number the import "skipped" was still saved in vault.json and every backup | Fixed in P0: `Cleanup.redactSecrets` replaces every quoted string, then every line, that looks secret with "[removed]" before saving; test `testSkippedSecretsArentKeptInTheRawReply` |
-| 3 | Medium | Release-only behavior (launch arguments ignored, no debug screens) is checked by reading code only | P3: Release build checks and `ReleaseBehaviorTests` |
-| 4 | Medium | No automated accessibility audit has run; labels were checked by hand | P3: `performAccessibilityAudit` UI test |
+| 3 | Medium | Release-only behavior (launch arguments ignored, no debug screens) is checked by reading code only | P3: `scripts/check-binary.sh` on the Release build, and `ReleaseBehaviorTests` run in Release after uninstalling |
+| 4 | Medium | No automated accessibility audit has run; labels were checked by hand | P3: `AccessibilityAuditTests` on six screens, a WCAG contrast test, and large-text screenshots 21–23 |
 | 5 | Medium | File protection, Face ID, Mail and notifications can't be checked on the simulator | P1 Troubleshooting section and P8 `DEVICE-TEST.md` |
 | 6 | Medium | Real AI replies have never been imported; parsing handles only the fixture shapes and a few repairs | P2: parser v2, a 50-case real-world corpus, fuzzing, and a review screen before every import; `REAL-AI-TEST.md` for real replies |
 | 7 | Low | After "Tidy up duplicates", re-importing an AI can bring back a merged-away wording as its own fact | Known (v1 report); run Tidy up duplicates again |

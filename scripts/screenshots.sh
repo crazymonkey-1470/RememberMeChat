@@ -44,5 +44,8 @@ shot 17-map-large-text  -RMCSample YES -RMCScreen map -UIPreferredContentSizeCat
 shot 18-about-troubleshooting -RMCSample YES -RMCScreen about
 shot 19-review           -RMCScreen review -RMCPasteFixture 01-clean-fenced
 shot 20-review-plain-list -RMCScreen review -RMCPasteFixture 42-bulleted-list
+shot 21-grade-large-text   -RMCSample YES -RMCScreen grade -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+shot 22-privacy-large-text -RMCSample YES -RMCScreen privacy -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+shot 23-request-large-text -RMCSample YES -RMCJurisdiction us-nj -RMCScreen request-compose -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 xcrun simctl terminate "$DEV" "$BUNDLE_ID" >/dev/null 2>&1 || true
 exit $fail
