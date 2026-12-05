@@ -1,0 +1,392 @@
+import Foundation
+
+/// A cleaned reply resolved to an AI, ready to apply to a vault.
+public struct PreparedImport: Sendable, Equatable {
+    public var aiKey: String
+    public var aiLabel: String
+    public var pickedKey: String
+    public var pickedLabel: String
+    public var reply: CleanReply
+    public var rawText: String
+
+    /// True when the reply names a different AI from the one picked on screen.
+    public var mismatch: Bool { aiKey != pickedKey }
+
+    /// The one-line note shown when the reply names a different AI.
+    public var mismatchNote: String? {
+        mismatch ? "This reply says it's from \(aiLabel), not \(pickedLabel), so it was added as \(aiLabel)." : nil
+    }
+}
+
+/// What applying an import will do for that AI.
+public enum ImportPlan: Sendable, Equatable {
+    /// The AI hasn't been imported yet.
+    case new
+    /// The AI's latest import is incomplete, so this paste continues it.
+    case continuePart
+    /// The AI's latest import is complete, so this replaces it (after the person confirms).
+    case replace
+}
+
+public struct ImportResult: Sendable, Equatable {
+    public var importId: String
+    public var aiKey: String
+    public var aiLabel: String
+    /// Facts in this paste after cleanup.
+    public var factCount: Int
+    /// Facts that weren't in the vault before.
+    public var newFacts: Int
+    public var complete: Bool
+    public var skippedSecrets: Int
+    public var overCap: Int
+    public var mismatchNote: String?
+    public var plan: ImportPlan
+}
+
+public enum Importer {
+    /// Parses and cleans a paste, and resolves which AI it came from.
+    /// The reply's own `ai` wins over the AI picked on screen.
+    public static func prepare(_ paste: String, pickedKey: String, pickedLabel: String,
+                               registry: ServiceRegistry = .shared) throws(ParseError) -> PreparedImport {
+        let parsed = try ReplyParser.parse(paste)
+        let clean = try Cleanup.clean(parsed)
+        var key = pickedKey
+        var label = pickedLabel
+        if let name = clean.aiName {
+            let matched = registry.match(name)
+            // A reply naming an unknown AI while "Other" was picked keeps the picked name.
+            if !(matched.key.hasPrefix("other:") && pickedKey.hasPrefix("other:")) {
+                key = matched.key
+                label = matched.label
+            }
+        }
+        return PreparedImport(aiKey: key, aiLabel: label, pickedKey: pickedKey, pickedLabel: pickedLabel,
+                              reply: clean, rawText: paste)
+    }
+}
+
+extension Vault {
+    // MARK: Imports
+
+    /// Distinct AI keys that have been imported, in import order.
+    public var importedAIs: [String] {
+        var seen = Set<String>()
+        return imports.compactMap { seen.insert($0.aiKey).inserted ? $0.aiKey : nil }
+    }
+
+    public func latestImport(for aiKey: String) -> ImportRecord? {
+        imports.last { $0.aiKey == aiKey }
+    }
+
+    /// The label to show for an AI: its latest import's label, or the registry's.
+    public func label(for aiKey: String, registry: ServiceRegistry = .shared) -> String {
+        if registry.isKnown(aiKey) { return registry.label(for: aiKey) }
+        return latestImport(for: aiKey)?.aiLabel ?? registry.label(for: aiKey)
+    }
+
+    public func company(for aiKey: String, registry: ServiceRegistry = .shared) -> String {
+        registry.company(for: aiKey, label: label(for: aiKey, registry: registry))
+    }
+
+    public func importPlan(for aiKey: String) -> ImportPlan {
+        guard let latest = latestImport(for: aiKey) else { return .new }
+        return latest.complete ? .replace : .continuePart
+    }
+
+    /// Applies a prepared import. A `.replace` plan should be confirmed by the person first.
+    @discardableResult
+    public mutating func apply(_ prepared: PreparedImport, now: Date, importId: String? = nil) -> ImportResult {
+        let key = prepared.aiKey
+        let plan = importPlan(for: key)
+        let reply = prepared.reply
+        let recordId: String
+        switch plan {
+        case .continuePart:
+            let index = imports.lastIndex { $0.aiKey == key }!
+            imports[index].rawText += "\n\n" + prepared.rawText
+            for access in reply.memoryAccess where !imports[index].memoryAccess.contains(access) {
+                imports[index].memoryAccess.append(access)
+            }
+            imports[index].complete = reply.complete
+            recordId = imports[index].id
+        case .replace, .new:
+            recordId = importId ?? Vault.newId(prefix: "i_")
+            let record = ImportRecord(id: recordId, aiKey: key, aiLabel: prepared.aiLabel, importedAt: now,
+                                      memoryAccess: reply.memoryAccess, complete: reply.complete, rawText: prepared.rawText)
+            if plan == .replace, let index = imports.lastIndex(where: { $0.aiKey == key }) {
+                let oldId = imports[index].id
+                imports[index] = record
+                for id in facts.keys { facts[id]!.sources.removeAll { $0.importId == oldId } }
+            } else {
+                imports.append(record)
+            }
+        }
+
+        var newFacts = 0
+        for clean in reply.facts {
+            let factKey = Normalize.factKey(clean.text)
+            guard !factKey.isEmpty else { continue }
+            let id = Normalize.factId(forKey: factKey)
+            let source = FactSource(importId: recordId, aiKey: key, basis: clean.basis, source: clean.source, originalText: clean.text)
+            if var fact = facts[id], fact.key == factKey {
+                if !fact.sources.contains(where: { $0.importId == recordId }) { fact.sources.append(source) }
+                if fact.deleted && grades[factKey]?.value != .no { fact.deleted = false }
+                fact.keptByYou = false
+                facts[id] = fact
+            } else if facts[id] == nil {
+                facts[id] = Fact(id: id, key: factKey, text: clean.text, category: clean.category, scope: clean.scope,
+                                 order: nextOrder, sources: [source], createdAt: now)
+                nextOrder += 1
+                newFacts += 1
+            }
+        }
+
+        if plan == .replace { pruneOrphans() }
+        if reply.complete { updateForgetStatuses(aiKey: key, importId: recordId) }
+        updatedAt = now
+        return ImportResult(importId: recordId, aiKey: key, aiLabel: label(for: key), factCount: reply.facts.count,
+                            newFacts: newFacts, complete: reply.complete, skippedSecrets: reply.skippedSecrets,
+                            overCap: reply.overCap, mismatchNote: prepared.mismatchNote, plan: plan)
+    }
+
+    /// Parses, cleans and applies a paste in one step (re-imports are applied without asking).
+    @discardableResult
+    public mutating func importReply(_ paste: String, pickedKey: String, pickedLabel: String? = nil, now: Date,
+                                     registry: ServiceRegistry = .shared) throws(ParseError) -> ImportResult {
+        let label = pickedLabel ?? registry.label(for: pickedKey)
+        let prepared = try Importer.prepare(paste, pickedKey: pickedKey, pickedLabel: label, registry: registry)
+        return apply(prepared, now: now)
+    }
+
+    /// Facts left with no sources stay (as "Kept by you") when graded yes or edited; the rest are removed.
+    mutating func pruneOrphans() {
+        for (id, fact) in facts where fact.sources.isEmpty {
+            if grades[fact.key]?.value == .yes || fact.edited {
+                facts[id]!.keptByYou = true
+            } else {
+                facts.removeValue(forKey: id)
+            }
+        }
+    }
+
+    /// When an AI's import becomes complete, asks to that AI that are "asked" or "still reported" update.
+    mutating func updateForgetStatuses(aiKey: String, importId: String) {
+        let present = Set(facts.values.filter { $0.sources.contains { $0.importId == importId } }.map(\.key))
+        for (factKey, request) in forgetRequests {
+            var changed = request
+            for i in changed.asks.indices where changed.asks[i].aiKey == aiKey
+                && (changed.asks[i].status == .asked || changed.asks[i].status == .stillReported) {
+                changed.asks[i].status = present.contains(factKey) ? .stillReported : .notReported
+            }
+            forgetRequests[factKey] = changed
+        }
+    }
+
+    static func newId(prefix: String) -> String {
+        prefix + UUID().uuidString.lowercased().replacingOccurrences(of: "-", with: "").prefix(12)
+    }
+
+    // MARK: Display state and visibility
+
+    public func displayState(of fact: Fact) -> DisplayState {
+        if let grade = grades[fact.key] { return grade.value == .no ? .rejected : .confirmed }
+        return fact.allInferred ? .guessed : .told
+    }
+
+    /// Not deleted and not rejected.
+    public func isVisible(_ fact: Fact) -> Bool {
+        !fact.deleted && grades[fact.key]?.value != .no
+    }
+
+    /// Visible facts in import order.
+    public var visibleFacts: [Fact] {
+        facts.values.filter(isVisible).sorted { $0.order < $1.order }
+    }
+
+    public func fact(withKey key: String) -> Fact? {
+        facts[Normalize.factId(forKey: key)].flatMap { $0.key == key ? $0 : nil }
+    }
+
+    /// AI keys that report a fact, in import order.
+    public func aiKeys(of fact: Fact) -> [String] {
+        let keys = Set(fact.sources.map(\.aiKey))
+        let ordered = importedAIs.filter { keys.contains($0) }
+        return ordered + fact.aiKeys.filter { !ordered.contains($0) }
+    }
+
+    /// "ChatGPT · Claude"
+    public func aiNames(of fact: Fact, registry: ServiceRegistry = .shared) -> String {
+        aiKeys(of: fact).map { label(for: $0, registry: registry) }.joined(separator: " · ")
+    }
+
+    /// Facts (not deleted) that an AI reported, in import order, including rejected ones.
+    public func facts(reportedBy aiKey: String) -> [Fact] {
+        facts.values.filter { !$0.deleted && $0.isReported(by: aiKey) }.sorted { $0.order < $1.order }
+    }
+
+    // MARK: Summary lines
+
+    /// "13 facts from 3 AIs · 4 known by more than one", or "Claude knows 6 of 13 facts" when filtered.
+    public func summaryLine(filter aiKey: String? = nil, registry: ServiceRegistry = .shared) -> String {
+        let visible = visibleFacts
+        let n = visible.count
+        if let aiKey {
+            let m = visible.filter { $0.isReported(by: aiKey) }.count
+            return "\(label(for: aiKey, registry: registry)) knows \(m) of \(n) \(n == 1 ? "fact" : "facts")"
+        }
+        let k = importedAIs.count
+        let shared = visible.filter { Set($0.sources.map(\.aiKey)).count > 1 }.count
+        let first = "\(n) \(n == 1 ? "fact" : "facts") from \(k) \(k == 1 ? "AI" : "AIs")"
+        return k > 1 ? "\(first) · \(shared) known by more than one" : first
+    }
+
+    // MARK: Grades and edits
+
+    /// Sets or clears (nil) a fact's grade.
+    public mutating func grade(factId: String, _ value: GradeValue?, now: Date) {
+        guard let fact = facts[factId] else { return }
+        if let value { grades[fact.key] = Grade(value: value, at: now) } else { grades.removeValue(forKey: fact.key) }
+        updatedAt = now
+    }
+
+    public mutating func setGrade(key: String, _ grade: Grade?, now: Date) {
+        grades[key] = grade
+        updatedAt = now
+    }
+
+    public mutating func edit(factId: String, text: String, now: Date) {
+        let trimmed = text.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+        guard !trimmed.isEmpty, facts[factId] != nil else { return }
+        facts[factId]!.text = String(trimmed.prefix(Cleanup.maxTextLength))
+        facts[factId]!.edited = true
+        updatedAt = now
+    }
+
+    public mutating func move(factId: String, to category: Category, now: Date) {
+        guard facts[factId] != nil else { return }
+        facts[factId]!.category = category
+        updatedAt = now
+    }
+
+    public mutating func delete(factId: String, now: Date) {
+        guard facts[factId] != nil else { return }
+        facts[factId]!.deleted = true
+        updatedAt = now
+    }
+
+    public mutating func undoDelete(factId: String, now: Date) {
+        guard facts[factId] != nil else { return }
+        facts[factId]!.deleted = false
+        updatedAt = now
+    }
+
+    // MARK: Map groups
+
+    /// Pills for the map: categories with at least one visible fact, in display order.
+    /// With more than 8, the 7 largest plus "More" (which holds the rest).
+    public func mapGroups() -> [MapGroup] {
+        let visible = visibleFacts
+        var groups: [MapGroup] = Category.allCases.compactMap { category in
+            let list = visible.filter { $0.category == category }
+            return list.isEmpty ? nil : MapGroup(id: category.rawValue, title: category.title, categories: [category], facts: list)
+        }
+        guard groups.count > 8 else { return groups }
+        let largest = Set(groups.enumerated()
+            .sorted { $0.element.facts.count != $1.element.facts.count ? $0.element.facts.count > $1.element.facts.count : $0.offset < $1.offset }
+            .prefix(7).map(\.element.id))
+        let rest = groups.filter { !largest.contains($0.id) }
+        groups = groups.filter { largest.contains($0.id) }
+        groups.append(MapGroup(id: "more", title: "More", categories: rest.flatMap(\.categories), facts: rest.flatMap(\.facts)))
+        return groups
+    }
+
+    // MARK: Forget
+
+    /// Records an "asked" forget request for each fact and AI. Asking again resets the status to asked.
+    public mutating func askToForget(aiKey: String, factIds: [String], now: Date) {
+        for id in factIds {
+            guard let fact = facts[id] else { continue }
+            var request = forgetRequests[fact.key] ?? ForgetRequest(text: fact.text, asks: [])
+            request.text = fact.text
+            if let index = request.asks.firstIndex(where: { $0.aiKey == aiKey }) {
+                request.asks[index].status = .asked
+                request.asks[index].at = now
+            } else {
+                request.asks.append(ForgetAsk(aiKey: aiKey, at: now))
+            }
+            forgetRequests[fact.key] = request
+        }
+        updatedAt = now
+    }
+
+    public func forgetStatus(factKey: String, aiKey: String) -> ForgetStatus? {
+        forgetRequests[factKey]?.asks.first { $0.aiKey == aiKey }?.status
+    }
+
+    /// Ticks or unticks a cleanup step for every forget request to this AI.
+    public mutating func setForgetChecklist(aiKey: String, step: String, ticked: Bool, now: Date) {
+        for (key, request) in forgetRequests {
+            var changed = request
+            for i in changed.asks.indices where changed.asks[i].aiKey == aiKey { changed.asks[i].checklist[step] = ticked }
+            forgetRequests[key] = changed
+        }
+        updatedAt = now
+    }
+
+    /// Whether a cleanup step is ticked for this AI (on its most recent ask).
+    public func forgetChecklist(aiKey: String, step: String) -> Bool {
+        let asks = forgetRequests.values.flatMap(\.asks).filter { $0.aiKey == aiKey }
+        return asks.max { $0.at < $1.at }?.checklist[step] ?? false
+    }
+
+    /// Every forget request, newest first, including facts no AI reports anymore.
+    public func forgetList() -> [ForgetListEntry] {
+        forgetRequests.map { key, request in
+            ForgetListEntry(key: key, text: request.text, asks: request.asks, factId: fact(withKey: key)?.id)
+        }.sorted {
+            let a = $0.asks.map(\.at).max() ?? .distantPast, b = $1.asks.map(\.at).max() ?? .distantPast
+            return a != b ? a > b : $0.text < $1.text
+        }
+    }
+
+    /// Number of facts each AI still reports after being asked to forget them.
+    public func stillReportedCounts() -> [(aiKey: String, count: Int)] {
+        var counts: [String: Int] = [:]
+        for request in forgetRequests.values {
+            for ask in request.asks where ask.status == .stillReported { counts[ask.aiKey, default: 0] += 1 }
+        }
+        let order = importedAIs + counts.keys.sorted()
+        var seen = Set<String>()
+        return order.compactMap { key in
+            guard seen.insert(key).inserted, let c = counts[key], c > 0 else { return nil }
+            return (key, c)
+        }
+    }
+}
+
+public struct MapGroup: Sendable, Equatable, Identifiable {
+    public var id: String
+    public var title: String
+    public var categories: [Category]
+    public var facts: [Fact]
+}
+
+public struct ForgetListEntry: Sendable, Equatable, Identifiable {
+    public var key: String
+    public var text: String
+    public var asks: [ForgetAsk]
+    /// Nil when the fact is no longer in the vault (no AI reports it and it wasn't kept).
+    public var factId: String?
+    public var id: String { key }
+}
+
+public enum ForgetText {
+    /// "Asked", "No longer reported by {AI}", "Still reported by {AI}".
+    public static func status(_ status: ForgetStatus, ai: String) -> String {
+        switch status {
+        case .asked: return "Asked"
+        case .notReported: return "No longer reported by \(ai)"
+        case .stillReported: return "Still reported by \(ai)"
+        }
+    }
+}
