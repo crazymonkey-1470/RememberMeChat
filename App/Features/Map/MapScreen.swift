@@ -38,6 +38,10 @@ struct FirstRunView: View {
                     .buttonStyle(.textLink)
                     .frame(maxWidth: .infinity)
                     .accessibilityIdentifier("trySample")
+                Button("Restore from a backup") { model.sheet = .data }
+                    .buttonStyle(.textLink)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("restoreFromFirstRun")
             }
             .padding(.horizontal, 20)
             .padding(.top, 20)

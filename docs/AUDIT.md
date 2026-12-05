@@ -30,3 +30,4 @@ A fresh-eyes check of the code against v1 sections 4.3, 5, 7 and 8, done 2026-12
 | 8 | Low | Map pills stop growing at Dynamic Type xxLarge; at accessibility sizes the whole Map scrolls instead | Known (v1 decision) |
 | 9 | Low | Share buttons render their PNG whenever the sheet redraws (for example on every wrong-guess pick), not when tapped | Later: render on demand |
 | 10 | Low | With no device passcode, "Lock with Face ID" can be turned on but can't lock anything (the lock screen lets you straight in) | P1 Troubleshooting shows "Lock: No passcode"; later: disable the toggle with a note |
+| 11 | Medium | The first screen had no way to reach Your data, so after "Delete everything", or on a new iPhone, a backup couldn't be restored | Fixed in P8 (found while writing `DEVICE-TEST.md`): "Restore from a backup" on the first screen opens Your data |

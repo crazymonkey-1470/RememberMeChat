@@ -95,6 +95,22 @@ final class RealWorldTests: XCTestCase {
         }
     }
 
+    /// Andrew's redacted real replies (docs/REAL-AI-TEST.md). Each must read as something other than a failure.
+    func testRedactedRealReplies() throws {
+        let dir = Bundle.module.resourceURL!.appendingPathComponent("Fixtures/real-redacted")
+        let alt = Bundle.module.resourceURL!.appendingPathComponent("real-redacted")
+        let folder = FileManager.default.fileExists(atPath: dir.path) ? dir : alt
+        let files = ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).filter { $0.hasSuffix(".txt") }.sorted()
+        print("Redacted real replies: \(files.count)")
+        for file in files {
+            let paste = try String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8)
+            let ai = String(file.prefix { $0 != "-" })
+            let key = ServiceRegistry.shared.isKnown(ai) ? ai : "chatgpt"
+            let outcome = Importer.read(paste, pickedKey: key, pickedLabel: ServiceRegistry.shared.label(for: key))
+            if case .failure(let error) = outcome { XCTFail("\(file): \(error)") }
+        }
+    }
+
     func testRefusalAndTemplateMessages() {
         XCTAssertEqual(Importer.refusalMessage(aiKey: "chatgpt", aiLabel: "ChatGPT"),
                        "ChatGPT says it doesn't have a memory of you. Turn on memory in ChatGPT (Settings › Personalization › Memory), or chat with it a little first, then try again.")

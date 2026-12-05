@@ -25,6 +25,9 @@ final class SmokeUITests: XCTestCase {
         let app = launch()
         XCTAssertTrue(app.staticTexts["What do your AIs know about you?"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["addFirstAI"].exists)
+        // A backup can be restored from the first screen (phase 2 audit gap 11).
+        app.buttons["restoreFromFirstRun"].tap()
+        XCTAssertTrue(app.buttons["Restore from backup"].waitForExistence(timeout: 5))
     }
 
     // 2 and 3
