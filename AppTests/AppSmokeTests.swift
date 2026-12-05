@@ -225,6 +225,7 @@ final class ShieldTests: XCTestCase {
 }
 
 /// Phase 2, 6.3: the review screen's wording.
+@MainActor
 final class ReviewTextTests: XCTestCase {
     func item(_ paste: String, chip: String = "chatgpt", label: String = "ChatGPT") throws -> ReviewItem {
         try XCTUnwrap(ReviewItem(Importer.read(paste, pickedKey: chip, pickedLabel: label)))
