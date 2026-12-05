@@ -4,6 +4,7 @@ import RMCCore
 /// Add an AI (section 8.2): pick the AI, copy the prompt, paste the reply.
 struct AddAIScreen: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
     @State private var picked: String?
     @State private var otherName = ""
     @State private var reply = ""
@@ -60,11 +61,15 @@ struct AddAIScreen: View {
                     Button(copied ? "Copied" : "Copy the prompt") { copyPrompt() }
                         .buttonStyle(.primary)
                         .accessibilityIdentifier("copyPrompt")
-                    if pickedKey != "other", let url = URL(string: model.registry.info(for: pickedKey).website) {
-                        Link("Open \(aiLabel)", destination: url)
-                            .buttonStyle(.secondary)
+                    if pickedKey != "other", let url = PromptLink.url(for: pickedKey, website: model.registry.info(for: pickedKey).website) {
+                        Button("Open \(aiLabel)") {
+                            copyPrompt()
+                            openURL(url)
+                        }
+                        .buttonStyle(.secondary)
+                        .accessibilityIdentifier("openAI")
                     }
-                    MetaText("Open a new chat in \(aiLabel), paste it, and send. Use a personal account, not a work one.")
+                    MetaText(openHelp)
                     DisclosureGroup(isExpanded: $showPrompt) {
                         Text(Prompts.master)
                             .font(Typo.mono)
@@ -119,6 +124,7 @@ struct AddAIScreen: View {
                         .buttonStyle(.primary)
                         .disabled(reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityIdentifier("addToMap")
+                    MetaText("Or in \(aiLabel), select the reply's text › Share › RememberMe. Not its share-link button: that makes the chat public.")
                     DisclosureGroup(isExpanded: $showTrouble) {
                         VStack(alignment: .leading, spacing: 8) {
                             ForEach(troubleLines, id: \.self) { MetaText($0) }
@@ -217,6 +223,16 @@ struct AddAIScreen: View {
     }
 
     /// "Having trouble?" (phase 2, 6.3), for the AI picked.
+    /// Step 2's helper. "Open ChatGPT" copies the prompt too, and for ChatGPT and Claude the link carries it.
+    private var openHelp: String {
+        let account = "Use a personal account, not a work one."
+        if pickedKey == "other" { return "Open a new chat in \(aiLabel), paste it, and send. \(account)" }
+        if PromptLink.fillsPrompt(pickedKey) {
+            return "Open \(aiLabel) copies the prompt and starts a new chat with it. If the prompt isn't there, paste it. Then send. \(account)"
+        }
+        return "Open \(aiLabel) copies the prompt too. Start a new chat, paste it, and send. \(account)"
+    }
+
     private var troubleLines: [String] {
         let memory = pickedKey == "other" ? "" : model.registry.info(for: pickedKey).controls.memory
         return [

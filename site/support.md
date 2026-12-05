@@ -2,8 +2,8 @@
 
 ## How to import from an AI
 1. In RememberMe, tap **Add an AI** and pick the AI.
-2. Tap **Copy the prompt**, open a new chat in that AI, paste it and send.
-3. Copy the whole reply. If it stops early and says there's more, type `continue` in that chat and copy the next reply too.
+2. Tap **Open** and the AI's name (for example **Open ChatGPT**). It copies the prompt and opens the AI. For ChatGPT and Claude, the new chat starts with the prompt in it; otherwise start a new chat and paste it. Send it. (Or tap **Copy the prompt** and paste it anywhere.)
+3. Copy the whole reply. If it stops early and says there's more, type `continue` in that chat and copy the next reply too. Or select the reply's text › **Share** › **RememberMe**, then open RememberMe (not the AI's share-link button: that makes the chat public).
 4. Back in RememberMe, paste the reply and tap **Add to my map**.
 5. On **Review before adding**, untick anything wrong, then tap **Add**.
 

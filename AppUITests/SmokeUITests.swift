@@ -121,6 +121,20 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["6 facts from 1 AI"].waitForExistence(timeout: 5))
     }
 
+    // "Open ChatGPT" copies the prompt and opens ChatGPT with it. Not tapped here: it would leave the app.
+    @MainActor
+    func testAddOffersToOpenTheAIWithThePrompt() {
+        let app = launch()
+        let first = app.buttons["addFirstAI"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        first.tap()
+        let open = app.buttons["openAI"]
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        XCTAssertEqual(open.label, "Open ChatGPT")
+        XCTAssertTrue(text(app, containing: "copies the prompt and starts a new chat with it").exists)
+        XCTAssertTrue(text(app, containing: "Share › RememberMe").exists)
+    }
+
     @MainActor
     func testPlainListReviewShowsTheBanner() {
         let app = pasteAndReview("42-bulleted-list")
