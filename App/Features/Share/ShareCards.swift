@@ -185,13 +185,11 @@ struct CardPreview<Card: View>: View {
 }
 
 /// A shareable PNG made from a card view.
-struct CardImage: Transferable {
-    var image: UIImage
+struct CardImage: Transferable, Sendable {
+    var png: Data
 
     static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .png) { item in
-            item.image.pngData() ?? Data()
-        }
+        DataRepresentation(exportedContentType: .png) { item in item.png }
     }
 }
 
@@ -201,8 +199,8 @@ struct ShareCardButton<Card: View>: View {
     var card: Card
 
     var body: some View {
-        if let image = CardRenderer.image(card) {
-            ShareLink(item: CardImage(image: image), subject: Text(subject),
+        if let image = CardRenderer.image(card), let png = image.pngData() {
+            ShareLink(item: CardImage(png: png), subject: Text(subject),
                       preview: SharePreview(subject, image: Image(uiImage: image))) {
                 Text(title).frame(maxWidth: .infinity)
             }

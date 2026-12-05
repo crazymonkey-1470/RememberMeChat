@@ -91,12 +91,20 @@ struct RequestComposeSheet: View {
         if seed.startAtPreview { goToPreview() }
     }
 
+    struct OfferedFact: Identifiable {
+        var key: String
+        var text: String
+        var wrong: Bool
+        var id: String { key }
+    }
+
     /// Facts this AI reported plus Forget-list items for it.
-    private func offeredFacts(for ai: String) -> [(key: String, text: String, wrong: Bool)] {
-        var out = model.vault.facts(reportedBy: ai).map { (key: $0.key, text: $0.text, wrong: model.vault.grades[$0.key]?.value == .no) }
+    private func offeredFacts(for ai: String) -> [OfferedFact] {
+        let vault = model.vault
+        var out = vault.facts(reportedBy: ai).map { OfferedFact(key: $0.key, text: $0.text, wrong: vault.grades[$0.key]?.value == .no) }
         let seen = Set(out.map(\.key))
-        for entry in model.vault.forgetList() where !seen.contains(entry.key) && entry.asks.contains(where: { $0.aiKey == ai }) {
-            out.append((key: entry.key, text: entry.text, wrong: model.vault.grades[entry.key]?.value == .no))
+        for entry in vault.forgetList() where !seen.contains(entry.key) && entry.asks.contains(where: { $0.aiKey == ai }) {
+            out.append(OfferedFact(key: entry.key, text: entry.text, wrong: vault.grades[entry.key]?.value == .no))
         }
         return out
     }
@@ -134,7 +142,7 @@ struct RequestComposeSheet: View {
             MetaText("Optional. Only facts \(product) reported are listed, so you never tell one company what another knows.")
             if offered.isEmpty { MetaText("\(product) hasn't reported anything yet.") }
             VStack(spacing: 0) {
-                ForEach(offered, id: \.key) { fact in
+                ForEach(offered) { fact in
                     CheckRow(title: fact.text, subtitle: fact.wrong ? "You said: not me" : nil, checked: factKeys.contains(fact.key)) {
                         if factKeys.contains(fact.key) { factKeys.remove(fact.key) } else { factKeys.insert(fact.key) }
                         if factKeys.isEmpty { kinds.remove(.suppress) }

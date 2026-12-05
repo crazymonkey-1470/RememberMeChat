@@ -75,11 +75,12 @@ enum DemoData {
     /// Three made-up requests (answered, waiting, overdue) and two forget asks.
     static func addRequests(_ model: AppModel) {
         let now = Date()
-        var vault = model.vault
+        let original = model.vault
+        var vault = original
         let jurisdiction = JurisdictionRegistry.shared.resolve(id: vault.settings.jurisdictionId ?? "us-nj")
         func make(_ id: String, _ ai: String, _ kinds: Set<RequestKind>, sentDaysAgo: Int, answeredAfter: Int?) -> PrivacyRequest {
             let sent = day(-sentDaysAgo, from: now)
-            let letter = RequestText.letter(vault: vault, aiKey: ai, kinds: kinds, jurisdiction: jurisdiction,
+            let letter = RequestText.letter(vault: original, aiKey: ai, kinds: kinds, jurisdiction: jurisdiction,
                                             name: name, email: email, factKeys: [])
             var events = [RequestEvent(at: day(-1, from: sent), kind: .drafted), RequestEvent(at: sent, kind: .sent)]
             if let answeredAfter { events.append(RequestEvent(at: day(answeredAfter, from: sent), kind: .completed)) }
@@ -88,11 +89,12 @@ enum DemoData {
                                   createdAt: day(-1, from: sent), sentAt: sent,
                                   dueAt: Deadlines.due(sentAt: sent, jurisdiction: jurisdiction), events: events)
         }
-        vault.privacyRequests = [
+        let requests = [
             make("demo-openai", "chatgpt", [.access, .delete], sentDaysAgo: 40, answeredAfter: 21),
             make("demo-anthropic", "claude", [.delete], sentDaysAgo: 10, answeredAfter: nil),
             make("demo-google", "gemini", [.access], sentDaysAgo: 50, answeredAfter: nil),
         ]
+        vault.privacyRequests = requests
         if let cat = vault.visibleFacts.first(where: { $0.text == "Has a cat named Biscuit" }) {
             vault.askToForget(aiKey: "gemini", factIds: [cat.id], now: day(-9, from: now))
             setStatus(&vault, key: cat.key, .notReported)
