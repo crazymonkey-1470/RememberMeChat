@@ -1,7 +1,8 @@
 # Phase 2 report: from green CI to TestFlight and launch-ready
 
 - **Started:** Sat Dec 5 16:25:17 UTC 2026
-- **Ended:** (in progress)
+- **Ended:** Sat Dec 5 21:45 UTC 2026
+- **Hours worked:** about 2 h 40 min (16:25–17:20 and 20:00–21:45 UTC; the session paused for a usage limit in between)
 
 ## P0 state at the start
 - **Repo:** https://github.com/crazymonkey-1470/RememberMeChat (public)
@@ -16,7 +17,7 @@
 | P0 Sync and audit | Done. AUDIT.md lists 11 checks and 11 gaps; both high gaps (app-switcher cover and lock under open sheets; skipped secrets kept in the raw reply) fixed with tests. |
 | P1 Identity, encryption line, troubleshooting | Done. Bundle ID, copyright and About; "Your data › Troubleshooting" with the encryption line (screenshot 18). |
 | P2 Real-world import hardening | Done. Parser v2 (ordered JSON, fences, repairs, synonyms, salvage, plain lists, refusals), 50-case corpus, fuzzing, and "Review before adding" on every import (screenshots 19–20). |
-| P3 Release and device readiness | Done. `check-binary.sh` on the Release build ({{BINARY}}), Release-only behavior test, accessibility audit on six screens (each at the top and after scrolling), contrast test, large-text screenshots 21–23. The first full run of these checks found 16 accessibility issues and that the app was quietly built for iPad too; all fixed on `claude/launch-fixes` (DECISIONS 20:43). |
+| P3 Release and device readiness | Done. `check-binary.sh` on the Release build (41 of 41 binary checks pass), Release-only behavior test, accessibility audit on six screens (each at the top and after scrolling), contrast test, large-text screenshots 21–23. The first full run of these checks found 16 accessibility issues and that the app was quietly built for iPad too; all fixed on `claude/launch-fixes` (DECISIONS 20:43). |
 | P4 TestFlight lane | Ready; only Andrew's Apple setup is missing. Preflight and its tests run in every CI run; no upload (no secrets, no app record). |
 | P5 App Store package | Done. Every listing field in `docs/app-store/`, the metadata check in CI, and the 6.9-inch set from the `[appstore]` run. |
 | P8 Andrew's checklists | Done. REAL-AI-TEST.md, DEVICE-TEST.md, LAUNCH-CHECKLIST.md (17 steps, merge first); found and fixed a missing "Restore from a backup" on the first screen. |
@@ -26,11 +27,134 @@
 | S1 Share extension | Done and merged (#2): Share › RememberMe from any app opens "Review before adding" ([design](design/share-extension.md)). Needs the App Group on both App IDs before TestFlight (checklist step 3). |
 
 ## Latest CI report
-{{CI_REPORT}}
+Run 47569981501 on `7afb085` (`claude/launch-fixes`, pull request #3), the last commit that changed code or tests; the commit after it adds this report and the captioned screenshots.
+
+~~~~markdown
+# CI report
+
+- commit: 7afb085a54024da3796776d050b29317e6a7f655
+- branch: claude/launch-fixes
+- xcode: Xcode 26.6 Build version 17F113 
+- simulator: iPhone 17 Pro (iOS 26.5.0)
+- time (UTC): 2026-12-05 21:41:49
+
+## Steps
+- privacy check: pass
+- testflight preflight tests: pass
+- site check: pass
+- source check script tests: pass
+- core tests (swift test): pass
+- xcodegen: pass
+- pick simulator (iPhone 17 Pro (iOS 26.5.0)): pass
+- xcodebuild test: pass
+- screenshots: pass
+- release build (device, unsigned): pass
+- binary: no NSURLSession symbols: pass
+- binary: no NWConnection symbols: pass
+- binary: no nw_connection symbols: pass
+- binary: no WKWebView symbols: pass
+- binary: no SFSafariViewController symbols: pass
+- binary: doesn't link Network.framework: pass
+- binary: doesn't link WebKit.framework: pass
+- binary: doesn't link SafariServices.framework: pass
+- binary: doesn't link CloudKit.framework: pass
+- binary: bundle ID is com.andrewjobson.remembermechat: pass
+- binary: display name is RememberMe: pass
+- binary: version is 1.0: pass
+- binary: ITSAppUsesNonExemptEncryption is false: pass
+- binary: NSFaceIDUsageDescription is set: pass
+- binary: iPhone only (UIDeviceFamily [1]): pass
+- binary: no NSAppTransportSecurity: pass
+- binary: no UIBackgroundModes: pass
+- binary: all 3 UIAppFonts are in the bundle: pass
+- binary: PrivacyInfo.xcprivacy is in the bundle and valid: pass
+- binary: NSPrivacyTracking is false: pass
+- binary: NSPrivacyCollectedDataTypes is empty: pass
+- binary: required-reason API NSPrivacyAccessedAPICategoryUserDefaults: not used: pass
+- binary: required-reason API NSPrivacyAccessedAPICategoryFileTimestamp: not used: pass
+- binary: required-reason API NSPrivacyAccessedAPICategoryDiskSpace: not used: pass
+- binary: required-reason API NSPrivacyAccessedAPICategorySystemBootTime: not used: pass
+- binary: share extension is embedded: pass
+- binary: share extension: no NSURLSession symbols: pass
+- binary: share extension: no NWConnection symbols: pass
+- binary: share extension: no nw_connection symbols: pass
+- binary: share extension: no WKWebView symbols: pass
+- binary: share extension: no SFSafariViewController symbols: pass
+- binary: share extension doesn't link Network.framework: pass
+- binary: share extension doesn't link WebKit.framework: pass
+- binary: share extension doesn't link SafariServices.framework: pass
+- binary: share extension doesn't link CloudKit.framework: pass
+- binary: share extension bundle ID is com.andrewjobson.remembermechat.share: pass
+- binary: share extension version matches the app: pass
+- binary: share extension accepts text only: pass
+- binary: app and share extension name the App Group group.com.andrewjobson.remembermechat: pass
+- binary: share extension has a privacy manifest with no tracking: pass
+- binary: app icon has no alpha channel: pass
+- release behavior test (launch arguments ignored): pass
+- app store metadata check: pass
+- app store screenshots (iPhone 17 Pro Max (iOS 26.5.0)): pass
+- 6.9 inch 01-map.png: 1320x2868, no alpha: pass
+- 6.9 inch 02-map-claude.png: 1320x2868, no alpha: pass
+- 6.9 inch 03-grade.png: 1320x2868, no alpha: pass
+- 6.9 inch 04-results-card.png: 1320x2868, no alpha: pass
+- 6.9 inch 05-facts-chatgpt.png: 1320x2868, no alpha: pass
+- 6.9 inch 06-request-preview.png: 1320x2868, no alpha: pass
+- 6.9 inch 07-rights.png: 1320x2868, no alpha: pass
+- 6.9 inch 08-your-data.png: 1320x2868, no alpha: pass
+- 6.9 inch set has all 8 screens: pass
+
+## Result: PASS
+
+## First error lines
+```
+xcodebuild.log: IOSurfaceClientSetSurfaceNotify failed e00002c7
+xcodebuild.log: 2026-12-05 21:19:57.620187+0000 RememberMeChat[8925:31400] fopen failed for data file: errno = 2 (No such file or directory)
+xcodebuild.log: 2026-12-05 21:19:58.160044+0000 RememberMeChat[8925:31400] fopen failed for data file: errno = 2 (No such file or directory)
+```
+
+## Failing tests
+```
+```
+
+## Screenshots
+- 01-first-run.png
+- 02-map.png
+- 03-map-claude.png
+- 04-detail.png
+- 05-add.png
+- 06-grade.png
+- 07-card.png
+- 08-profile.png
+- 09-data.png
+- 10-forget.png
+- 11-privacy.png
+- 12-facts-chatgpt.png
+- 13-request-compose.png
+- 14-requests.png
+- 15-rights.png
+- 16-report-card.png
+- 17-map-large-text.png
+- 18-about-troubleshooting.png
+- 19-review.png
+- 20-review-plain-list.png
+- 21-grade-large-text.png
+- 22-privacy-large-text.png
+- 23-request-large-text.png
+
+## App Store screenshots, 6.9 inch (iPhone 17 Pro Max (iOS 26.5.0))
+- 01-map.png
+- 02-map-claude.png
+- 03-grade.png
+- 04-results-card.png
+- 05-facts-chatgpt.png
+- 06-request-preview.png
+- 07-rights.png
+- 08-your-data.png
+~~~~
 
 ## Screenshots
 - Standard set (iPhone, 23 screens, including 18 troubleshooting, 19–20 review, 21–23 large text): [`ci-results/latest/screenshots/`](https://github.com/crazymonkey-1470/RememberMeChat/tree/ci-results/latest/screenshots)
-- App Store 6.9-inch set (8 files, 1320×2868, upload order): [`ci-results/latest/screenshots-6.9/`](https://github.com/crazymonkey-1470/RememberMeChat/tree/ci-results/latest/screenshots-6.9) {{SHOTS_69}}
+- App Store 6.9-inch set (8 files, 1320×2868, upload order): [`ci-results/latest/screenshots-6.9/`](https://github.com/crazymonkey-1470/RememberMeChat/tree/ci-results/latest/screenshots-6.9) (CI checked each file's size and that it has no alpha channel). The same 8 with a caption above each, ready to upload: [`docs/app-store-screenshots/`](app-store-screenshots/).
 
 ## Needs you
 In order. The full tap-by-tap version is [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md).
