@@ -1,0 +1,7 @@
+core: 	 Executed 117 tests, with 0 failures (0 unexpected) in 10.722 (10.745) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 198.822 (198.835) seconds
+	 Executed 16 tests, with 1 test skipped and 0 failures (0 unexpected) in 413.990 (414.014) seconds
+	 Executed 16 tests, with 1 test skipped and 0 failures (0 unexpected) in 413.990 (414.016) seconds
+** TEST SUCCEEDED **
+release: 	 Executed 1 test, with 0 failures (0 unexpected) in 16.447 (16.474) seconds
+release: ** TEST SUCCEEDED **

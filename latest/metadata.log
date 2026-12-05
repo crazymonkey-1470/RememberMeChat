@@ -1,0 +1,26 @@
+ok: name.txt exists and isn't empty
+ok: subtitle.txt exists and isn't empty
+ok: promotional_text.txt exists and isn't empty
+ok: keywords.txt exists and isn't empty
+ok: description.txt exists and isn't empty
+ok: support_url.txt exists and isn't empty
+ok: marketing_url.txt exists and isn't empty
+ok: privacy_url.txt exists and isn't empty
+ok: copyright.txt exists and isn't empty
+ok: review_notes.txt exists and isn't empty
+ok: app_privacy.md exists and isn't empty
+ok: age_rating.md exists and isn't empty
+ok: export_compliance.md exists and isn't empty
+ok: category.txt exists and isn't empty
+ok: name.txt: 14 of 30 characters
+ok: subtitle.txt: 28 of 30 characters
+ok: promotional_text.txt: 135 of 170 characters
+ok: keywords.txt: 92 of 100 characters
+ok: description.txt: 1454 of 4000 characters
+ok: name.txt names no other company or product
+ok: subtitle.txt names no other company or product
+ok: keywords.txt names no other company or product
+ok: keywords are comma-separated without spaces
+ok: support_url.txt is an https URL
+ok: marketing_url.txt is an https URL
+ok: privacy_url.txt is an https URL

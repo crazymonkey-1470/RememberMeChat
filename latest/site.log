@@ -1,0 +1,16 @@
+Checked 10 pages: all good.
+Checked 10 pages: all good.
+FAIL: index.html: has a <script> tag
+Checked 10 pages: 1 problem(s).
+FAIL: index.html: loads https://example.com/x.css from elsewhere
+Checked 10 pages: 1 problem(s).
+FAIL: index.html: <img src> loads https://example.com/x.png from elsewhere
+Checked 10 pages: 1 problem(s).
+FAIL: index.html: broken link ../nowhere/
+Checked 10 pages: 1 problem(s).
+FAIL: index.html: link /rights/ isn't relative
+Checked 10 pages: 1 problem(s).
+FAIL: index.html: no description meta tag
+FAIL: index.html: no CSP meta tag
+Checked 10 pages: 2 problem(s).
+site check tests: all passed

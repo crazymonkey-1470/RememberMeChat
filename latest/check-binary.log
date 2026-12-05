@@ -1,0 +1,41 @@
+PASS|no NSURLSession symbols
+PASS|no NWConnection symbols
+PASS|no nw_connection symbols
+PASS|no WKWebView symbols
+PASS|no SFSafariViewController symbols
+PASS|doesn't link Network.framework
+PASS|doesn't link WebKit.framework
+PASS|doesn't link SafariServices.framework
+PASS|doesn't link CloudKit.framework
+PASS|bundle ID is com.andrewjobson.remembermechat
+PASS|display name is RememberMe
+PASS|version is 1.0
+PASS|ITSAppUsesNonExemptEncryption is false
+PASS|NSFaceIDUsageDescription is set
+PASS|iPhone only (UIDeviceFamily [1])
+PASS|no NSAppTransportSecurity
+PASS|no UIBackgroundModes
+PASS|all 3 UIAppFonts are in the bundle
+PASS|PrivacyInfo.xcprivacy is in the bundle and valid
+PASS|NSPrivacyTracking is false
+PASS|NSPrivacyCollectedDataTypes is empty
+PASS|required-reason API NSPrivacyAccessedAPICategoryUserDefaults: not used
+PASS|required-reason API NSPrivacyAccessedAPICategoryFileTimestamp: not used
+PASS|required-reason API NSPrivacyAccessedAPICategoryDiskSpace: not used
+PASS|required-reason API NSPrivacyAccessedAPICategorySystemBootTime: not used
+PASS|share extension is embedded
+PASS|share extension: no NSURLSession symbols
+PASS|share extension: no NWConnection symbols
+PASS|share extension: no nw_connection symbols
+PASS|share extension: no WKWebView symbols
+PASS|share extension: no SFSafariViewController symbols
+PASS|share extension doesn't link Network.framework
+PASS|share extension doesn't link WebKit.framework
+PASS|share extension doesn't link SafariServices.framework
+PASS|share extension doesn't link CloudKit.framework
+PASS|share extension bundle ID is com.andrewjobson.remembermechat.share
+PASS|share extension version matches the app
+PASS|share extension accepts text only
+PASS|app and share extension name the App Group group.com.andrewjobson.remembermechat
+PASS|share extension has a privacy manifest with no tracking
+PASS|app icon has no alpha channel
