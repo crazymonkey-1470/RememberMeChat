@@ -273,9 +273,8 @@ final class AppModel {
     // MARK: Merge (M8)
 
     func applyMerge(reply: String, list: MergeList) throws -> MergeResult {
-        var result = MergeResult(groups: 0, merged: 0, skippedConflicts: 0)
         var copy = vault
-        result = try copy.applyMerge(reply: reply, list: list, now: Date())
+        let result = try copy.applyMerge(reply: reply, list: list, now: Date())
         vault = copy
         gradeUndoStack = []
         scheduleSave()
