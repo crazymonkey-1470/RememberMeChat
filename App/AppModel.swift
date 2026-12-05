@@ -1,0 +1,336 @@
+import SwiftUI
+import RMCCore
+
+enum AppTab: Hashable { case map, grade, add, privacy }
+
+/// What a new privacy request starts with.
+struct RequestSeed: Equatable, Hashable {
+    var aiKey: String
+    var factKeys: [String] = []
+    var kinds: Set<RequestKind> = [.access, .delete]
+    var startAtPreview = false
+}
+
+enum ActiveSheet: Identifiable, Equatable {
+    case profile
+    case data
+    case resultsCard
+    case detail(factId: String)
+    case forget(aiKey: String?, factIds: [String])
+    case request(RequestSeed)
+
+    var id: String {
+        switch self {
+        case .profile: return "profile"
+        case .data: return "data"
+        case .resultsCard: return "results"
+        case .detail(let id): return "detail-\(id)"
+        case .forget(let ai, let ids): return "forget-\(ai ?? "")-\(ids.joined(separator: ","))"
+        case .request(let seed): return "request-\(seed.aiKey)-\(seed.factKeys.joined(separator: ","))"
+        }
+    }
+}
+
+enum PrivacyRoute: Hashable {
+    case service(String)
+    case requests
+    case request(String)
+    case rights
+    case forgetList
+    case report
+}
+
+enum ToastAction: Equatable { case undoDelete(String), gradeThem }
+
+struct Toast: Identifiable, Equatable {
+    let id = UUID()
+    var message: String
+    var detail: String?
+    var action: ToastAction?
+
+    var actionTitle: String? {
+        switch action {
+        case .undoDelete: return "Undo"
+        case .gradeThem: return "Grade them"
+        case nil: return nil
+        }
+    }
+}
+
+struct GradeUndo: Equatable {
+    var factId: String
+    var key: String
+    var previous: Grade?
+}
+
+/// App state. Every rule lives in RMCCore; this holds the vault, saves it, and tracks navigation.
+@MainActor
+@Observable
+final class AppModel {
+    var vault: Vault
+    private(set) var isSample: Bool
+    var tab: AppTab = .map
+    var sheet: ActiveSheet?
+    var privacyPath: [PrivacyRoute] = []
+    var mapFilter: String?
+    var selectedGroupId: String?
+    var toast: Toast?
+    var saveFailed = false
+    var loadProblem: String?
+    var isLocked = false
+    var isCovered = false
+    var gradeUndoStack: [GradeUndo] = []
+    /// Shown in Your data when the last restore failed.
+    var restoreError: String?
+
+    let launch: LaunchOptions
+    @ObservationIgnored private let realStore: any VaultStore
+    @ObservationIgnored private let sampleStore: any VaultStore
+    @ObservationIgnored private var saveTask: Task<Void, Never>?
+    @ObservationIgnored private var toastTask: Task<Void, Never>?
+    @ObservationIgnored private var wentToBackground = false
+
+    init(launch: LaunchOptions = .current, realStore: (any VaultStore)? = nil, sampleStore: (any VaultStore)? = nil) {
+        self.launch = launch
+        let real: any VaultStore = realStore ?? (launch.resetState ? InMemoryVaultStore() : FileVaultStore(fileName: "vault.json"))
+        let sample: any VaultStore = sampleStore ?? (launch.resetState ? InMemoryVaultStore() : FileVaultStore(fileName: "sample.json"))
+        self.realStore = real
+        self.sampleStore = sample
+        let now = Date()
+
+        var loaded = Vault(now: now)
+        var sampleMode = false
+        var problem: String?
+        if launch.sample {
+            loaded = SamplePerson.vault(now: now)
+            sampleMode = true
+        } else if sample.exists, let v = try? sample.load() {
+            loaded = v
+            sampleMode = true
+        } else {
+            do {
+                loaded = try real.load() ?? Vault(now: now)
+            } catch {
+                problem = "Your saved map couldn't be read, so RememberMe started fresh. The old file was kept."
+                (real as? FileVaultStore).map { _ = $0.quarantine() }
+            }
+        }
+        if launch.gradeSample { SamplePerson.applyGradingScenario(to: &loaded, now: now) }
+        if let j = launch.jurisdiction { loaded.settings.jurisdictionId = j }
+        if launch.motion == false { loaded.settings.motion = false }
+        vault = loaded
+        isSample = sampleMode
+        loadProblem = problem
+        isLocked = loaded.settings.appLock && !launch.resetState
+        #if DEBUG
+        if let screen = launch.screen { DemoData.apply(screen: screen, to: self) }
+        #endif
+        if sampleMode && launch.sample { saveNow() }
+    }
+
+    var store: any VaultStore { isSample ? sampleStore : realStore }
+    var registry: ServiceRegistry { .shared }
+    var jurisdictions: JurisdictionRegistry { .shared }
+    var hasFacts: Bool { !vault.visibleFacts.isEmpty || !vault.imports.isEmpty }
+
+    // MARK: Saving
+
+    /// Applies a change and saves 300 ms after the last one.
+    func mutate(_ change: (inout Vault) -> Void) {
+        change(&vault)
+        vault.updatedAt = Date()
+        scheduleSave()
+    }
+
+    func scheduleSave() {
+        saveTask?.cancel()
+        saveTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            self?.saveNow()
+        }
+    }
+
+    func saveNow() {
+        saveTask?.cancel()
+        saveTask = nil
+        do {
+            try store.save(vault, includeInBackups: vault.settings.includeInBackups)
+            saveFailed = false
+        } catch {
+            saveFailed = true
+        }
+    }
+
+    func scenePhaseChanged(_ phase: ScenePhase) {
+        switch phase {
+        case .active:
+            isCovered = false
+            if wentToBackground && vault.settings.appLock { isLocked = true }
+            wentToBackground = false
+        case .inactive:
+            isCovered = true
+            saveNow()
+        case .background:
+            isCovered = true
+            wentToBackground = true
+            saveNow()
+        @unknown default:
+            break
+        }
+    }
+
+    var motionEnabled: Bool { vault.settings.motion && launch.motion != false }
+
+    // MARK: Sample
+
+    func loadSample() {
+        saveNow()
+        vault = SamplePerson.vault(now: Date())
+        isSample = true
+        resetNavigation()
+        saveNow()
+    }
+
+    func clearSample() {
+        try? sampleStore.delete()
+        isSample = false
+        vault = (try? realStore.load()) ?? Vault(now: Date())
+        gradeUndoStack = []
+        resetNavigation()
+    }
+
+    func resetNavigation() {
+        mapFilter = nil
+        selectedGroupId = nil
+        sheet = nil
+        privacyPath = []
+        tab = .map
+    }
+
+    // MARK: Imports
+
+    func applyImport(_ prepared: PreparedImport) -> ImportResult {
+        var result: ImportResult?
+        mutate { result = $0.apply(prepared, now: Date()) }
+        saveNow()
+        return result!
+    }
+
+    // MARK: Grades and edits
+
+    func fact(_ id: String) -> Fact? { vault.facts[id] }
+
+    func grade(_ factId: String, _ value: GradeValue?) {
+        guard let fact = vault.facts[factId] else { return }
+        gradeUndoStack.append(GradeUndo(factId: factId, key: fact.key, previous: vault.grades[fact.key]))
+        mutate { $0.grade(factId: factId, value, now: Date()) }
+    }
+
+    /// Reverses the last grade and returns its fact id.
+    @discardableResult
+    func undoLastGrade() -> String? {
+        guard let last = gradeUndoStack.popLast() else { return nil }
+        mutate { $0.setGrade(key: last.key, last.previous, now: Date()) }
+        return last.factId
+    }
+
+    func edit(_ factId: String, text: String) { mutate { $0.edit(factId: factId, text: text, now: Date()) } }
+    func move(_ factId: String, to category: FactCategory) { mutate { $0.move(factId: factId, to: category, now: Date()) } }
+
+    func deleteFact(_ factId: String) {
+        mutate { $0.delete(factId: factId, now: Date()) }
+        showToast(Toast(message: "Deleted from this app", action: .undoDelete(factId)), seconds: 6)
+    }
+
+    func undoDelete(_ factId: String) {
+        mutate { $0.undoDelete(factId: factId, now: Date()) }
+        toast = nil
+    }
+
+    // MARK: Toasts
+
+    func showToast(_ toast: Toast, seconds: Double = 4) {
+        self.toast = toast
+        toastTask?.cancel()
+        let id = toast.id
+        toastTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled, self?.toast?.id == id else { return }
+            self?.toast = nil
+        }
+    }
+
+    func performToastAction(_ action: ToastAction) {
+        switch action {
+        case .undoDelete(let id): undoDelete(id)
+        case .gradeThem:
+            toast = nil
+            tab = .grade
+        }
+    }
+
+    // MARK: Backups
+
+    func backupData() throws -> Data { try Backup.encode(vault, exportedAt: Date()) }
+
+    func markBackedUp() { mutate { $0.settings.lastBackupAt = Date() } }
+
+    /// Replaces everything with a restored vault (and leaves sample mode).
+    func restore(_ restored: Vault) {
+        if isSample {
+            try? sampleStore.delete()
+            isSample = false
+        }
+        vault = restored
+        gradeUndoStack = []
+        resetNavigation()
+        saveNow()
+    }
+
+    func deleteEverything() {
+        try? realStore.delete()
+        try? sampleStore.delete()
+        isSample = false
+        vault = Vault(now: Date())
+        gradeUndoStack = []
+        Reminders.cancelAll()
+        resetNavigation()
+    }
+
+    // MARK: Forget
+
+    func askToForget(aiKey: String, factIds: [String]) {
+        mutate { $0.askToForget(aiKey: aiKey, factIds: factIds, now: Date()) }
+    }
+
+    func setChecklist(aiKey: String, step: String, ticked: Bool) {
+        mutate { $0.setForgetChecklist(aiKey: aiKey, step: step, ticked: ticked, now: Date()) }
+    }
+
+    // MARK: Requests
+
+    func upsertRequest(_ request: PrivacyRequest) {
+        mutate { vault in
+            if let i = vault.privacyRequests.firstIndex(where: { $0.id == request.id }) { vault.privacyRequests[i] = request }
+            else { vault.privacyRequests.append(request) }
+        }
+    }
+
+    func request(_ id: String) -> PrivacyRequest? { vault.privacyRequests.first { $0.id == id } }
+
+    func deleteRequest(_ id: String) {
+        mutate { $0.privacyRequests.removeAll { $0.id == id } }
+        Reminders.cancel(ids: ["due-\(id)"])
+    }
+
+    func resolvedJurisdiction(for request: PrivacyRequest) -> ResolvedJurisdiction {
+        jurisdictions.resolve(id: request.jurisdictionId, state: request.stateName, country: request.countryName)
+    }
+
+    // MARK: Nudges
+
+    var nudges: [Nudge] { Nudges.current(vault: vault, now: Date(), isSample: isSample) }
+
+    func dismissNudge(_ id: String) { mutate { $0.settings.dismissed[id] = Date() } }
+}

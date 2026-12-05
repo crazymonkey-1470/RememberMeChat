@@ -1,0 +1,219 @@
+import SwiftUI
+import UniformTypeIdentifiers
+@preconcurrency import LocalAuthentication
+import RMCCore
+
+enum AppInfo {
+    static let repoURL = URL(string: "https://github.com/crazymonkey-1470/RememberMeChat")!
+    static let privacyPolicyURL = URL(string: "https://github.com/crazymonkey-1470/RememberMeChat/blob/main/docs/PRIVACY-POLICY.md")!
+
+    static var version: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let build = info?["CFBundleVersion"] as? String ?? "1"
+        return "\(short) (\(build))"
+    }
+}
+
+/// A file the person saves with the system file exporter.
+struct ExportFile: FileDocument {
+    static let markdown = UTType(filenameExtension: "md", conformingTo: .plainText) ?? .plainText
+    static var readableContentTypes: [UTType] { [.json, .plainText] }
+
+    var data: Data
+
+    init(data: Data) { self.data = data }
+
+    init(configuration: ReadConfiguration) throws {
+        data = configuration.file.regularFileContents ?? Data()
+    }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: data)
+    }
+}
+
+/// Your data (section 8.8): where the data lives, backups, exports, settings, delete, about.
+struct YourDataSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private enum ExportKind { case backup, markdown }
+
+    @State private var exportKind: ExportKind?
+    @State private var exportFile: ExportFile?
+    @State private var showExporter = false
+    @State private var showImporter = false
+    @State private var pendingRestore: Vault?
+    @State private var confirmRestore = false
+    @State private var confirmDelete = false
+    @State private var message: String?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                SheetHeader(title: "Your data") { dismiss() }
+                VStack(alignment: .leading, spacing: 8) {
+                    BodyText("Your data stays on this iPhone. RememberMe has no internet code, so it can't send your data anywhere on its own.")
+                        .accessibilityIdentifier("dataLead")
+                    MetaText("Check it yourself: Settings › Privacy & Security › App Privacy Report.")
+                }
+
+                // Backup
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionLabel("Backup")
+                    Button("Export backup") { export(.backup) }
+                        .buttonStyle(.primary)
+                        .accessibilityIdentifier("exportBackup")
+                    MetaText(model.vault.settings.lastBackupAt.map { "Last backup: \(DateText.long($0))" } ?? "Never backed up")
+                    Button("Restore from backup") { showImporter = true }
+                        .buttonStyle(.secondary)
+                        .accessibilityIdentifier("restoreBackup")
+                    if let error = model.restoreError {
+                        MetaText(error, color: Tok.danger)
+                    }
+                    Button("Export as Markdown") { export(.markdown) }
+                        .buttonStyle(.secondary)
+                    if let message { MetaText(message) }
+                }
+                .card()
+
+                // Settings
+                VStack(alignment: .leading, spacing: 4) {
+                    SectionLabel("Settings")
+                    Toggle("Motion", isOn: Binding(
+                        get: { model.vault.settings.motion && !reduceMotion },
+                        set: { value in model.mutate { $0.settings.motion = value } }))
+                        .disabled(reduceMotion)
+                    if reduceMotion { MetaText("Off because your iPhone is set to reduce motion.") }
+                    Toggle("Lock with Face ID", isOn: Binding(
+                        get: { model.vault.settings.appLock },
+                        set: { value in setLock(value) }))
+                    Toggle("Include in iPhone backups", isOn: Binding(
+                        get: { model.vault.settings.includeInBackups },
+                        set: { value in
+                            model.mutate { $0.settings.includeInBackups = value }
+                            model.saveNow()
+                        }))
+                    MetaText("Your iPhone or iCloud backup includes this data unless you turn this off.")
+                    Toggle("Remember my name and email for requests", isOn: Binding(
+                        get: { model.vault.settings.rememberIdentity },
+                        set: { value in
+                            model.mutate { vault in
+                                vault.settings.rememberIdentity = value
+                                if !value {
+                                    vault.settings.name = nil
+                                    vault.settings.emails = [:]
+                                }
+                            }
+                        }))
+                }
+                .card()
+
+                Button("Delete everything", role: .destructive) { confirmDelete = true }
+                    .buttonStyle(.secondary)
+                    .foregroundStyle(Tok.danger)
+                    .accessibilityIdentifier("deleteEverything")
+
+                // About
+                VStack(alignment: .leading, spacing: 8) {
+                    SectionLabel("About")
+                    MetaText("RememberMeChat \(AppInfo.version)")
+                    Link("Open source under the MIT license", destination: AppInfo.repoURL)
+                        .font(Typo.bodyMedium).foregroundStyle(Tok.text).frame(minHeight: 44)
+                    Link("Privacy policy", destination: AppInfo.privacyPolicyURL)
+                        .font(Typo.bodyMedium).foregroundStyle(Tok.text).frame(minHeight: 44)
+                    MetaText("Not legal advice.")
+                }
+            }
+            .padding(20)
+        }
+        .fileExporter(isPresented: $showExporter, document: exportFile,
+                      contentType: exportKind == .markdown ? ExportFile.markdown : .json,
+                      defaultFilename: defaultFilename) { result in
+            if case .success = result {
+                if exportKind == .backup {
+                    model.markBackedUp()
+                    message = "Backup saved."
+                } else {
+                    message = "Markdown saved."
+                }
+            }
+            exportFile = nil
+        }
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json, .data]) { result in
+            readBackup(result)
+        }
+        .alert("Replace everything on this iPhone with this backup?", isPresented: $confirmRestore) {
+            Button("Replace", role: .destructive) {
+                if let vault = pendingRestore {
+                    model.restore(vault)
+                    model.restoreError = nil
+                    dismiss()
+                }
+                pendingRestore = nil
+            }
+            Button("Cancel", role: .cancel) { pendingRestore = nil }
+        }
+        .alert("Delete everything?", isPresented: $confirmDelete) {
+            Button("Delete everything", role: .destructive) {
+                model.deleteEverything()
+                dismiss()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This removes your map, grades and requests from this iPhone. It doesn't delete anything an AI company keeps.")
+        }
+    }
+
+    private var defaultFilename: String {
+        switch exportKind {
+        case .markdown: return "RememberMeChat-\(DateText.ymd(Date())).md"
+        default: return Backup.fileName(date: Date())
+        }
+    }
+
+    private func export(_ kind: ExportKind) {
+        message = nil
+        do {
+            switch kind {
+            case .backup: exportFile = ExportFile(data: try model.backupData())
+            case .markdown: exportFile = ExportFile(data: Data(model.vault.markdownExport(date: Date()).utf8))
+            }
+            exportKind = kind
+            showExporter = true
+        } catch {
+            message = "The backup couldn't be made. Try again."
+        }
+    }
+
+    private func readBackup(_ result: Result<URL, any Error>) {
+        guard case .success(let url) = result else { return }
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let data = try Data(contentsOf: url)
+            pendingRestore = try Backup.decode(data)
+            model.restoreError = nil
+            confirmRestore = true
+        } catch {
+            model.restoreError = BackupError.message
+        }
+    }
+
+    private func setLock(_ on: Bool) {
+        guard on else {
+            model.mutate { $0.settings.appLock = false }
+            return
+        }
+        let context = LAContext()
+        var error: NSError?
+        if context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) {
+            model.mutate { $0.settings.appLock = true }
+            message = nil
+        } else {
+            message = "Set a passcode on this iPhone first, then turn this on."
+        }
+    }
+}

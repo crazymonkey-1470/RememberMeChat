@@ -1,6 +1,10 @@
 import Foundation
 
 /// RememberMeChat's core logic: parsing, the vault, scoring, requests and map geometry.
-public enum RMCCore {
+/// (Not named after the module, so `RMCCore.Category` stays unambiguous in the app.)
+public enum CoreInfo {
     public static let formatVersion = "0.1"
 }
+
+/// The fact category under a name that doesn't collide with `ObjectiveC.Category` in app code.
+public typealias FactCategory = Category

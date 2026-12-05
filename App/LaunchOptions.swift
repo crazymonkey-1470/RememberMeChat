@@ -1,0 +1,46 @@
+import Foundation
+
+/// Launch arguments for UI tests and screenshots (section 4.3). Ignored in Release builds.
+struct LaunchOptions: Equatable, Sendable {
+    var resetState = false
+    var sample = false
+    var gradeSample = false
+    var screen: String?
+    /// Nil when not given; false turns animation off.
+    var motion: Bool?
+    var jurisdiction: String?
+    var debugBoxes = false
+
+    static let screens = ["map", "map-claude", "detail", "add", "grade", "card", "profile", "data", "forget", "privacy",
+                          "facts-chatgpt", "request-compose", "requests", "rights", "report-card"]
+
+    static func parse(_ arguments: [String]) -> LaunchOptions {
+        var options = LaunchOptions()
+        var i = 0
+        func yes(_ value: String) -> Bool { ["yes", "true", "1"].contains(value.lowercased()) }
+        while i < arguments.count {
+            let arg = arguments[i]
+            let value = i + 1 < arguments.count ? arguments[i + 1] : ""
+            switch arg {
+            case "-RMCResetState": options.resetState = yes(value); i += 1
+            case "-RMCSample": options.sample = yes(value); i += 1
+            case "-RMCGradeSample": options.gradeSample = yes(value); i += 1
+            case "-RMCScreen": options.screen = screens.contains(value) ? value : nil; i += 1
+            case "-RMCMotion": options.motion = yes(value); i += 1
+            case "-RMCJurisdiction": options.jurisdiction = value.isEmpty ? nil : value; i += 1
+            case "-RMCDebugBoxes": options.debugBoxes = yes(value); i += 1
+            default: break
+            }
+            i += 1
+        }
+        return options
+    }
+
+    static var current: LaunchOptions {
+        #if DEBUG
+        return parse(ProcessInfo.processInfo.arguments)
+        #else
+        return LaunchOptions()
+        #endif
+    }
+}

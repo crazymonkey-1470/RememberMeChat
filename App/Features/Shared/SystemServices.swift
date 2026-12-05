@@ -1,0 +1,63 @@
+import SwiftUI
+import UniformTypeIdentifiers
+@preconcurrency import UserNotifications
+
+/// Copying to the clipboard. Anything holding facts stays on this device and expires after 5 minutes.
+enum Clipboard {
+    @MainActor
+    static func copy(_ text: String, sensitive: Bool) {
+        if sensitive {
+            UIPasteboard.general.setItems([[UTType.utf8PlainText.identifier: text]],
+                                          options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(300)])
+        } else {
+            UIPasteboard.general.string = text
+        }
+    }
+}
+
+/// Local reminders. Permission is asked only the first time the person asks to be reminded.
+/// Reminder text never includes facts, because it can show on the lock screen.
+enum Reminders {
+    /// Schedules a reminder at a date; returns false if permission was refused or it couldn't be added.
+    static func schedule(id: String, title: String, body: String, at date: Date) async -> Bool {
+        let center = UNUserNotificationCenter.current()
+        let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
+        guard granted else { return false }
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        let request = UNNotificationRequest(identifier: id, content: content,
+                                            trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))
+        do {
+            try await center.add(request)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// 9:00 on the given day.
+    static func nineAM(on date: Date) -> Date {
+        Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: date) ?? date
+    }
+
+    static func cancel(ids: [String]) {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
+    }
+
+    static func cancelAll() {
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+    }
+}
+
+/// Renders share cards to PNG-ready images.
+enum CardRenderer {
+    /// Renders a 360×450 pt view at scale 3 (1080×1350 px).
+    @MainActor
+    static func image<V: View>(_ view: V) -> UIImage? {
+        let renderer = ImageRenderer(content: view.frame(width: 360, height: 450).environment(\.colorScheme, .dark))
+        renderer.scale = 3
+        return renderer.uiImage
+    }
+}

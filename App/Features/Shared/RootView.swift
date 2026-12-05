@@ -1,0 +1,181 @@
+import SwiftUI
+import RMCCore
+@preconcurrency import LocalAuthentication
+
+struct RootView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        @Bindable var model = model
+        VStack(spacing: 0) {
+            if model.isSample { SampleBar() }
+            if model.saveFailed { SaveFailedBar() }
+            TabView(selection: $model.tab) {
+                MapScreen()
+                    .tabItem { Label("Map", systemImage: "circle.hexagongrid") }
+                    .tag(AppTab.map)
+                GradeScreen()
+                    .tabItem { Label("Grade", systemImage: "rectangle.stack") }
+                    .tag(AppTab.grade)
+                AddAIScreen()
+                    .tabItem { Label("Add an AI", systemImage: "plus.circle") }
+                    .tag(AppTab.add)
+                PrivacyScreen()
+                    .tabItem { Label("Privacy", systemImage: "hand.raised") }
+                    .tag(AppTab.privacy)
+            }
+            .tint(Tok.heading)
+        }
+        .toggleStyle(.rmc)
+        .background(Tok.ground.ignoresSafeArea())
+        .overlay(alignment: .bottom) { ToastView().padding(.bottom, 64) }
+        .sheet(item: $model.sheet) { sheet in
+            SheetContent(sheet: sheet)
+                .environment(model)
+                .preferredColorScheme(.dark)
+        }
+        .overlay {
+            if model.isLocked { LockView() }
+            else if model.isCovered { PrivacyCover() }
+        }
+        .onChange(of: scenePhase) { _, phase in model.scenePhaseChanged(phase) }
+    }
+
+    /// Set before the tab bar is first made (called from the app's init).
+    static func configureTabBar() {
+        let appearance = UITabBarAppearance()
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = UIColor(Tok.ground)
+        appearance.shadowColor = UIColor(Tok.divider)
+        let normal = appearance.stackedLayoutAppearance.normal
+        normal.iconColor = UIColor(Tok.muted)
+        normal.titleTextAttributes = [.foregroundColor: UIColor(Tok.muted)]
+        let selected = appearance.stackedLayoutAppearance.selected
+        selected.iconColor = UIColor(Tok.heading)
+        selected.titleTextAttributes = [.foregroundColor: UIColor(Tok.heading)]
+        UITabBar.appearance().standardAppearance = appearance
+        UITabBar.appearance().scrollEdgeAppearance = appearance
+    }
+}
+
+/// "Sample person · Clear sample" on every screen while the sample is loaded.
+struct SampleBar: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        HStack(spacing: 6) {
+            Text("Sample person").font(Typo.meta).foregroundStyle(Tok.guessText)
+            Text("·").font(Typo.meta).foregroundStyle(Tok.muted)
+            Button("Clear sample") { model.clearSample() }
+                .font(Typo.metaMedium)
+                .foregroundStyle(Tok.heading)
+                .frame(minHeight: 32)
+                .accessibilityIdentifier("clearSample")
+            Spacer()
+        }
+        .padding(.horizontal, 20)
+        .background(Tok.guessBg.opacity(0.6))
+    }
+}
+
+struct SaveFailedBar: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        HStack(spacing: 8) {
+            Text("Couldn't save your map on this iPhone.").font(Typo.meta).foregroundStyle(Tok.danger)
+            Spacer()
+            Button("Export backup") { model.sheet = .data }
+                .font(Typo.metaMedium).foregroundStyle(Tok.heading).frame(minHeight: 32)
+        }
+        .padding(.horizontal, 20)
+        .background(Tok.surface)
+    }
+}
+
+struct ToastView: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        if let toast = model.toast {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(toast.message).font(Typo.bodyMedium).foregroundStyle(Tok.onHeading)
+                    if let detail = toast.detail {
+                        Text(detail).font(Typo.meta).foregroundStyle(Tok.onHeading.opacity(0.75))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 0)
+                if let action = toast.action, let title = toast.actionTitle {
+                    Button(title) { model.performToastAction(action) }
+                        .font(Typo.bodyMedium)
+                        .foregroundStyle(Tok.onHeading)
+                        .underline()
+                        .frame(minHeight: 44)
+                        .accessibilityIdentifier("toastAction")
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(RoundedRectangle(cornerRadius: 16).fill(Tok.heading))
+            .padding(.horizontal, 16)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("toast")
+        }
+    }
+}
+
+/// Covers the app until Face ID (or the passcode) unlocks it.
+struct LockView: View {
+    @Environment(AppModel.self) private var model
+    @State private var failed = false
+
+    var body: some View {
+        ZStack {
+            Tok.ground.ignoresSafeArea()
+            VStack(spacing: 16) {
+                Wordmark()
+                H2("RememberMe is locked")
+                if failed { MetaText("That didn't work. Try again.", color: Tok.danger) }
+                Button("Unlock") { Task { await unlock() } }
+                    .buttonStyle(.primary)
+                    .frame(maxWidth: 240)
+            }
+            .padding(32)
+        }
+        .task { await unlock() }
+    }
+
+    private func unlock() async {
+        let context = LAContext()
+        var error: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+            // No passcode set on this device, so there's nothing to lock with.
+            model.isLocked = false
+            return
+        }
+        do {
+            if try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock RememberMe") {
+                model.isLocked = false
+                failed = false
+            }
+        } catch {
+            failed = true
+        }
+    }
+}
+
+/// Routes the active sheet to its view.
+struct SheetContent: View {
+    var sheet: ActiveSheet
+    var body: some View {
+        switch sheet {
+        case .profile: ProfileSheet().rmcSheet()
+        case .data: YourDataSheet().rmcSheet()
+        case .resultsCard: ResultsCardSheet().rmcSheet()
+        case .detail(let id): FactDetailSheet(factId: id).rmcSheet(startLarge: false)
+        case .forget(let ai, let ids): ForgetSheet(initialAI: ai, preselected: ids).rmcSheet()
+        case .request(let seed): RequestComposeSheet(seed: seed).rmcSheet()
+        }
+    }
+}

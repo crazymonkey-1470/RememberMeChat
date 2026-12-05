@@ -1,0 +1,402 @@
+import SwiftUI
+@preconcurrency import MessageUI
+import RMCCore
+
+/// New privacy request (section 8.11): details, preview, send, and "Did you send it?".
+struct RequestComposeSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    var seed: RequestSeed
+
+    private enum Stage { case details, preview, confirm, sent }
+
+    @State private var stage: Stage = .details
+    @State private var aiKey = ""
+    @State private var kinds: Set<RequestKind> = []
+    @State private var factKeys: Set<String> = []
+    @State private var name = ""
+    @State private var email = ""
+    @State private var jurisdictionId: String?
+    @State private var stateName: String?
+    @State private var countryName: String?
+    @State private var subject = ""
+    @State private var letterBody = ""
+    @State private var requestId = UUID().uuidString
+    @State private var createdAt = Date()
+    @State private var sentDate = Date()
+    @State private var showMail = false
+    @State private var copied = false
+    @State private var reminderNote: String?
+    @State private var started = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                SheetHeader(title: title) { dismiss() }
+                switch stage {
+                case .details: details
+                case .preview: preview
+                case .confirm: confirm
+                case .sent: sent
+                }
+            }
+            .padding(20)
+            .padding(.bottom, 24)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .onAppear(perform: start)
+        .sheet(isPresented: $showMail) {
+            if case .email(let address) = channel {
+                MailComposer(to: address, subject: subject, body: letterBody) { didSend in
+                    showMail = false
+                    if didSend { stage = .confirm }
+                }
+                .ignoresSafeArea()
+            }
+        }
+    }
+
+    private var title: String {
+        switch stage {
+        case .details: return "New privacy request"
+        case .preview: return "Preview"
+        case .confirm: return "Did you send it?"
+        case .sent: return "Request sent"
+        }
+    }
+
+    private var info: ServiceInfo { model.registry.isKnown(aiKey) ? model.registry.info(for: aiKey) : model.registry.other }
+    private var product: String { model.vault.label(for: aiKey) }
+    private var company: String { model.vault.company(for: aiKey) }
+    private var channel: RequestChannel { RequestText.channel(for: aiKey) }
+    private var jurisdiction: ResolvedJurisdiction { model.jurisdictions.resolve(id: jurisdictionId, state: stateName, country: countryName) }
+
+    // MARK: Setup
+
+    private func start() {
+        guard !started else { return }
+        started = true
+        let settings = model.vault.settings
+        aiKey = seed.aiKey
+        kinds = seed.kinds
+        jurisdictionId = settings.jurisdictionId
+        stateName = settings.stateName
+        countryName = settings.countryName
+        if settings.rememberIdentity {
+            name = settings.name ?? ""
+            email = settings.emails[seed.aiKey] ?? ""
+        }
+        factKeys = defaultFacts(for: aiKey).union(seed.factKeys)
+        if seed.startAtPreview { goToPreview() }
+    }
+
+    /// Facts this AI reported plus Forget-list items for it.
+    private func offeredFacts(for ai: String) -> [(key: String, text: String, wrong: Bool)] {
+        var out = model.vault.facts(reportedBy: ai).map { (key: $0.key, text: $0.text, wrong: model.vault.grades[$0.key]?.value == .no) }
+        let seen = Set(out.map(\.key))
+        for entry in model.vault.forgetList() where !seen.contains(entry.key) && entry.asks.contains(where: { $0.aiKey == ai }) {
+            out.append((key: entry.key, text: entry.text, wrong: model.vault.grades[entry.key]?.value == .no))
+        }
+        return out
+    }
+
+    private func defaultFacts(for ai: String) -> Set<String> {
+        let forget = Set(model.vault.forgetList().filter { $0.asks.contains { $0.aiKey == ai } }.map(\.key))
+        return Set(offeredFacts(for: ai).filter { $0.wrong || forget.contains($0.key) }.map(\.key))
+    }
+
+    // MARK: 1–4 Details
+
+    @ViewBuilder
+    private var details: some View {
+        let companies = model.vault.importedAIs + model.registry.known.map(\.key).filter { !model.vault.importedAIs.contains($0) }
+        step(1, "Company") {
+            FlowChips(choices: companies, selected: aiKey, label: { model.vault.label(for: $0) }, color: { Tok.ai($0) }) { key in
+                aiKey = key
+                factKeys = defaultFacts(for: key)
+                if model.vault.settings.rememberIdentity { email = model.vault.settings.emails[key] ?? email }
+            }
+            MetaText("\(product) · \(company)")
+        }
+
+        step(2, "What do you want?") {
+            kindToggle("Show me what you have", .access)
+            kindToggle("Delete it", .delete)
+            kindToggle("Stop training on my data", .noTraining)
+            kindToggle("Stop stating these facts about me", .suppress)
+                .disabled(factKeys.isEmpty)
+                .opacity(factKeys.isEmpty ? 0.45 : 1)
+        }
+
+        let offered = offeredFacts(for: aiKey)
+        step(3, "Which facts?") {
+            MetaText("Optional. Only facts \(product) reported are listed, so you never tell one company what another knows.")
+            if offered.isEmpty { MetaText("\(product) hasn't reported anything yet.") }
+            VStack(spacing: 0) {
+                ForEach(offered, id: \.key) { fact in
+                    CheckRow(title: fact.text, subtitle: fact.wrong ? "You said: not me" : nil, checked: factKeys.contains(fact.key)) {
+                        if factKeys.contains(fact.key) { factKeys.remove(fact.key) } else { factKeys.insert(fact.key) }
+                        if factKeys.isEmpty { kinds.remove(.suppress) }
+                    }
+                }
+            }
+        }
+
+        step(4, "Your details") {
+            field("Your name", text: $name, content: .name)
+            field("The email on your \(product) account", text: $email, content: .emailAddress)
+            JurisdictionPicker(id: jurisdictionId, state: stateName, country: countryName) { id, state, country in
+                jurisdictionId = id
+                stateName = state
+                countryName = country
+            }
+            MetaText(model.vault.settings.rememberIdentity
+                     ? "Remembered on this iPhone for your next request."
+                     : "Not remembered. Turn on \u{201C}Remember my name and email\u{201D} in Your data to keep them.")
+        }
+
+        Button("Preview") { goToPreview() }
+            .buttonStyle(.primary)
+            .disabled(kinds.isEmpty)
+            .accessibilityIdentifier("previewRequest")
+    }
+
+    private func kindToggle(_ title: String, _ kind: RequestKind) -> some View {
+        Toggle(title, isOn: Binding(get: { kinds.contains(kind) }, set: { on in
+            if on { kinds.insert(kind) } else { kinds.remove(kind) }
+        }))
+    }
+
+    private func field(_ title: String, text: Binding<String>, content: UITextContentType) -> some View {
+        TextField("", text: text, prompt: Text(title).foregroundStyle(Tok.muted))
+            .font(Typo.body)
+            .foregroundStyle(Tok.text)
+            .textContentType(content)
+            .textInputAutocapitalization(content == .emailAddress ? .never : .words)
+            .keyboardType(content == .emailAddress ? .emailAddress : .default)
+            .autocorrectionDisabled()
+            .padding(12)
+            .background(RoundedRectangle(cornerRadius: 12).fill(Tok.ground))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Tok.pillBorder))
+            .accessibilityLabel(title)
+    }
+
+    @ViewBuilder
+    private func step<Content: View>(_ number: Int, _ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Text("\(number)").font(Typo.metaMedium).foregroundStyle(Tok.onHeading)
+                    .frame(width: 22, height: 22).background(Circle().fill(Tok.heading))
+                    .accessibilityHidden(true)
+                H2(title)
+            }
+            content()
+        }
+    }
+
+    private func goToPreview() {
+        if factKeys.isEmpty { kinds.remove(.suppress) }
+        if kinds.isEmpty { kinds = [.access, .delete] }
+        let keys = offeredFacts(for: aiKey).map(\.key).filter { factKeys.contains($0) }
+        let letter = RequestText.letter(vault: model.vault, aiKey: aiKey, kinds: kinds, jurisdiction: jurisdiction,
+                                        name: name, email: email, factKeys: keys)
+        subject = letter.subject
+        letterBody = letter.body
+        rememberDetails()
+        saveDraft()
+        stage = .preview
+    }
+
+    private func rememberDetails() {
+        guard model.vault.settings.rememberIdentity else { return }
+        let ai = aiKey, n = name, e = email, j = jurisdictionId, s = stateName, c = countryName
+        model.mutate { vault in
+            vault.settings.name = n.isEmpty ? nil : n
+            if !e.isEmpty { vault.settings.emails[ai] = e }
+            vault.settings.jurisdictionId = j
+            vault.settings.stateName = s
+            vault.settings.countryName = c
+        }
+    }
+
+    private func currentRequest() -> PrivacyRequest {
+        var request = model.request(requestId) ?? PrivacyRequest(
+            id: requestId, aiKey: aiKey, kinds: kinds, jurisdictionId: jurisdiction.chosen.id,
+            subject: subject, body: letterBody, channel: channel, createdAt: createdAt,
+            events: [RequestEvent(at: createdAt, kind: .drafted)])
+        request.aiKey = aiKey
+        request.kinds = kinds
+        request.jurisdictionId = jurisdiction.chosen.id
+        request.stateName = stateName
+        request.countryName = countryName
+        request.factKeys = offeredFacts(for: aiKey).map(\.key).filter { factKeys.contains($0) }
+        request.subject = subject
+        request.body = letterBody
+        request.channel = channel
+        return request
+    }
+
+    private func saveDraft() { model.upsertRequest(currentRequest()) }
+
+    // MARK: 5–6 Preview and send
+
+    @ViewBuilder
+    private var preview: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            switch channel {
+            case .email(let address): MetaText("To: \(address)").accessibilityIdentifier("requestTo")
+            case .form: MetaText("Send it with \(company)'s privacy form.")
+            case .manual: MetaText("Send it to \(company)'s privacy team.")
+            }
+            TextField("", text: $subject, prompt: Text("Subject").foregroundStyle(Tok.muted), axis: .vertical)
+                .font(Typo.bodyMedium)
+                .foregroundStyle(Tok.text)
+                .accessibilityLabel("Subject")
+                .accessibilityIdentifier("requestSubject")
+            RowDivider()
+            TextEditor(text: $letterBody)
+                .font(Typo.row)
+                .foregroundStyle(Tok.text)
+                .scrollContentBackground(.hidden)
+                .frame(minHeight: 360)
+                .accessibilityLabel("Request text")
+                .accessibilityIdentifier("requestBody")
+        }
+        .card()
+        MetaText("This isn't legal advice. Edit anything you like.")
+
+        switch channel {
+        case .email(let address):
+            Button("Send email") { sendEmail(address) }
+                .buttonStyle(.primary)
+                .accessibilityIdentifier("sendEmail")
+            copyButton("Copy")
+        case .form(let portal):
+            copyButton("Copy request")
+            if let url = URL(string: portal) {
+                Button("Open \(company)'s privacy page") {
+                    openURL(url)
+                    stage = .confirm
+                }
+                .buttonStyle(.secondary)
+            }
+            BodyText(info.request.steps, color: Tok.muted)
+        case .manual:
+            copyButton("Copy request")
+            BodyText(info.request.steps, color: Tok.muted)
+        }
+        Button("Back") { stage = .details }.buttonStyle(.textLink)
+    }
+
+    private func copyButton(_ title: String) -> some View {
+        Button(copied ? "Copied" : title) {
+            saveDraft()
+            Clipboard.copy("\(subject)\n\n\(letterBody)", sensitive: true)
+            copied = true
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2))
+                copied = false
+                if stage == .preview { stage = .confirm }
+            }
+        }
+        .buttonStyle(.secondary)
+        .accessibilityIdentifier("copyRequest")
+    }
+
+    private func sendEmail(_ address: String) {
+        saveDraft()
+        if MFMailComposeViewController.canSendMail() {
+            showMail = true
+        } else if let url = URL(string: RequestText.mailto(to: address, subject: subject, body: letterBody)) {
+            openURL(url)
+            stage = .confirm
+        }
+    }
+
+    // MARK: 7 Confirm
+
+    @ViewBuilder
+    private var confirm: some View {
+        BodyText("Did you send your request to \(company)?")
+        DatePicker("Sent on", selection: $sentDate, in: ...Date(), displayedComponents: .date)
+            .font(Typo.body)
+            .foregroundStyle(Tok.text)
+        Button("Yes, I sent it") { markSent() }
+            .buttonStyle(.primary)
+            .accessibilityIdentifier("yesSent")
+        Button("Not yet") {
+            saveDraft()
+            dismiss()
+        }
+        .buttonStyle(.secondary)
+        MetaText("Not yet keeps it as a draft in Your requests.")
+    }
+
+    private func markSent() {
+        var request = currentRequest()
+        request.sentAt = sentDate
+        request.dueAt = Deadlines.due(sentAt: sentDate, jurisdiction: jurisdiction)
+        request.events.removeAll { $0.kind == .sent }
+        request.events.append(RequestEvent(at: sentDate, kind: .sent))
+        model.upsertRequest(request)
+        stage = .sent
+    }
+
+    @ViewBuilder
+    private var sent: some View {
+        if let request = model.request(requestId), let due = request.dueAt {
+            BodyText("\(company) should answer by \(DateText.long(due)).")
+            Button("Remind me when it's due") {
+                let at = Reminders.nineAM(on: due)
+                let id = request.id
+                Task { @MainActor in
+                    let ok = await Reminders.schedule(id: "due-\(id)", title: "\(company)'s answer is due",
+                                                      body: "Your privacy request to \(company) is due today.", at: at)
+                    reminderNote = ok ? "Reminder set for 9:00 on \(DateText.short(due))." : "Reminders are off for RememberMe. Turn them on in Settings."
+                }
+            }
+            .buttonStyle(.secondary)
+            if let reminderNote { MetaText(reminderNote) }
+        }
+        Button("Done") {
+            model.tab = .privacy
+            model.privacyPath = [.request(requestId)]
+            dismiss()
+        }
+        .buttonStyle(.primary)
+    }
+}
+
+/// The system mail composer.
+struct MailComposer: UIViewControllerRepresentable {
+    var to: String
+    var subject: String
+    var body: String
+    var onFinish: (Bool) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
+
+    func makeUIViewController(context: Context) -> MFMailComposeViewController {
+        let controller = MFMailComposeViewController()
+        controller.mailComposeDelegate = context.coordinator
+        controller.setToRecipients([to])
+        controller.setSubject(subject)
+        controller.setMessageBody(body, isHTML: false)
+        return controller
+    }
+
+    func updateUIViewController(_ controller: MFMailComposeViewController, context: Context) {}
+
+    @MainActor
+    final class Coordinator: NSObject, MFMailComposeViewControllerDelegate {
+        let onFinish: (Bool) -> Void
+        init(onFinish: @escaping (Bool) -> Void) { self.onFinish = onFinish }
+
+        nonisolated func mailComposeController(_ controller: MFMailComposeViewController,
+                                               didFinishWith result: MFMailComposeResult, error: (any Error)?) {
+            let sent = result == .sent
+            Task { @MainActor in self.onFinish(sent) }
+        }
+    }
+}

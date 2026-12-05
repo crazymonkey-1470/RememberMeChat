@@ -1,0 +1,159 @@
+import SwiftUI
+import RMCCore
+
+/// Fact detail (section 8.4): edit, sources, grade, move, delete, and ask to forget or delete.
+struct FactDetailSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    var factId: String
+    @State private var editing = false
+    @State private var draft = ""
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                if let fact = model.fact(factId) {
+                    content(fact)
+                } else {
+                    SheetHeader(title: "Fact") { dismiss() }
+                    BodyText("This fact isn't in your map anymore.", color: Tok.muted)
+                }
+            }
+            .padding(20)
+        }
+    }
+
+    @ViewBuilder
+    private func content(_ fact: Fact) -> some View {
+        let state = model.vault.displayState(of: fact)
+        SheetHeader(title: fact.category.title) { dismiss() }
+
+        // Text and edit
+        if editing {
+            TextField("", text: $draft, axis: .vertical)
+                .font(Typo.cardFact)
+                .foregroundStyle(Tok.heading)
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Tok.ground))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Tok.pillBorder))
+                .accessibilityLabel("Fact text")
+            HStack(spacing: 10) {
+                Button("Cancel") { editing = false }.buttonStyle(.secondary)
+                Button("Save") {
+                    model.edit(fact.id, text: draft)
+                    editing = false
+                }
+                .buttonStyle(.primary)
+                .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+        } else {
+            HStack(alignment: .top) {
+                Text(fact.text)
+                    .font(Typo.cardFact)
+                    .foregroundStyle(Tok.heading)
+                    .lineSpacing(22 * 0.3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("detailText")
+                Spacer(minLength: 8)
+                Button("Edit") {
+                    draft = fact.text
+                    editing = true
+                }
+                .font(Typo.bodyMedium)
+                .foregroundStyle(Tok.text)
+                .frame(minWidth: 44, minHeight: 44)
+            }
+            HStack(spacing: 6) {
+                if state == .guessed { Tag(text: "Guessed", style: .guessed) }
+                if state == .confirmed { Tag(text: "That's me", style: .neutral) }
+                if state == .rejected { Tag(text: "Not me", style: .neutral) }
+                if fact.keptByYou { Tag(text: "Kept by you", style: .neutral) }
+                if fact.edited { Tag(text: "Edited", style: .neutral) }
+            }
+        }
+
+        // Sources
+        VStack(alignment: .leading, spacing: 10) {
+            SectionLabel("Sources")
+            if fact.sources.isEmpty {
+                MetaText("No AI reports this anymore. It's kept because you confirmed or edited it.")
+            }
+            ForEach(Array(fact.sources.enumerated()), id: \.offset) { _, source in
+                HStack(alignment: .top, spacing: 10) {
+                    Circle().fill(Tok.ai(source.aiKey)).frame(width: 10, height: 10).padding(.top, 5)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 8) {
+                            Text(model.vault.label(for: source.aiKey)).font(Typo.bodyMedium).foregroundStyle(Tok.text)
+                            Tag(text: source.basis == .stated ? "You told it" : "It guessed", style: source.basis == .stated ? .told : .guessed)
+                        }
+                        MetaText("From \(source.source.label)")
+                        if source.originalText != fact.text { MetaText("It said: \u{201C}\(source.originalText)\u{201D}") }
+                    }
+                }
+            }
+        }
+        .card()
+
+        // Grade
+        HStack(spacing: 10) {
+            Button { model.grade(fact.id, state == .confirmed ? nil : .yes) } label: {
+                Label("That's me", systemImage: state == .confirmed ? "checkmark.circle.fill" : "checkmark.circle")
+            }
+            .buttonStyle(.secondary)
+            .accessibilityAddTraits(state == .confirmed ? .isSelected : [])
+            Button { model.grade(fact.id, state == .rejected ? nil : .no) } label: {
+                Label("Not me", systemImage: state == .rejected ? "xmark.circle.fill" : "xmark.circle")
+            }
+            .buttonStyle(.secondary)
+            .accessibilityAddTraits(state == .rejected ? .isSelected : [])
+        }
+
+        HStack(spacing: 10) {
+            Menu {
+                ForEach(FactCategory.allCases) { category in
+                    Button(category.title) { model.move(fact.id, to: category) }
+                        .disabled(category == fact.category)
+                }
+            } label: {
+                Text("Move to…").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.secondary)
+            Button("Delete", role: .destructive) {
+                model.deleteFact(fact.id)
+                dismiss()
+            }
+            .buttonStyle(.secondary)
+        }
+        MetaText("Delete removes it from this app only.")
+
+        // Forget and delete requests, per AI
+        let keys = model.vault.aiKeys(of: fact)
+        if !keys.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionLabel("Ask them to forget it")
+                ForEach(keys, id: \.self) { key in
+                    let label = model.vault.label(for: key)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Button {
+                            model.sheet = .forget(aiKey: key, factIds: [fact.id])
+                        } label: {
+                            HStack {
+                                Circle().fill(Tok.ai(key)).frame(width: 8, height: 8)
+                                Text("Ask \(label) to forget this")
+                            }
+                        }
+                        .buttonStyle(.secondary)
+                        if let status = model.vault.forgetStatus(factKey: fact.key, aiKey: key) {
+                            MetaText(ForgetText.status(status, ai: label), color: status == .stillReported ? Tok.guessText : Tok.muted)
+                        }
+                        Button("Ask \(model.vault.company(for: key)) to delete it") {
+                            model.sheet = .request(RequestSeed(aiKey: key, factKeys: [fact.key], kinds: [.delete, .suppress]))
+                        }
+                        .buttonStyle(.textLink)
+                    }
+                }
+            }
+            .card()
+        }
+    }
+}

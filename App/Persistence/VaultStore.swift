@@ -1,0 +1,63 @@
+import Foundation
+import RMCCore
+
+/// Where a vault lives.
+@MainActor
+protocol VaultStore: AnyObject {
+    /// Nil when nothing has been saved yet.
+    func load() throws -> Vault?
+    func save(_ vault: Vault, includeInBackups: Bool) throws
+    func delete() throws
+    var exists: Bool { get }
+}
+
+/// A JSON file in Application Support/RememberMeChat, written atomically with complete file protection.
+@MainActor
+final class FileVaultStore: VaultStore {
+    let url: URL
+
+    init(fileName: String, directory: URL? = nil) {
+        let base = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("RememberMeChat", isDirectory: true)
+        url = base.appendingPathComponent(fileName)
+    }
+
+    var exists: Bool { FileManager.default.fileExists(atPath: url.path) }
+
+    func load() throws -> Vault? {
+        guard exists else { return nil }
+        return try Backup.decodeVault(Data(contentsOf: url))
+    }
+
+    func save(_ vault: Vault, includeInBackups: Bool) throws {
+        let data = try Backup.encodeVault(vault)
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: url, options: [.atomic, .completeFileProtection])
+        // An atomic write replaces the file, so the backup flag is set again after every save.
+        var fileURL = url
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = !includeInBackups
+        try fileURL.setResourceValues(values)
+    }
+
+    func delete() throws {
+        if exists { try FileManager.default.removeItem(at: url) }
+    }
+
+    /// Moves an unreadable file aside so it's never overwritten, and returns where it went.
+    func quarantine() -> URL? {
+        let aside = url.deletingLastPathComponent().appendingPathComponent("unreadable-\(Int(Date().timeIntervalSince1970))-\(url.lastPathComponent)")
+        return (try? FileManager.default.moveItem(at: url, to: aside)) != nil ? aside : nil
+    }
+}
+
+/// Keeps the vault in memory: for previews, UI tests and screenshots.
+@MainActor
+final class InMemoryVaultStore: VaultStore {
+    private(set) var stored: Vault?
+    init(_ vault: Vault? = nil) { stored = vault }
+    var exists: Bool { stored != nil }
+    func load() throws -> Vault? { stored }
+    func save(_ vault: Vault, includeInBackups: Bool) throws { stored = vault }
+    func delete() throws { stored = nil }
+}
