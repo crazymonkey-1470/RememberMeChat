@@ -7,3 +7,4 @@ fixtures/real/
 *.p8
 .DS_Store
 xcuserdata/
+__pycache__/
