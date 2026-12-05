@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: scripts/check-binary.sh [path/to/RememberMeChat.app]
 # Checks the Release build for device before it goes to TestFlight (phase 2, P3): no networking or web
-# code, the Info.plist App Review expects, the privacy manifest, required-reason API declarations, and
+# code (in the app and its share extension), the Info.plist App Review expects, the privacy manifest, required-reason API declarations, and
 # an app icon without transparency. Prints one "PASS|name" or "FAIL|name: why" line per check and exits
 # non-zero if any check failed. Needs a Mac (xcrun, PlistBuddy, plutil, sips).
 set -uo pipefail
@@ -77,6 +77,40 @@ reason_api NSPrivacyAccessedAPICategoryUserDefaults '(NSUserDefaults)'
 reason_api NSPrivacyAccessedAPICategoryFileTimestamp '(_NSFileModificationDate|_NSFileCreationDate|_NSURLContentModificationDateKey|_NSURLCreationDateKey|^ *_stat$|^ *_fstat$|^ *_lstat$|^ *_getattrlist$)'
 reason_api NSPrivacyAccessedAPICategoryDiskSpace '(_NSURLVolumeAvailableCapacity|_NSFileSystemFreeSize|^ *_statfs$|^ *_statvfs$)'
 reason_api NSPrivacyAccessedAPICategorySystemBootTime '(^ *_mach_absolute_time$)'
+
+# Share extension (S1): embedded, no networking, text only, same version, its own privacy manifest
+APPEX="$APP/PlugIns/RememberMeShare.appex"
+if [ -d "$APPEX" ]; then
+  pass "share extension is embedded"
+  EXBIN="$APPEX/RememberMeShare"
+  EXPLIST="$APPEX/Info.plist"
+  ex_undef="$(xcrun nm -u "$EXBIN" 2>/dev/null)"
+  ex_links="$(xcrun otool -L "$EXBIN" 2>/dev/null)"
+  for symbol in NSURLSession NWConnection nw_connection WKWebView SFSafariViewController; do
+    hits="$(printf '%s\n' "$ex_undef" | grep -c "$symbol" || true)"
+    if [ "$hits" -eq 0 ]; then pass "share extension: no $symbol symbols"; else failed "share extension: no $symbol symbols: $hits found"; fi
+  done
+  for framework in Network WebKit SafariServices CloudKit; do
+    if printf '%s\n' "$ex_links" | grep -q "/$framework.framework/"; then failed "share extension doesn't link $framework.framework"; else pass "share extension doesn't link $framework.framework"; fi
+  done
+  expb() { /usr/libexec/PlistBuddy -c "Print :$1" "$EXPLIST" 2>/dev/null; }
+  [ "$(expb CFBundleIdentifier)" = "$BUNDLE_ID.share" ] && pass "share extension bundle ID is $BUNDLE_ID.share" || failed "share extension bundle ID is $BUNDLE_ID.share (got $(expb CFBundleIdentifier))"
+  if [ "$(expb CFBundleShortVersionString)" = "$(pb CFBundleShortVersionString)" ] && [ "$(expb CFBundleVersion)" = "$(pb CFBundleVersion)" ]; then
+    pass "share extension version matches the app"
+  else
+    failed "share extension version matches the app"
+  fi
+  rule="$(plutil -extract NSExtension.NSExtensionAttributes.NSExtensionActivationRule json -o - "$EXPLIST" 2>/dev/null | tr -d ' \n')"
+  [ "$rule" = '{"NSExtensionActivationSupportsText":true}' ] && pass "share extension accepts text only" || failed "share extension accepts text only (rule: $rule)"
+  [ "$(expb RMCAppGroup)" = "group.$BUNDLE_ID" ] && [ "$(pb RMCAppGroup)" = "group.$BUNDLE_ID" ] && pass "app and share extension name the App Group group.$BUNDLE_ID" || failed "app and share extension name the App Group group.$BUNDLE_ID"
+  if [ -f "$APPEX/PrivacyInfo.xcprivacy" ] && [ "$(/usr/libexec/PlistBuddy -c 'Print :NSPrivacyTracking' "$APPEX/PrivacyInfo.xcprivacy" 2>/dev/null)" = "false" ]; then
+    pass "share extension has a privacy manifest with no tracking"
+  else
+    failed "share extension has a privacy manifest with no tracking"
+  fi
+else
+  failed "share extension is embedded ($APPEX)"
+fi
 
 # App icon
 alpha="$(sips -g hasAlpha "$ICON" 2>/dev/null | awk '/hasAlpha/ {print $2}')"

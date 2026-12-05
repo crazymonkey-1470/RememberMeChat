@@ -322,3 +322,37 @@ final class ContrastTests: XCTestCase {
         }
     }
 }
+
+/// Phase 2, S1: replies shared from another app.
+@MainActor
+final class ShareTests: XCTestCase {
+    func testLaunchOptionParses() {
+        XCTAssertEqual(LaunchOptions.parse(["-RMCShareFixture", "19-nested-data"]).shareFixture, "19-nested-data")
+        XCTAssertNil(LaunchOptions.parse([]).shareFixture)
+    }
+
+    func testTheReplyPicksTheAIItNames() throws {
+        let registry = ServiceRegistry.shared
+        XCTAssertEqual(AddAIScreen.namedAI(in: try XCTUnwrap(PasteFixtures.all["19-nested-data"]), registry: registry), "claude")
+        XCTAssertEqual(AddAIScreen.namedAI(in: try XCTUnwrap(PasteFixtures.all["01-clean-fenced"]), registry: registry), "chatgpt")
+        XCTAssertNil(AddAIScreen.namedAI(in: try XCTUnwrap(PasteFixtures.all["42-bulleted-list"]), registry: registry))
+    }
+
+    func testASharedReplyIsTakenOnceAndOpensAdd() {
+        let model = AppModel(launch: LaunchOptions.parse(["-RMCResetState", "YES", "-RMCShareFixture", "01-clean-fenced"]))
+        XCTAssertNotNil(model.shareStore)
+        model.takeSharedReply()
+        XCTAssertEqual(model.tab, .add)
+        XCTAssertEqual(model.sharedReply, PasteFixtures.all["01-clean-fenced"])
+        model.sharedReply = nil
+        model.takeSharedReply()
+        XCTAssertNil(model.sharedReply, "a share is offered once")
+    }
+
+    func testDeleteEverythingDropsAPendingShare() throws {
+        let model = AppModel(launch: LaunchOptions.parse(["-RMCResetState", "YES", "-RMCShareFixture", "01-clean-fenced"]))
+        XCTAssertTrue(try XCTUnwrap(model.shareStore).hasPending)
+        model.deleteEverything()
+        XCTAssertFalse(try XCTUnwrap(model.shareStore).hasPending)
+    }
+}

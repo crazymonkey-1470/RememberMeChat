@@ -82,6 +82,8 @@ final class AppModel {
     var gradeUndoStack: [GradeUndo] = []
     /// Shown in Your data when the last restore failed.
     var restoreError: String?
+    /// A reply shared from another app, waiting for the Add screen to open Review (phase 2, S1).
+    var sharedReply: String?
 
     let launch: LaunchOptions
     @ObservationIgnored private let realStore: any VaultStore
@@ -89,6 +91,7 @@ final class AppModel {
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private var toastTask: Task<Void, Never>?
     @ObservationIgnored private var wentToBackground = false
+    let shareStore: PendingShareStore?
 
     init(launch: LaunchOptions = .current, realStore: (any VaultStore)? = nil, sampleStore: (any VaultStore)? = nil) {
         self.launch = launch
@@ -122,10 +125,34 @@ final class AppModel {
         isSample = sampleMode
         loadProblem = problem
         isLocked = loaded.settings.appLock && !launch.resetState
+        shareStore = Self.makeShareStore(launch)
         #if DEBUG
         if let screen = launch.screen { DemoData.apply(screen: screen, to: self) }
         #endif
         if sampleMode && launch.sample { saveNow() }
+    }
+
+    /// The App Group store the share extension writes to. Debug builds fall back to a local folder when the
+    /// group isn't available (simulator test runs build without signing), and `-RMCShareFixture` puts a
+    /// fixture there as if it had been shared.
+    private static func makeShareStore(_ launch: LaunchOptions) -> PendingShareStore? {
+        #if DEBUG
+        let store = PendingShareStore.appGroup() ?? PendingShareStore(
+            directory: FileManager.default.temporaryDirectory.appendingPathComponent("PendingShareDebug"))
+        if launch.resetState { store.clear() }
+        if let name = launch.shareFixture, let text = PasteFixtures.all[name] { try? store.save(text) }
+        return store
+        #else
+        return PendingShareStore.appGroup()
+        #endif
+    }
+
+    /// Takes a reply shared from another app, if there is one, and opens the Add screen, which shows Review.
+    func takeSharedReply() {
+        guard let text = shareStore?.take() else { return }
+        sharedReply = text
+        sheet = nil
+        tab = .add
     }
 
     var store: any VaultStore { isSample ? sampleStore : realStore }
@@ -168,6 +195,7 @@ final class AppModel {
         switch phase {
         case .active:
             isCovered = false
+            takeSharedReply()
             if wentToBackground && vault.settings.appLock { isLocked = true }
             wentToBackground = false
         case .inactive:
@@ -306,6 +334,8 @@ final class AppModel {
     func deleteEverything() {
         try? realStore.delete()
         try? sampleStore.delete()
+        shareStore?.clear()
+        sharedReply = nil
         isSample = false
         vault = Vault(now: Date())
         gradeUndoStack = []

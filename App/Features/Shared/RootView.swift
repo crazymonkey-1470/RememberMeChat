@@ -40,6 +40,7 @@ struct RootView: View {
             Shield.shared.update(model: model) // right away, before iOS takes the app switcher snapshot
         }
         .onChange(of: model.isLocked || model.isCovered, initial: true) { _, _ in Shield.shared.update(model: model) }
+        .task { model.takeSharedReply() } // a reply shared while the app wasn't running
     }
 
     /// Set before the tab bar is first made (called from the app's init).

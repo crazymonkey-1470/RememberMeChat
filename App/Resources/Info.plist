@@ -24,6 +24,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>RMCAppGroup</key>
+	<string>group.$(BUNDLE_ID)</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Lock RememberMe with Face ID.</string>
 	<key>UIAppFonts</key>

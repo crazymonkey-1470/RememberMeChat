@@ -278,7 +278,7 @@ with open(os.path.join(OUT, "expected.json"), "w", encoding="utf-8") as f:
 print(f"wrote {len(cases)} cases to {OUT}")
 
 # The debug-only paste fixtures for UI tests and screenshots (-RMCPasteFixture).
-DEBUG_CASES = ["01-clean-fenced", "42-bulleted-list"]
+DEBUG_CASES = ["01-clean-fenced", "42-bulleted-list", "19-nested-data"]
 swift = ["#if DEBUG", "/// Corpus cases for `-RMCPasteFixture` (debug builds only). Written by scripts/make-corpus.py.",
          "@MainActor", "enum PasteFixtures {", "    static let all: [String: String] = ["]
 for name in DEBUG_CASES:

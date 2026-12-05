@@ -35,6 +35,63 @@ Here's what I know about you:
 
 Want me to add more?
 """#,
+        "19-nested-data": #"""
+{
+  "data": {
+    "rmc": "0.1",
+    "ai": "Claude",
+    "memory_access": [
+      "saved_memory",
+      "past_chats"
+    ],
+    "complete": true,
+    "facts": [
+      {
+        "text": "Prefers short, direct answers.",
+        "category": "preferences",
+        "scope": "personal",
+        "basis": "stated",
+        "source": "saved_memory"
+      },
+      {
+        "text": "Likes examples over theory",
+        "category": "preferences",
+        "scope": "personal",
+        "basis": "stated",
+        "source": "past_chats"
+      },
+      {
+        "text": "Training for a half marathon",
+        "category": "goals",
+        "scope": "personal",
+        "basis": "stated",
+        "source": "past_chats"
+      },
+      {
+        "text": "Learning Spanish",
+        "category": "skills",
+        "scope": "personal",
+        "basis": "stated",
+        "source": "past_chats"
+      },
+      {
+        "text": "Manages a small team",
+        "category": "work",
+        "scope": "work",
+        "basis": "stated",
+        "source": "past_chats"
+      },
+      {
+        "text": "Follows AI news",
+        "category": "interests",
+        "scope": "personal",
+        "basis": "inferred",
+        "source": "past_chats"
+      }
+    ]
+  }
+}
+"""#,
     ]
 
     private static var used = false
