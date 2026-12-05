@@ -1,0 +1,38 @@
+name: Outdated fact
+description: A fact about an AI company or a privacy law on the site or in the app is out of date.
+title: "Outdated fact: "
+labels: ["outdated-fact"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for checking. Please don't paste a real AI reply or anything about yourself: issues are public.
+  - type: input
+    id: service
+    attributes:
+      label: Which AI or law?
+      description: The AI's key from the site's address (for example chatgpt), or the place for a law.
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What's wrong?
+      description: What the site says, and what's true now.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source link
+      description: The company's or regulator's own page that shows the change.
+      placeholder: https://
+    validations:
+      required: true
+  - type: input
+    id: checked
+    attributes:
+      label: I checked this on (date)
+      placeholder: YYYY-MM-DD
+    validations:
+      required: true

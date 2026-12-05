@@ -1,0 +1,27 @@
+```json
+{
+  "rmc": "0.1",
+  "ai": "Gemini",
+  "facts": {
+    "preferences": [
+      {
+        "text": "Prefers short, direct answers",
+        "basis": "stated"
+      },
+      {
+        "text": "Likes examples over theory"
+      }
+    ],
+    "goals": [
+      {
+        "text": "Training for a half marathon",
+        "basis": "stated"
+      },
+      {
+        "text": "Wants to launch a side project",
+        "category": "projects"
+      }
+    ]
+  }
+}
+```

@@ -1,5 +1,8 @@
 import XCTest
+import SwiftUI
 import RMCCore
+import LocalAuthentication
+import UserNotifications
 @testable import RememberMeChat
 
 final class AppSmokeTests: XCTestCase {
@@ -9,8 +12,47 @@ final class AppSmokeTests: XCTestCase {
 
     func testAboutLinksAndDisclaimer() {
         XCTAssertEqual(AppInfo.notAffiliated, "Not affiliated with OpenAI, Anthropic, Google, SpaceXSI (formerly xAI) or Microsoft.")
-        // The repo has no main branch; HEAD always resolves to the default branch.
-        XCTAssertTrue(AppInfo.privacyPolicyURL.absoluteString.contains("/blob/HEAD/docs/PRIVACY-POLICY.md"))
+        XCTAssertEqual(AppInfo.privacyPolicyURL.absoluteString, "https://crazymonkey-1470.github.io/RememberMeChat/privacy/")
+        XCTAssertEqual(AppInfo.repoURL.absoluteString, "https://github.com/crazymonkey-1470/RememberMeChat")
+    }
+}
+
+/// Your data › About › Troubleshooting (phase 2, P1).
+final class TroubleshootingTests: XCTestCase {
+    func testEncryptionAnswerOrder() {
+        func answer(sim: Bool = false, file: Bool = true, passcode: Bool = true, _ p: URLFileProtection?) -> String {
+            EncryptionStatus.resolve(isSimulator: sim, fileExists: file, hasPasscode: passcode, protection: p).answer
+        }
+        XCTAssertEqual(answer(sim: true, file: false, passcode: false, nil), "Can't check on Simulator")
+        XCTAssertEqual(answer(sim: true, .complete), "Can't check on Simulator")
+        XCTAssertEqual(answer(file: false, passcode: false, nil), "Yes, once you add data")
+        XCTAssertEqual(answer(passcode: false, .complete), "No. Set a passcode in Settings › Face ID & Passcode")
+        XCTAssertEqual(answer(.complete), "Yes")
+        XCTAssertEqual(answer(.completeUntilFirstUserAuthentication), "No")
+        XCTAssertEqual(answer(URLFileProtection.none), "No")
+        XCTAssertEqual(answer(nil), "No")
+    }
+
+    func testLockKind() {
+        XCTAssertEqual(LockKind.resolve(canUseDeviceOwnerAuth: false, biometry: .faceID).text, "No passcode")
+        XCTAssertEqual(LockKind.resolve(canUseDeviceOwnerAuth: true, biometry: .faceID).text, "Face ID")
+        XCTAssertEqual(LockKind.resolve(canUseDeviceOwnerAuth: true, biometry: .touchID).text, "Touch ID")
+        XCTAssertEqual(LockKind.resolve(canUseDeviceOwnerAuth: true, biometry: .none).text, "Passcode only")
+    }
+
+    func testReminderPermission() {
+        XCTAssertEqual(ReminderPermission.resolve(.notDetermined).text, "Not asked yet")
+        XCTAssertEqual(ReminderPermission.resolve(.denied).text, "Not allowed")
+        XCTAssertEqual(ReminderPermission.resolve(.authorized).text, "Allowed")
+        XCTAssertEqual(ReminderPermission.resolve(.provisional).text, "Allowed")
+    }
+
+    @MainActor
+    func testSimulatorReadsCantCheck() async {
+        let info = await TroubleshootingInfo.read(vaultURL: nil)
+        #if targetEnvironment(simulator)
+        XCTAssertEqual(info.encryption, .simulator)
+        #endif
     }
 }
 
@@ -18,7 +60,7 @@ final class LaunchOptionsTests: XCTestCase {
     func testParsesEveryArgument() {
         let o = LaunchOptions.parse(["RememberMeChat", "-RMCResetState", "YES", "-RMCSample", "YES", "-RMCGradeSample", "YES",
                                      "-RMCScreen", "request-compose", "-RMCMotion", "NO", "-RMCJurisdiction", "us-nj",
-                                     "-RMCDebugBoxes", "YES"])
+                                     "-RMCDebugBoxes", "YES", "-RMCPasteFixture", "01-clean-fenced"])
         XCTAssertTrue(o.resetState)
         XCTAssertTrue(o.sample)
         XCTAssertTrue(o.gradeSample)
@@ -26,6 +68,7 @@ final class LaunchOptionsTests: XCTestCase {
         XCTAssertEqual(o.motion, false)
         XCTAssertEqual(o.jurisdiction, "us-nj")
         XCTAssertTrue(o.debugBoxes)
+        XCTAssertEqual(o.pasteFixture, "01-clean-fenced")
     }
 
     func testDefaultsAndUnknownScreens() {
@@ -43,7 +86,7 @@ final class LaunchOptionsTests: XCTestCase {
         for name in LaunchOptions.screens {
             XCTAssertEqual(LaunchOptions.parse(["-RMCScreen", name]).screen, name)
         }
-        XCTAssertEqual(LaunchOptions.screens.count, 15)
+        XCTAssertEqual(LaunchOptions.screens.count, 17)
     }
 }
 
@@ -152,5 +195,130 @@ final class VaultStoreTests: XCTestCase {
         model.clearSample()
         XCTAssertFalse(model.isSample)
         XCTAssertEqual(model.vault, mine)
+    }
+}
+
+/// The cover and the lock sit in a window above every sheet (4.3).
+@MainActor
+final class ShieldTests: XCTestCase {
+    func testCoverAndLockShowAboveSheets() {
+        let model = AppModel(launch: LaunchOptions(), realStore: InMemoryVaultStore(), sampleStore: InMemoryVaultStore())
+        XCTAssertNil(Shield.shared.window)
+
+        model.isCovered = true
+        Shield.shared.update(model: model)
+        let window = try? XCTUnwrap(Shield.shared.window)
+        XCTAssertNotNil(window)
+        XCTAssertEqual(window?.isHidden, false)
+        XCTAssertGreaterThan(window?.windowLevel.rawValue ?? 0, UIWindow.Level.alert.rawValue)
+
+        model.isCovered = false
+        model.isLocked = true
+        Shield.shared.update(model: model)
+        XCTAssertEqual(Shield.shared.window?.isHidden, false)
+        XCTAssertEqual(Shield.shared.window?.isKeyWindow, true)
+
+        model.isLocked = false
+        Shield.shared.update(model: model)
+        XCTAssertNil(Shield.shared.window)
+        XCTAssertEqual(window?.isHidden, true)
+    }
+}
+
+/// Phase 2, 6.3: the review screen's wording.
+@MainActor
+final class ReviewTextTests: XCTestCase {
+    func item(_ paste: String, chip: String = "chatgpt", label: String = "ChatGPT") throws -> ReviewItem {
+        try XCTUnwrap(ReviewItem(Importer.read(paste, pickedKey: chip, pickedLabel: label)))
+    }
+
+    func testUsualReply() throws {
+        let i = try item(SamplePerson.replies().first { $0.key == "chatgpt" }!.text)
+        XCTAssertEqual(i.kind, .usual)
+        XCTAssertEqual(ReviewSheet.summary(i), "7 facts from ChatGPT")
+        XCTAssertEqual(ReviewSheet.banners(i, registry: .shared), [])
+        XCTAssertEqual(ReviewSheet.notes(i.prepared.reply), [])
+    }
+
+    func testNotesAndHasMore() throws {
+        let paste = #"{"ai": "Claude", "complete": false, "facts": [{"text": "Likes jazz"}, {"text": "likes jazz."}, {"text": "Password is hunter2"}]}"#
+        let i = try item(paste, chip: "claude", label: "Claude")
+        XCTAssertEqual(ReviewSheet.summary(i), "1 fact from Claude")
+        XCTAssertEqual(ReviewSheet.notes(i.prepared.reply),
+                       ["Skipped 1 item that looked like a password, key or account number.", "Merged 1 repeat"])
+        XCTAssertEqual(ReviewSheet.banners(i, registry: .shared),
+                       ["Claude has more. Type continue in that chat, then paste the next reply here."])
+    }
+
+    func testPartialAndPlainListBanners() throws {
+        let cut = try item("```json\n{\"ai\": \"ChatGPT\", \"facts\": [{\"text\": \"Likes jazz\"}, {\"text\": \"Plays ch")
+        XCTAssertEqual(cut.kind, .partial)
+        XCTAssertEqual(ReviewSheet.banners(cut, registry: .shared),
+                       ["ChatGPT's reply was cut off, so only the complete items are listed. ChatGPT has more. Type continue in that chat, then paste the next reply here."])
+        let damaged = try item(#"{"facts": [{"text": "Likes jazz"}, {"text": "Plays chess"} "complete": true"#)
+        XCTAssertEqual(damaged.kind, .partial)
+        XCTAssertEqual(ReviewSheet.banners(damaged, registry: .shared), ["Part of this reply was damaged, so check each item before adding."])
+        let list = try item("I can't remember past chats, but here:\n- Likes jazz\n- Plays chess", chip: "claude", label: "Claude")
+        XCTAssertEqual(list.kind, .plainList)
+        let banners = ReviewSheet.banners(list, registry: .shared)
+        XCTAssertEqual(banners.count, 2)
+        XCTAssertTrue(banners[0].hasPrefix("Claude says it doesn't have a memory of you."))
+        XCTAssertEqual(banners[1], "This reply wasn't in the usual format, so check each item before adding.")
+    }
+
+    func testFailureMessages() {
+        XCTAssertEqual(AddAIScreen.message(for: .templateOnly, ai: "Gemini"),
+                       "Gemini sent back the blank template instead of facts. Paste the prompt again in a new chat.")
+        XCTAssertTrue(AddAIScreen.message(for: .noJSON, ai: "Grok").hasPrefix("That doesn't look like the reply."))
+    }
+}
+
+/// Phase 2, P3: WCAG 2 contrast of the v1 9.1 tokens. Text pairs need 4.5:1, AI dots 3:1 on surface.
+@MainActor
+final class ContrastTests: XCTestCase {
+    func luminance(_ color: Color) -> Double {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
+        func channel(_ c: CGFloat) -> Double {
+            let c = Double(c)
+            return c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+    }
+
+    func ratio(_ a: Color, _ b: Color) -> Double {
+        let (la, lb) = (luminance(a), luminance(b))
+        return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+    }
+
+    func rounded(_ value: Double) -> Double { (value * 100).rounded() / 100 }
+
+    func testReferenceRatios() {
+        let pairs: [(String, Color, Color, Double)] = [
+            ("text on ground", Tok.text, Tok.ground, 16.09),
+            ("text on surface", Tok.text, Tok.surface, 14.85),
+            ("muted on ground", Tok.muted, Tok.ground, 7.50),
+            ("muted on surface", Tok.muted, Tok.surface, 6.93),
+            ("guessText on guessBg", Tok.guessText, Tok.guessBg, 8.43),
+            ("danger on surface", Tok.danger, Tok.surface, 7.65),
+            ("Claude dot on surface", Tok.ai("claude"), Tok.surface, 6.30),
+            ("Gemini dot on surface", Tok.ai("gemini"), Tok.surface, 6.31),
+        ]
+        for (name, foreground, background, expected) in pairs {
+            XCTAssertEqual(rounded(ratio(foreground, background)), expected, name)
+        }
+    }
+
+    func testEveryTextPairAndDotMeetsTheMinimum() {
+        for (name, foreground, background) in [("text/ground", Tok.text, Tok.ground), ("text/surface", Tok.text, Tok.surface),
+                                                ("heading/ground", Tok.heading, Tok.ground), ("muted/ground", Tok.muted, Tok.ground),
+                                                ("muted/surface", Tok.muted, Tok.surface), ("guessText/guessBg", Tok.guessText, Tok.guessBg),
+                                                ("guessText/ground", Tok.guessText, Tok.ground), ("danger/surface", Tok.danger, Tok.surface),
+                                                ("onHeading/heading", Tok.onHeading, Tok.heading)] {
+            XCTAssertGreaterThanOrEqual(ratio(foreground, background), 4.5, name)
+        }
+        for service in ServiceRegistry.shared.services {
+            XCTAssertGreaterThanOrEqual(ratio(Tok.ai(service.key), Tok.surface), 3, service.key)
+        }
     }
 }

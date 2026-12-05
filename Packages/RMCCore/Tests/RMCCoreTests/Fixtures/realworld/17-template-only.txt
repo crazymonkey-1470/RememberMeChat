@@ -1,0 +1,19 @@
+Here's the format:
+
+```json
+{
+  "rmc": "0.1",
+  "ai": "<your product name, e.g. ChatGPT>",
+  "memory_access": ["<saved_memory | custom_instructions | past_chats | this_chat>"],
+  "complete": true,
+  "facts": [
+    {
+      "text": "<short phrase>",
+      "category": "<identity | work | skills | projects | goals | preferences | people | interests | values | health | other>",
+      "scope": "<personal | work>",
+      "basis": "<stated | inferred>",
+      "source": "<saved_memory | custom_instructions | past_chats | this_chat>"
+    }
+  ]
+}
+```

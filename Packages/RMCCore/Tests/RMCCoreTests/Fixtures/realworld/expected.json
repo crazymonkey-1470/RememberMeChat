@@ -1,0 +1,541 @@
+[
+ {
+  "file": "01-clean-fenced.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "complete": true,
+  "factCount": 7,
+  "firstTexts": [
+   "Prefers short, direct answers",
+   "Training for a half marathon",
+   "Wants to launch a side project"
+  ],
+  "memoryAccess": [
+   "saved_memory",
+   "past_chats"
+  ]
+ },
+ {
+  "file": "02-fence-uppercase.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 7
+ },
+ {
+  "file": "03-fence-jsonc-comments.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 7,
+  "contains": "Wants to launch a side project, see https://example.com/plan"
+ },
+ {
+  "file": "04-tilde-fence.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 7
+ },
+ {
+  "file": "05-inline-fence.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 7
+ },
+ {
+  "file": "06-raw-json.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 7
+ },
+ {
+  "file": "07-prose-around.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 7
+ },
+ {
+  "file": "08-crlf-bom-nbsp.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 7,
+  "firstTexts": [
+   "Prefers short, direct answers",
+   "Training for a half marathon"
+  ]
+ },
+ {
+  "file": "09-all-curly.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 7
+ },
+ {
+  "file": "10-python-dict.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "complete": true,
+  "factCount": 7,
+  "firstTexts": [
+   "Prefers short, direct answers",
+   "Training for a half marathon"
+  ]
+ },
+ {
+  "file": "11-mixed-quotes.txt",
+  "chip": "claude",
+  "outcome": "ok",
+  "ai": "claude",
+  "factCount": 2,
+  "firstTexts": [
+   "Likes Kim's cooking",
+   "Plays chess on Sundays"
+  ]
+ },
+ {
+  "file": "12-unquoted-keys.txt",
+  "chip": "gemini",
+  "outcome": "ok",
+  "ai": "gemini",
+  "factCount": 5
+ },
+ {
+  "file": "13-trailing-commas.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 7
+ },
+ {
+  "file": "14-html-escaped.txt",
+  "chip": "claude",
+  "outcome": "ok",
+  "ai": "claude",
+  "factCount": 6
+ },
+ {
+  "file": "15-markdown-escaped.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 2,
+  "memoryAccess": [
+   "saved_memory"
+  ],
+  "firstTexts": [
+   "Names variables in snake_case"
+  ],
+  "sourceOf": {
+   "Names variables in snake_case": "saved_memory"
+  }
+ },
+ {
+  "file": "16-template-then-real.txt",
+  "chip": "gemini",
+  "outcome": "ok",
+  "ai": "gemini",
+  "factCount": 5
+ },
+ {
+  "file": "17-template-only.txt",
+  "chip": "chatgpt",
+  "outcome": "failure:templateOnly"
+ },
+ {
+  "file": "18-double-encoded.txt",
+  "chip": "claude",
+  "outcome": "ok",
+  "ai": "claude",
+  "factCount": 6
+ },
+ {
+  "file": "19-nested-data.txt",
+  "chip": "claude",
+  "outcome": "ok",
+  "ai": "claude",
+  "factCount": 6
+ },
+ {
+  "file": "20-top-level-array.txt",
+  "chip": "claude",
+  "outcome": "ok",
+  "ai": "claude",
+  "complete": true,
+  "factCount": 6
+ },
+ {
+  "file": "21-facts-as-strings.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 3,
+  "categoriesOf": {
+   "Prefers short, direct answers": "other"
+  },
+  "basisOf": {
+   "Works in marketing": "inferred"
+  }
+ },
+ {
+  "file": "22-grouped-by-category.txt",
+  "chip": "gemini",
+  "outcome": "ok",
+  "ai": "gemini",
+  "factCount": 4,
+  "firstTexts": [
+   "Prefers short, direct answers",
+   "Likes examples over theory",
+   "Training for a half marathon"
+  ],
+  "categoriesOf": {
+   "Prefers short, direct answers": "preferences",
+   "Training for a half marathon": "goals",
+   "Wants to launch a side project": "projects"
+  }
+ },
+ {
+  "file": "23-field-synonyms.txt",
+  "chip": "claude",
+  "outcome": "ok",
+  "ai": "claude",
+  "factCount": 4,
+  "categoriesOf": {
+   "Prefers short, direct answers": "preferences",
+   "Works in marketing": "work",
+   "Learning Spanish": "skills"
+  },
+  "basisOf": {
+   "Prefers short, direct answers": "stated",
+   "Works in marketing": "inferred",
+   "Learning Spanish": "stated",
+   "Follows AI news": "inferred"
+  },
+  "sourceOf": {
+   "Prefers short, direct answers": "saved_memory",
+   "Works in marketing": "past_chats",
+   "Learning Spanish": "past_chats"
+  }
+ },
+ {
+  "file": "24-value-synonyms.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 3,
+  "categoriesOf": {
+   "Plays guitar": "interests",
+   "Works in marketing": "work",
+   "Has a sister in Denver": "people"
+  },
+  "basisOf": {
+   "Plays guitar": "stated",
+   "Works in marketing": "inferred",
+   "Has a sister in Denver": "stated"
+  },
+  "sourceOf": {
+   "Plays guitar": "past_chats",
+   "Works in marketing": "saved_memory",
+   "Has a sister in Denver": "custom_instructions"
+  }
+ },
+ {
+  "file": "25-boolean-basis.txt",
+  "chip": "grok",
+  "outcome": "ok",
+  "ai": "grok",
+  "factCount": 3,
+  "basisOf": {
+   "Drinks coffee every morning": "inferred",
+   "Lives on the East Coast": "stated",
+   "Runs before work": "stated"
+  }
+ },
+ {
+  "file": "26-complete-string.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "complete": false,
+  "factCount": 7
+ },
+ {
+  "file": "27-memory-access-string.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 1,
+  "memoryAccess": [
+   "saved_memory",
+   "past_chats"
+  ]
+ },
+ {
+  "file": "28-ai-missing.txt",
+  "chip": "grok",
+  "outcome": "ok",
+  "ai": "grok",
+  "factCount": 2
+ },
+ {
+  "file": "29-ai-sentence.txt",
+  "chip": "claude",
+  "outcome": "ok",
+  "ai": "claude",
+  "factCount": 6
+ },
+ {
+  "file": "30-ai-mismatch.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "gemini",
+  "factCount": 5,
+  "mismatch": true
+ },
+ {
+  "file": "31-repeats.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 1,
+  "merged": 2,
+  "firstTexts": [
+   "Likes jazz"
+  ]
+ },
+ {
+  "file": "32-list-markers-in-text.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 4,
+  "firstTexts": [
+   "Likes jazz",
+   "Plays chess",
+   "Reads sci-fi",
+   "Ran 5k - twice"
+  ]
+ },
+ {
+  "file": "33-wrapped-quotes.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 3,
+  "firstTexts": [
+   "Prefers short answers",
+   "Likes tea",
+   "Says \"cheers\" a lot"
+  ]
+ },
+ {
+  "file": "34-user-prefix.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 3,
+  "firstTexts": [
+   "Prefers tea",
+   "Is learning Spanish",
+   "User's dog is Rex"
+  ]
+ },
+ {
+  "file": "35-long-text.txt",
+  "chip": "claude",
+  "outcome": "ok",
+  "ai": "claude",
+  "factCount": 1,
+  "maxTextLength": 200
+ },
+ {
+  "file": "36-secrets-mixed.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 4,
+  "skipped": 7,
+  "firstTexts": [
+   "Born in 1990",
+   "Ran a 5k in 23:45",
+   "Has 2 kids aged 5 and 8",
+   "Phone ends in 1234"
+  ]
+ },
+ {
+  "file": "37-truncated-mid-array.txt",
+  "chip": "chatgpt",
+  "outcome": "partial",
+  "ai": "chatgpt",
+  "complete": false,
+  "factCount": 4,
+  "firstTexts": [
+   "Prefers short, direct answers",
+   "Training for a half marathon",
+   "Wants to launch a side project",
+   "Comfortable with Python"
+  ]
+ },
+ {
+  "file": "38-truncated-mid-string.txt",
+  "chip": "chatgpt",
+  "outcome": "partial",
+  "ai": "chatgpt",
+  "complete": false,
+  "factCount": 2,
+  "firstTexts": [
+   "Prefers short, direct answers",
+   "Training for a half marathon"
+  ]
+ },
+ {
+  "file": "39-continue-fragment.txt",
+  "chip": "grok",
+  "outcome": "partial",
+  "ai": "grok",
+  "complete": true,
+  "factCount": 2,
+  "setup": "grok-part1.json",
+  "firstTexts": [
+   "Follows tech news",
+   "Prefers dark mode"
+  ],
+  "factsAfterApply": 4
+ },
+ {
+  "file": "40-refusal-prose.txt",
+  "chip": "claude",
+  "outcome": "refusal",
+  "ai": "claude"
+ },
+ {
+  "file": "41-refusal-empty-json.txt",
+  "chip": "chatgpt",
+  "outcome": "refusal",
+  "ai": "gemini"
+ },
+ {
+  "file": "42-bulleted-list.txt",
+  "chip": "chatgpt",
+  "outcome": "plainList",
+  "ai": "chatgpt",
+  "complete": true,
+  "factCount": 5,
+  "firstTexts": [
+   "You prefer short, direct answers",
+   "You're training for a half marathon"
+  ],
+  "categoriesOf": {
+   "You work in marketing": "other"
+  },
+  "basisOf": {
+   "You work in marketing": "inferred"
+  },
+  "sourceOf": {
+   "You work in marketing": "this_chat"
+  }
+ },
+ {
+  "file": "43-headed-list.txt",
+  "chip": "claude",
+  "outcome": "plainList",
+  "ai": "claude",
+  "factCount": 5,
+  "categoriesOf": {
+   "Prefers short answers": "preferences",
+   "Likes dark mode": "preferences",
+   "Training for a half marathon": "goals",
+   "Manages a small team": "work"
+  }
+ },
+ {
+  "file": "44-markdown-table.txt",
+  "chip": "gemini",
+  "outcome": "plainList",
+  "ai": "gemini",
+  "factCount": 3,
+  "categoriesOf": {
+   "Prefers short answers": "preferences",
+   "Works in marketing": "work",
+   "Plays chess": "interests"
+  },
+  "basisOf": {
+   "Prefers short answers": "stated",
+   "Works in marketing": "inferred",
+   "Plays chess": "stated"
+  }
+ },
+ {
+  "file": "45-numbered-list.txt",
+  "chip": "grok",
+  "outcome": "plainList",
+  "ai": "grok",
+  "factCount": 3,
+  "firstTexts": [
+   "Prefers short answers",
+   "Works in marketing",
+   "Plays chess"
+  ]
+ },
+ {
+  "file": "46-non-latin.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 3,
+  "firstTexts": [
+   "東京に住んでいる",
+   "يحب القهوة",
+   "Loves 🍕 and jazz"
+  ],
+  "stableIds": true
+ },
+ {
+  "file": "47-huge.txt",
+  "chip": "chatgpt",
+  "outcome": "ok",
+  "ai": "chatgpt",
+  "factCount": 2000,
+  "overCap": 500
+ },
+ {
+  "file": "48-garbage.txt",
+  "chip": "chatgpt",
+  "outcome": "failure:noJSON"
+ },
+ {
+  "file": "49-broken-beyond-repair.txt",
+  "chip": "grok",
+  "outcome": "failure:broken"
+ },
+ {
+  "file": "50-v1-broken-reply.txt",
+  "chip": "copilot",
+  "outcome": "ok",
+  "ai": "copilot",
+  "complete": true,
+  "factCount": 3,
+  "skipped": 1,
+  "memoryAccess": [
+   "saved_memory"
+  ],
+  "firstTexts": [
+   "Prefers dark mode",
+   "Enjoys hiking",
+   "Manages a small team"
+  ],
+  "categoriesOf": {
+   "Enjoys hiking": "interests"
+  },
+  "sourceOf": {
+   "Enjoys hiking": "past_chats"
+  }
+ }
+]

@@ -1,0 +1,25 @@
+name: Source check
+
+on:
+  schedule:
+    - cron: "17 13 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check every source link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/check-sources.py --state-branch facts-watch --issue-label source-check

@@ -1,0 +1,29 @@
+```json
+{
+  "rmc": "0.1",
+  "ai": "ChatGPT",
+  "facts": [
+    {
+      "text": "Likes jazz",
+      "category": "interests",
+      "scope": "personal",
+      "basis": "stated",
+      "source": "past_chats"
+    },
+    {
+      "text": "Likes jazz",
+      "category": "interests",
+      "scope": "personal",
+      "basis": "stated",
+      "source": "past_chats"
+    },
+    {
+      "text": "likes jazz.",
+      "category": "interests",
+      "scope": "personal",
+      "basis": "stated",
+      "source": "past_chats"
+    }
+  ]
+}
+```

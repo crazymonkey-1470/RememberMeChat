@@ -19,7 +19,7 @@ enum DemoData {
         case "detail":
             model.tab = .map
             if let id = factId(model, "Prefers short, direct answers") { model.sheet = .detail(factId: id) }
-        case "add":
+        case "add", "review":
             model.tab = .add
         case "grade":
             model.tab = .grade
@@ -29,7 +29,7 @@ enum DemoData {
         case "profile":
             model.tab = .map
             model.sheet = .profile
-        case "data":
+        case "data", "about":
             model.tab = .map
             model.sheet = .data
         case "forget":

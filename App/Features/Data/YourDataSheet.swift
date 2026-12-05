@@ -5,7 +5,9 @@ import RMCCore
 
 enum AppInfo {
     static let repoURL = URL(string: "https://github.com/crazymonkey-1470/RememberMeChat")!
-    static let privacyPolicyURL = URL(string: "https://github.com/crazymonkey-1470/RememberMeChat/blob/HEAD/docs/PRIVACY-POLICY.md")!
+    /// The public site's privacy page (GitHub Pages).
+    static let privacyPolicyURL = URL(string: "https://crazymonkey-1470.github.io/RememberMeChat/privacy/")!
+    static let copyright = "© 2026 Andrew Jobson"
 
     /// "Not affiliated with OpenAI, Anthropic, … or Microsoft.", from the company names in services.json.
     static var notAffiliated: String {
@@ -59,85 +61,96 @@ struct YourDataSheet: View {
     @State private var message: String?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                SheetHeader(title: "Your data") { dismiss() }
-                VStack(alignment: .leading, spacing: 8) {
-                    BodyText("Your data stays on this iPhone. RememberMe has no internet code, so it can't send your data anywhere on its own.")
-                        .accessibilityIdentifier("dataLead")
-                    MetaText("Check it yourself: Settings › Privacy & Security › App Privacy Report.")
-                }
-
-                // Backup
-                VStack(alignment: .leading, spacing: 10) {
-                    SectionLabel("Backup")
-                    Button("Export backup") { export(.backup) }
-                        .buttonStyle(.primary)
-                        .accessibilityIdentifier("exportBackup")
-                    MetaText(model.vault.settings.lastBackupAt.map { "Last backup: \(DateText.long($0))" } ?? "Never backed up")
-                    Button("Restore from backup") { showImporter = true }
-                        .buttonStyle(.secondary)
-                        .accessibilityIdentifier("restoreBackup")
-                    if let error = model.restoreError {
-                        MetaText(error, color: Tok.danger)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    SheetHeader(title: "Your data") { dismiss() }
+                    VStack(alignment: .leading, spacing: 8) {
+                        BodyText("Your data stays on this iPhone. RememberMe has no internet code, so it can't send your data anywhere on its own.")
+                            .accessibilityIdentifier("dataLead")
+                        MetaText("Check it yourself: Settings › Privacy & Security › App Privacy Report.")
                     }
-                    Button("Export as Markdown") { export(.markdown) }
-                        .buttonStyle(.secondary)
-                    if let message { MetaText(message) }
-                }
-                .card()
 
-                // Settings
-                VStack(alignment: .leading, spacing: 4) {
-                    SectionLabel("Settings")
-                    Toggle("Motion", isOn: Binding(
-                        get: { model.vault.settings.motion && !reduceMotion },
-                        set: { value in model.mutate { $0.settings.motion = value } }))
-                        .disabled(reduceMotion)
-                    if reduceMotion { MetaText("Off because your iPhone is set to reduce motion.") }
-                    Toggle("Lock with Face ID", isOn: Binding(
-                        get: { model.vault.settings.appLock },
-                        set: { value in setLock(value) }))
-                    Toggle("Include in iPhone backups", isOn: Binding(
-                        get: { model.vault.settings.includeInBackups },
-                        set: { value in
-                            model.mutate { $0.settings.includeInBackups = value }
-                            model.saveNow()
-                        }))
-                    MetaText("Your iPhone or iCloud backup includes this data unless you turn this off.")
-                    Toggle("Remember my name and email for requests", isOn: Binding(
-                        get: { model.vault.settings.rememberIdentity },
-                        set: { value in
-                            model.mutate { vault in
-                                vault.settings.rememberIdentity = value
-                                if !value {
-                                    vault.settings.name = nil
-                                    vault.settings.emails = [:]
+                    // Backup
+                    VStack(alignment: .leading, spacing: 10) {
+                        SectionLabel("Backup")
+                        Button("Export backup") { export(.backup) }
+                            .buttonStyle(.primary)
+                            .accessibilityIdentifier("exportBackup")
+                        MetaText(model.vault.settings.lastBackupAt.map { "Last backup: \(DateText.long($0))" } ?? "Never backed up")
+                        Button("Restore from backup") { showImporter = true }
+                            .buttonStyle(.secondary)
+                            .accessibilityIdentifier("restoreBackup")
+                        if let error = model.restoreError {
+                            MetaText(error, color: Tok.danger)
+                        }
+                        Button("Export as Markdown") { export(.markdown) }
+                            .buttonStyle(.secondary)
+                        if let message { MetaText(message) }
+                    }
+                    .card()
+
+                    // Settings
+                    VStack(alignment: .leading, spacing: 4) {
+                        SectionLabel("Settings")
+                        Toggle("Motion", isOn: Binding(
+                            get: { model.vault.settings.motion && !reduceMotion },
+                            set: { value in model.mutate { $0.settings.motion = value } }))
+                            .disabled(reduceMotion)
+                        if reduceMotion { MetaText("Off because your iPhone is set to reduce motion.") }
+                        Toggle("Lock with Face ID", isOn: Binding(
+                            get: { model.vault.settings.appLock },
+                            set: { value in setLock(value) }))
+                        Toggle("Include in iPhone backups", isOn: Binding(
+                            get: { model.vault.settings.includeInBackups },
+                            set: { value in
+                                model.mutate { $0.settings.includeInBackups = value }
+                                model.saveNow()
+                            }))
+                        MetaText("Your iPhone or iCloud backup includes this data unless you turn this off.")
+                        Toggle("Remember my name and email for requests", isOn: Binding(
+                            get: { model.vault.settings.rememberIdentity },
+                            set: { value in
+                                model.mutate { vault in
+                                    vault.settings.rememberIdentity = value
+                                    if !value {
+                                        vault.settings.name = nil
+                                        vault.settings.emails = [:]
+                                    }
                                 }
-                            }
-                        }))
+                            }))
+                    }
+                    .card()
+
+                    TidyDuplicatesSection()
+
+                    Button("Delete everything", role: .destructive) { confirmDelete = true }
+                        .buttonStyle(.secondary)
+                        .foregroundStyle(Tok.danger)
+                        .accessibilityIdentifier("deleteEverything")
+
+                    // About
+                    VStack(alignment: .leading, spacing: 8) {
+                        SectionLabel("About")
+                        MetaText("RememberMeChat \(AppInfo.version) · \(AppInfo.copyright)")
+                        Link("Open source under the MIT license", destination: AppInfo.repoURL)
+                            .font(Typo.bodyMedium).foregroundStyle(Tok.text).frame(minHeight: 44)
+                        Link("Privacy policy", destination: AppInfo.privacyPolicyURL)
+                            .font(Typo.bodyMedium).foregroundStyle(Tok.text).frame(minHeight: 44)
+                        MetaText("\(AppInfo.notAffiliated) Not legal advice.")
+                    }
+
+                    TroubleshootingSection()
+                        .id("troubleshooting")
                 }
-                .card()
-
-                TidyDuplicatesSection()
-
-                Button("Delete everything", role: .destructive) { confirmDelete = true }
-                    .buttonStyle(.secondary)
-                    .foregroundStyle(Tok.danger)
-                    .accessibilityIdentifier("deleteEverything")
-
-                // About
-                VStack(alignment: .leading, spacing: 8) {
-                    SectionLabel("About")
-                    MetaText("RememberMeChat \(AppInfo.version)")
-                    Link("Open source under the MIT license", destination: AppInfo.repoURL)
-                        .font(Typo.bodyMedium).foregroundStyle(Tok.text).frame(minHeight: 44)
-                    Link("Privacy policy", destination: AppInfo.privacyPolicyURL)
-                        .font(Typo.bodyMedium).foregroundStyle(Tok.text).frame(minHeight: 44)
-                    MetaText("\(AppInfo.notAffiliated) Not legal advice.")
-                }
+                .padding(20)
             }
-            .padding(20)
+            .task {
+                // Screenshot 18 opens Your data scrolled down to Troubleshooting.
+                guard model.launch.screen == "about" else { return }
+                try? await Task.sleep(for: .milliseconds(400))
+                proxy.scrollTo("troubleshooting", anchor: .bottom)
+            }
         }
         .fileExporter(isPresented: $showExporter, document: exportFile,
                       contentType: exportKind == .markdown ? ExportFile.markdown : .json,

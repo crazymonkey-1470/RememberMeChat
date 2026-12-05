@@ -1,0 +1,17 @@
+```json
+{
+  "rmc": "0.1",
+  "ai": "ChatGPT",
+  "memory_access": ["saved_memory", "past_chats"],
+  "complete": true,
+  "facts": [
+    {"text": "Prefers short, direct answers", "category": "preferences", "scope": "personal", "basis": "stated", "source": "saved_memory",},
+    {"text": "Training for a half marathon", "category": "goals", "scope": "personal", "basis": "stated", "source": "past_chats",},
+    {"text": "Wants to launch a side project", "category": "goals", "scope": "personal", "basis": "stated", "source": "past_chats",},
+    {"text": "Comfortable with Python", "category": "skills", "scope": "work", "basis": "inferred", "source": "past_chats",},
+    {"text": "Works in marketing", "category": "work", "scope": "work", "basis": "inferred", "source": "past_chats",},
+    {"text": "Cooks on weekends", "category": "interests", "scope": "personal", "basis": "stated", "source": "past_chats",},
+    {"text": "Has a sister in Denver", "category": "people", "scope": "personal", "basis": "stated", "source": "saved_memory",},
+  ],
+}
+```

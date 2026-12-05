@@ -1,0 +1,51 @@
+name: Site
+
+on:
+  push:
+    branches:
+      - claude/ios-v1-x5yw7z
+    paths:
+      - "site/**"
+      - "scripts/build-site.py"
+      - "Packages/RMCCore/Sources/RMCCore/Resources/data/**"
+      - "docs/PRIVACY-POLICY.md"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Build the site
+        run: python3 scripts/build-site.py --out build/site
+
+      - name: Set up Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

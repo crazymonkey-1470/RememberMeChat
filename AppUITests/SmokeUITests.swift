@@ -25,6 +25,9 @@ final class SmokeUITests: XCTestCase {
         let app = launch()
         XCTAssertTrue(app.staticTexts["What do your AIs know about you?"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["addFirstAI"].exists)
+        // A backup can be restored from the first screen (phase 2 audit gap 11).
+        app.buttons["restoreFromFirstRun"].tap()
+        XCTAssertTrue(app.buttons["Restore from backup"].waitForExistence(timeout: 5))
     }
 
     // 2 and 3
@@ -80,5 +83,39 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(button.waitForExistence(timeout: 10))
         button.tap()
         XCTAssertTrue(text(app, containing: "RememberMe has no internet code").waitForExistence(timeout: 5))
+    }
+
+    // Phase 2, 6.5: review before adding.
+    @MainActor
+    private func pasteAndReview(_ fixture: String) -> XCUIApplication {
+        let app = launch(["-RMCPasteFixture", fixture])
+        let first = app.buttons["addFirstAI"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        first.tap()
+        let add = app.buttons["addToMap"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tap()
+        return app
+    }
+
+    @MainActor
+    func testReviewBeforeAdding() {
+        let app = pasteAndReview("01-clean-fenced")
+        XCTAssertTrue(app.staticTexts["7 facts from ChatGPT"].waitForExistence(timeout: 5))
+        let firstRow = app.buttons["reviewRow-0"]
+        XCTAssertTrue(firstRow.exists)
+        firstRow.tap()
+        let confirm = app.buttons["reviewAdd"]
+        XCTAssertEqual(confirm.label, "Add 6 facts")
+        confirm.tap()
+        XCTAssertTrue(app.staticTexts["6 facts from 1 AI"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testPlainListReviewShowsTheBanner() {
+        let app = pasteAndReview("42-bulleted-list")
+        XCTAssertTrue(app.staticTexts["5 facts from ChatGPT"].waitForExistence(timeout: 5))
+        XCTAssertTrue(text(app, containing: "This reply wasn't in the usual format, so check each item before adding.").exists)
+        XCTAssertEqual(app.buttons["reviewAdd"].label, "Add 5 facts")
     }
 }

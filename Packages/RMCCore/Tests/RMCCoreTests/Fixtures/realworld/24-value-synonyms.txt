@@ -1,0 +1,26 @@
+```json
+{
+  "rmc": "0.1",
+  "ai": "ChatGPT",
+  "facts": [
+    {
+      "text": "Plays guitar",
+      "category": "Hobbies",
+      "basis": "explicit",
+      "source": "chat history"
+    },
+    {
+      "text": "Works in marketing",
+      "category": "Job",
+      "basis": "implicit",
+      "source": "Saved memories"
+    },
+    {
+      "text": "Has a sister in Denver",
+      "category": "Family",
+      "basis": "Explicitly-Stated",
+      "source": "Custom_Instructions"
+    }
+  ]
+}
+```

@@ -1,0 +1,5 @@
+I don't retain information between chats, so there's nothing to list.
+
+```json
+{"rmc": "0.1", "ai": "Gemini", "complete": true, "facts": []}
+```

@@ -1,0 +1,20 @@
+```json
+{
+  "rmc": "0.1",
+  "ai": "Grok",
+  "facts": [
+    {
+      "text": "Drinks coffee every morning",
+      "inferred": true
+    },
+    {
+      "text": "Lives on the East Coast",
+      "stated": true
+    },
+    {
+      "text": "Runs before work",
+      "explicit": "true"
+    }
+  ]
+}
+```

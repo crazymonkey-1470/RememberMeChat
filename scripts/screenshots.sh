@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Usage: scripts/screenshots.sh <simulator-udid> <output-dir>
 # Installs the Debug build and screenshots each screen with launch arguments.
-# Set RMC_SHOTS to a space-separated list of names (e.g. "02-map 06-grade") to take only those.
+# Set RMC_SHOTS to a space-separated list of names (e.g. "02-map 06-grade") to take only those, or
+# RMC_SET=marketing for the App Store set.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 DEV="$1"; OUT="$2"
@@ -24,6 +25,19 @@ shot() { # name, then launch arguments
   sleep 4
   if xcrun simctl io "$DEV" screenshot --type=png "$OUT/$name.png" >/dev/null 2>&1; then echo "took $name"; else echo "error: screenshot $name failed"; fail=1; fi
 }
+if [ "${RMC_SET:-}" = "marketing" ]; then
+  # The App Store set (phase 2, P5), in marketing order: sample person only.
+  shot 01-map              -RMCSample YES -RMCScreen map
+  shot 02-map-claude       -RMCSample YES -RMCScreen map-claude
+  shot 03-grade            -RMCSample YES -RMCScreen grade
+  shot 04-results-card     -RMCSample YES -RMCGradeSample YES -RMCScreen card
+  shot 05-facts-chatgpt    -RMCSample YES -RMCScreen facts-chatgpt
+  shot 06-request-preview  -RMCSample YES -RMCJurisdiction us-nj -RMCScreen request-compose
+  shot 07-rights           -RMCSample YES -RMCJurisdiction us-nj -RMCScreen rights
+  shot 08-your-data        -RMCSample YES -RMCScreen data
+  xcrun simctl terminate "$DEV" "$BUNDLE_ID" >/dev/null 2>&1 || true
+  exit $fail
+fi
 shot 01-first-run       -RMCScreen map
 shot 02-map             -RMCSample YES -RMCScreen map
 shot 03-map-claude      -RMCSample YES -RMCScreen map-claude
@@ -41,5 +55,11 @@ shot 14-requests        -RMCSample YES -RMCJurisdiction us-nj -RMCScreen request
 shot 15-rights          -RMCSample YES -RMCJurisdiction us-nj -RMCScreen rights
 shot 16-report-card     -RMCSample YES -RMCGradeSample YES -RMCJurisdiction us-nj -RMCScreen report-card
 shot 17-map-large-text  -RMCSample YES -RMCScreen map -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+shot 18-about-troubleshooting -RMCSample YES -RMCScreen about
+shot 19-review           -RMCScreen review -RMCPasteFixture 01-clean-fenced
+shot 20-review-plain-list -RMCScreen review -RMCPasteFixture 42-bulleted-list
+shot 21-grade-large-text   -RMCSample YES -RMCScreen grade -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+shot 22-privacy-large-text -RMCSample YES -RMCScreen privacy -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+shot 23-request-large-text -RMCSample YES -RMCJurisdiction us-nj -RMCScreen request-compose -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 xcrun simctl terminate "$DEV" "$BUNDLE_ID" >/dev/null 2>&1 || true
 exit $fail

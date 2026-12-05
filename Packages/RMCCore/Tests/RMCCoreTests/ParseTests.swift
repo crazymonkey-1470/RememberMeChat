@@ -92,8 +92,36 @@ final class ParseTests: XCTestCase {
         XCTAssertEqual(ReplyParser.tidy(text), text)
     }
 
+    func testSkippedSecretsArentKeptInTheRawReply() throws {
+        let paste = """
+        ```json
+        {"ai": "ChatGPT", "facts": [
+          {"text": "My password is hunter2", "category": "other"},
+          {"text": "Likes tea", "category": "preferences"}
+        ]}
+        ```
+        """
+        let p = try Importer.prepare(paste, pickedKey: "chatgpt", pickedLabel: "ChatGPT")
+        XCTAssertEqual(p.reply.skippedSecrets, 1)
+        XCTAssertFalse(p.rawText.contains("hunter2"))
+        XCTAssertTrue(p.rawText.contains("Likes tea"))
+
+        // Minified on one line: only the secret's string goes.
+        let mini = #"{"ai":"ChatGPT","facts":[{"text":"Account 1234 5678 9012","category":"other"},{"text":"Likes tea"}]}"#
+        let m = try Importer.prepare(mini, pickedKey: "chatgpt", pickedLabel: "ChatGPT")
+        XCTAssertFalse(m.rawText.contains("9012"))
+        XCTAssertTrue(m.rawText.contains("Likes tea"))
+
+        var vault = Vault(now: Date())
+        _ = vault.apply(p, now: Date())
+        XCTAssertFalse(vault.imports.contains { $0.rawText.contains("hunter2") })
+    }
+
     func testNoJSON() {
-        XCTAssertThrowsError(try ReplyParser.parse("I don't remember anything about you.")) { XCTAssertEqual($0 as? ParseError, .noJSON) }
+        // Phase 2: "I don't remember anything about you." is now a refusal (see DECISIONS.md), so plain
+        // text with no JSON, list or refusal wording is the no-JSON case.
+        XCTAssertThrowsError(try ReplyParser.parse("Sorry, I'm not sure what you mean.")) { XCTAssertEqual($0 as? ParseError, .noJSON) }
+        XCTAssertEqual(ReplyParser.read("I don't remember anything about you."), .refusal(ai: nil))
     }
 
     func testEmptyPaste() {
@@ -118,9 +146,10 @@ final class ParseTests: XCTestCase {
         XCTAssertEqual(p.reply.facts.map(\.text), ["Prefers dark mode", "Enjoys hiking", "Manages a small team"])
         XCTAssertEqual(p.reply.facts[0].category, .preferences)
         XCTAssertEqual(p.reply.facts[0].basis, .stated)
-        XCTAssertEqual(p.reply.facts[1].category, .other)
+        // Phase 2 6.2: "hobbies" and "history" are now known synonyms (was other and this_chat).
+        XCTAssertEqual(p.reply.facts[1].category, .interests)
         XCTAssertEqual(p.reply.facts[1].basis, .inferred)
-        XCTAssertEqual(p.reply.facts[1].source, .this_chat)
+        XCTAssertEqual(p.reply.facts[1].source, .past_chats)
         XCTAssertEqual(p.reply.facts[2].category, .work)
         XCTAssertEqual(p.reply.facts[2].basis, .inferred)
         XCTAssertEqual(p.reply.skippedSecrets, 1)
@@ -139,10 +168,13 @@ final class CleanupTests: XCTestCase {
         let r = try clean(#"{"text":"  Likes   green\n tea ","category":" Hobbies ","scope":"family","basis":"maybe","source":"history"}"#)
         let f = r.facts[0]
         XCTAssertEqual(f.text, "Likes green tea")
-        XCTAssertEqual(f.category, .other)
+        XCTAssertEqual(f.category, .interests) // phase 2 6.2 synonym (v1: other)
         XCTAssertEqual(f.scope, .personal)
         XCTAssertEqual(f.basis, .inferred)
-        XCTAssertEqual(f.source, .this_chat)
+        XCTAssertEqual(f.source, .past_chats) // phase 2 6.2 synonym (v1: this_chat)
+        let unknown = try clean(#"{"text":"Likes tea","category":"Snacks","source":"browsing history"}"#).facts[0]
+        XCTAssertEqual(unknown.category, .other)
+        XCTAssertEqual(unknown.source, .this_chat)
         let r2 = try clean(#"{"text":"Works nights","category":"WORK","scope":"Work","basis":"Stated","source":"Past_Chats"}"#)
         XCTAssertEqual(r2.facts[0].category, .work)
         XCTAssertEqual(r2.facts[0].scope, .work)

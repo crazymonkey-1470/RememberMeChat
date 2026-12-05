@@ -1,0 +1,29 @@
+```json
+{
+  "rmc": "0.1",
+  "ai": "ChatGPT",
+  "facts": [
+    {
+      "text": "\"Prefers short answers\"",
+      "category": "other",
+      "scope": "personal",
+      "basis": "stated",
+      "source": "past_chats"
+    },
+    {
+      "text": "“Likes tea”",
+      "category": "other",
+      "scope": "personal",
+      "basis": "stated",
+      "source": "past_chats"
+    },
+    {
+      "text": "Says \"cheers\" a lot",
+      "category": "other",
+      "scope": "personal",
+      "basis": "stated",
+      "source": "past_chats"
+    }
+  ]
+}
+```

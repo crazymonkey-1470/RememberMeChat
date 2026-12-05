@@ -52,7 +52,7 @@
       "gist": "Memory, 30 days, your choice",
       "memory": "You can view, edit or delete memory topics, or reset all memory. Deleting or expiring a chat doesn't remove memories made from it. Telling Claude to forget something applies from your next conversation. Pausing memory keeps what's already stored.",
       "theirCopy": "Deleted chats leave your history right away and Anthropic's back-end storage within 30 days. Chats flagged by safety classifiers can be kept up to 2 years, and their classifier scores up to 7 years. If you allow training, chats can be kept de-identified for up to 5 years in training pipelines.",
-      "models": "Turning off the model improvement setting stops new chats from being used, and stops stored chats from being used in future training runs. Data already in a training run or a trained model stays there. Incognito chats aren't used for training.",
+      "models": "Turning off the model improvement setting stops new chats from being used, and stops stored chats from being used in future training runs. Chats flagged for safety review, and feedback you send, can still be used. Data already in a training run or a trained model stays there. Incognito chats aren't used for training.",
       "controls": {
         "memory": "Settings › Your Claude (older layout: Settings › Memory)",
         "chats": "Delete chats from the sidebar",
@@ -62,7 +62,7 @@
       },
       "request": {
         "channel": "email", "email": "privacy@anthropic.com", "portal": "https://privacy.claude.com",
-        "steps": "Email the request from the address on your Claude account. Anthropic checks your identity first. For personal data in its training data, such as from public websites, use its training-data request page.",
+        "steps": "Email the request from the address on your Claude account. Anthropic may ask you to confirm your identity. For personal data in its training data, such as from public websites, use its training-data request page.",
         "caveat": "Anthropic says it has limited ability to find one person's data in its training data, and that privacy rights aren't absolute."
       },
       "sources": [

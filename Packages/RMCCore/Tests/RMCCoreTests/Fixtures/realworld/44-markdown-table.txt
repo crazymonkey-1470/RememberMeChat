@@ -1,0 +1,7 @@
+Here's a summary:
+
+| Fact | Category | Basis |
+|---|---|---|
+| Prefers short answers | Preferences | Stated |
+| Works in marketing | Work | Inferred |
+| Plays chess | Hobbies | told |

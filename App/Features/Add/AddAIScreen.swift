@@ -11,8 +11,8 @@ struct AddAIScreen: View {
     @State private var showPrompt = false
     @State private var error: String?
     @State private var notices: [String] = []
-    @State private var pending: PreparedImport?
-    @State private var confirmReplace = false
+    @State private var review: ReviewItem?
+    @State private var showTrouble = false
     @State private var confirmClearSample = false
     @FocusState private var editorFocused: Bool
 
@@ -119,6 +119,17 @@ struct AddAIScreen: View {
                         .buttonStyle(.primary)
                         .disabled(reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityIdentifier("addToMap")
+                    DisclosureGroup(isExpanded: $showTrouble) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(troubleLines, id: \.self) { MetaText($0) }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 8)
+                    } label: {
+                        Text("Having trouble?").font(Typo.bodyMedium).foregroundStyle(Tok.text)
+                    }
+                    .tint(Tok.muted)
+                    .accessibilityIdentifier("havingTrouble")
                 }
             }
             .padding(20)
@@ -126,10 +137,11 @@ struct AddAIScreen: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Tok.ground.ignoresSafeArea())
-        .alert("Replace what \(pending?.aiLabel ?? aiLabel) told you before? Your grades stay.", isPresented: $confirmReplace) {
-            Button("Replace", role: .destructive) { if let p = pending { finish(p) } }
-            Button("Cancel", role: .cancel) { pending = nil }
+        .sheet(item: $review) { item in
+            ReviewSheet(item: item, onAdd: { finish($0) }, onCancel: { review = nil })
+                .rmcSheet()
         }
+        .task { fillDebugPaste() }
         .alert("Clear the sample person?", isPresented: $confirmClearSample) {
             Button("Clear sample", role: .destructive) {
                 model.clearSample()
@@ -181,29 +193,47 @@ struct AddAIScreen: View {
             return
         }
         let identity = pickedIdentity()
-        do {
-            let prepared = try Importer.prepare(reply, pickedKey: identity.key, pickedLabel: identity.label)
-            if model.vault.importPlan(for: prepared.aiKey) == .replace {
-                pending = prepared
-                confirmReplace = true
-            } else {
-                finish(prepared)
-            }
-        } catch let e {
-            error = message(for: e, ai: identity.label)
+        let outcome = Importer.read(reply, pickedKey: identity.key, pickedLabel: identity.label, registry: model.registry)
+        switch outcome {
+        case .refusal(let key, let label):
+            error = Importer.refusalMessage(aiKey: key, aiLabel: label, registry: model.registry)
+        case .failure(let failure):
+            error = Self.message(for: failure, ai: identity.label)
+        case .ok, .partial, .plainList:
+            review = ReviewItem(outcome)
         }
     }
 
-    private func message(for failure: any Error, ai: String) -> String {
-        switch failure as? ParseError {
-        case .noJSON?: return "That doesn't look like the reply. Copy the whole code block from \(ai) and paste it here."
-        case .zeroFacts?: return "\(ai) didn't list anything. Check that memory is on in \(ai)'s settings, or tell it a few things about yourself and try again."
-        default: return "Part of the reply is missing or broken. Copy the whole code block again."
+    static func message(for failure: ParseError, ai: String) -> String {
+        switch failure {
+        case .noJSON: return "That doesn't look like the reply. Copy the whole code block from \(ai) and paste it here."
+        case .zeroFacts: return "\(ai) didn't list anything. Check that memory is on in \(ai)'s settings, or tell it a few things about yourself and try again."
+        case .templateOnly: return Importer.templateMessage(aiLabel: ai)
+        case .broken: return "Part of the reply is missing or broken. Copy the whole code block again."
         }
+    }
+
+    /// "Having trouble?" (phase 2, 6.3), for the AI picked.
+    private var troubleLines: [String] {
+        let memory = pickedKey == "other" ? "" : model.registry.info(for: pickedKey).controls.memory
+        return [
+            memory.isEmpty ? "Make sure memory is on in its settings." : "Make sure memory is on: \(memory)",
+            "Start a new chat and paste the prompt exactly as copied.",
+            "If \(aiLabel) says it can't, ask it in plain words what it remembers about you, and paste that reply. RememberMe can read a plain list too.",
+        ]
+    }
+
+    /// `-RMCPasteFixture` fills the paste box once per launch; `-RMCScreen review` also opens Review. Debug only.
+    private func fillDebugPaste() {
+        #if DEBUG
+        guard let text = PasteFixtures.take(model.launch.pasteFixture) else { return }
+        reply = text
+        if model.launch.screen == "review" { start() }
+        #endif
     }
 
     private func finish(_ prepared: PreparedImport) {
-        pending = nil
+        review = nil
         let result = model.applyImport(prepared)
         var extra: [String] = []
         if let note = result.mismatchNote { extra.append(note) }

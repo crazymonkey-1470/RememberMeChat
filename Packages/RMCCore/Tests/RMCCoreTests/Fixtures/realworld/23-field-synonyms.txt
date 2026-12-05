@@ -1,0 +1,31 @@
+```json
+{
+  "rmc": "0.1",
+  "ai": "Claude",
+  "facts": [
+    {
+      "fact": "Prefers short, direct answers",
+      "type": "preferences",
+      "origin": "stated",
+      "where": "saved_memory"
+    },
+    {
+      "fact": "Works in marketing",
+      "type": "work",
+      "origin": "inferred",
+      "where": "past_chats"
+    },
+    {
+      "Statement": "Learning Spanish",
+      "Topic": "Skills",
+      "How-Known": "you told me",
+      "From": "Chat history"
+    },
+    {
+      "text": "Follows AI news",
+      "category": "interests",
+      "type": "inferred"
+    }
+  ]
+}
+```
