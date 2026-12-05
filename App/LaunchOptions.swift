@@ -12,6 +12,8 @@ struct LaunchOptions: Equatable, Sendable {
     var debugBoxes = false
     /// `-RMCPasteFixture 01-clean-fenced`: fills the Add screen's paste box (phase 2, 6.5).
     var pasteFixture: String?
+    /// `-RMCShareFixture 01-clean-fenced`: starts as if that reply had been shared from another app (S1).
+    var shareFixture: String?
 
     static let screens = ["map", "map-claude", "detail", "add", "grade", "card", "profile", "data", "forget", "privacy",
                           "facts-chatgpt", "request-compose", "requests", "rights", "report-card", "about", "review"]
@@ -32,6 +34,7 @@ struct LaunchOptions: Equatable, Sendable {
             case "-RMCJurisdiction": options.jurisdiction = value.isEmpty ? nil : value; i += 1
             case "-RMCDebugBoxes": options.debugBoxes = yes(value); i += 1
             case "-RMCPasteFixture": options.pasteFixture = value.isEmpty ? nil : value; i += 1
+            case "-RMCShareFixture": options.shareFixture = value.isEmpty ? nil : value; i += 1
             default: break
             }
             i += 1

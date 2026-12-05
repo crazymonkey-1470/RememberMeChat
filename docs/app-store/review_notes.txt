@@ -3,3 +3,5 @@ No account needed. The app makes no network requests. It drafts emails the user 
 To see every feature without an AI account, tap 'Try a sample person' on the first screen. To test importing, paste any AI assistant's reply to the copied prompt.
 
 RememberMeChat isn't affiliated with or endorsed by OpenAI, Anthropic, Google, SpaceXSI (formerly xAI) or Microsoft. Product names appear in plain text only, to say which assistant a fact came from.
+
+You can also share a reply from an AI app: Share › RememberMe. The app opens Review before adding anything.

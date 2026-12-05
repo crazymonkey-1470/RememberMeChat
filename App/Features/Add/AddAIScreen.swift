@@ -142,6 +142,9 @@ struct AddAIScreen: View {
                 .rmcSheet()
         }
         .task { fillDebugPaste() }
+        .onChange(of: model.sharedReply, initial: true) { _, text in
+            if let text { openShared(text) }
+        }
         .alert("Clear the sample person?", isPresented: $confirmClearSample) {
             Button("Clear sample", role: .destructive) {
                 model.clearSample()
@@ -224,6 +227,28 @@ struct AddAIScreen: View {
     }
 
     /// `-RMCPasteFixture` fills the paste box once per launch; `-RMCScreen review` also opens Review. Debug only.
+    /// A reply shared from another app (S1): fill the paste box, pick the AI the reply names, and open Review.
+    private func openShared(_ text: String) {
+        model.sharedReply = nil
+        review = nil
+        reply = text
+        if let key = Self.namedAI(in: text, registry: model.registry) { picked = key }
+        start()
+    }
+
+    /// The known AI a reply names in its own "ai" field, if any.
+    static func namedAI(in text: String, registry: ServiceRegistry) -> String? {
+        let name: String?
+        switch ReplyParser.read(text) {
+        case .reply(let parsed): name = parsed.ai
+        case .refusal(let ai): name = ai
+        case .failure: name = nil
+        }
+        guard let name else { return nil }
+        let key = registry.match(name).key
+        return registry.isKnown(key) ? key : nil
+    }
+
     private func fillDebugPaste() {
         #if DEBUG
         guard let text = PasteFixtures.take(model.launch.pasteFixture) else { return }

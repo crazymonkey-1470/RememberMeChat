@@ -111,6 +111,16 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["6 facts from 1 AI"].waitForExistence(timeout: 5))
     }
 
+    // Phase 2, S1: a reply shared from another app opens Review, as the AI the reply names.
+    @MainActor
+    func testSharedReplyOpensReview() {
+        let app = launch(["-RMCShareFixture", "19-nested-data"])
+        XCTAssertTrue(app.staticTexts["6 facts from Claude"].waitForExistence(timeout: 10))
+        XCTAssertFalse(text(app, containing: "This reply says it's from").exists)
+        app.buttons["reviewAdd"].tap()
+        XCTAssertTrue(app.staticTexts["6 facts from 1 AI"].waitForExistence(timeout: 5))
+    }
+
     @MainActor
     func testPlainListReviewShowsTheBanner() {
         let app = pasteAndReview("42-bulleted-list")
