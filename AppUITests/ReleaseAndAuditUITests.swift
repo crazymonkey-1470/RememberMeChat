@@ -43,6 +43,11 @@ final class AccessibilityAuditTests: XCTestCase {
     /// How far above the floating tab bar the system dims scrolling content (its soft scroll edge).
     static let edgeMargin: CGFloat = 44
 
+    /// Checks that read the screen's pixels. They run only in the first pass, at rest at the top: after a scroll they
+    /// failed text measured at 14:1 and 16:1, and flagged the tab bar's glass, which mirrors the content under it
+    /// (DECISIONS, 21:12). The layout checks (hit areas, clipping, text size, descriptions, traits) run in every pass.
+    static let pixelChecks: XCUIAccessibilityAuditType = [.contrast, .elementDetection]
+
     /// The part of the screen where scrolling content is fully in the clear, so its contrast, clipping and hit area
     /// can be measured: above the tab bar and its soft edge on tab screens and, once scrolled, below the sample bar
     /// or the status bar (on a sheet, below its top edge).
@@ -83,15 +88,17 @@ final class AccessibilityAuditTests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
     }
 
-    /// Audits the screen at the top and after each of `scrolls` scrolls. An issue on an element that isn't fully in
-    /// the clear area is skipped in that pass: the element is checked in the pass where it's in the clear.
+    /// Audits the screen at the top and after each of `scrolls` scrolls (layout checks only after a scroll). An issue
+    /// on an element that isn't fully in the clear area is skipped in that pass: the element is checked in the pass
+    /// where it's in the clear.
     @MainActor
     private func audit(_ app: XCUIApplication, _ screen: String, tabScreen: Bool = true, scrolls: Int = 2) throws {
         var found: [String] = []
         for pass in 0...scrolls {
             if pass > 0 { scrollDown(app) }
             let clear = clearArea(app, tabScreen: tabScreen, scrolled: pass > 0)
-            try app.performAccessibilityAudit { issue in
+            let checks: XCUIAccessibilityAuditType = pass == 0 ? .all : XCUIAccessibilityAuditType.all.subtracting(Self.pixelChecks)
+            try app.performAccessibilityAudit(for: checks) { issue in
                 if self.ignored(issue) { return true }
                 var element = "no element"
                 if let e = issue.element, e.exists {

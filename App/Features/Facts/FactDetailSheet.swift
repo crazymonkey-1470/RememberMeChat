@@ -55,13 +55,17 @@ struct FactDetailSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("detailText")
                 Spacer(minLength: 8)
-                Button("Edit") {
+                Button {
                     draft = fact.text
                     editing = true
+                } label: {
+                    Text("Edit")
+                        .font(Typo.bodyMedium)
+                        .foregroundStyle(Tok.text)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
-                .font(Typo.bodyMedium)
-                .foregroundStyle(Tok.text)
-                .frame(minWidth: 44, minHeight: 44)
+                .buttonStyle(.plain)
             }
             if state != .told || fact.keptByYou || fact.edited {
             HStack(spacing: 6) {

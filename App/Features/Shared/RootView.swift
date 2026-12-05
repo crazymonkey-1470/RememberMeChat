@@ -112,12 +112,16 @@ struct ToastView: View {
                 }
                 Spacer(minLength: 0)
                 if let action = toast.action, let title = toast.actionTitle {
-                    Button(title) { model.performToastAction(action) }
-                        .font(Typo.bodyMedium)
-                        .foregroundStyle(Tok.onHeading)
-                        .underline()
-                        .frame(minHeight: 44)
-                        .accessibilityIdentifier("toastAction")
+                    Button { model.performToastAction(action) } label: {
+                        Text(title)
+                            .font(Typo.bodyMedium)
+                            .foregroundStyle(Tok.onHeading)
+                            .underline()
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("toastAction")
                 }
             }
             .padding(.horizontal, 16)

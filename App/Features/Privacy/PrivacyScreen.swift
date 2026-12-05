@@ -423,6 +423,7 @@ struct RightsBullets: View {
                                 Image(systemName: "arrow.up.right").font(.system(size: 12)).foregroundStyle(Tok.muted)
                             }
                             .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                         }
                     } else {
                         bullet(name)
