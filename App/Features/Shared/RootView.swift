@@ -67,11 +67,16 @@ struct SampleBar: View {
         HStack(spacing: 6) {
             Text("Sample person").font(Typo.meta).foregroundStyle(Tok.guessText)
             Text("·").font(Typo.meta).foregroundStyle(Tok.muted)
-            Button("Clear sample") { model.clearSample() }
-                .font(Typo.metaMedium)
-                .foregroundStyle(Tok.heading)
-                .frame(minHeight: 32)
-                .accessibilityIdentifier("clearSample")
+            Button { model.clearSample() } label: {
+                Text("Clear sample")
+                    .font(Typo.metaMedium)
+                    .foregroundStyle(Tok.heading)
+                    .padding(.horizontal, 6)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("clearSample")
             Spacer()
         }
         .padding(.horizontal, 20)
@@ -107,12 +112,16 @@ struct ToastView: View {
                 }
                 Spacer(minLength: 0)
                 if let action = toast.action, let title = toast.actionTitle {
-                    Button(title) { model.performToastAction(action) }
-                        .font(Typo.bodyMedium)
-                        .foregroundStyle(Tok.onHeading)
-                        .underline()
-                        .frame(minHeight: 44)
-                        .accessibilityIdentifier("toastAction")
+                    Button { model.performToastAction(action) } label: {
+                        Text(title)
+                            .font(Typo.bodyMedium)
+                            .foregroundStyle(Tok.onHeading)
+                            .underline()
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("toastAction")
                 }
             }
             .padding(.horizontal, 16)

@@ -5,3 +5,5 @@ To see every feature without an AI account, tap 'Try a sample person' on the fir
 RememberMeChat isn't affiliated with or endorsed by OpenAI, Anthropic, Google, SpaceXSI (formerly xAI) or Microsoft. Product names appear in plain text only, to say which assistant a fact came from.
 
 You can also share a reply from an AI app: Share › RememberMe. The app opens Review before adding anything.
+
+'Open ChatGPT' (and the other AIs) on the Add screen copies the prompt and opens that AI's own app or website; RememberMe itself sends nothing.

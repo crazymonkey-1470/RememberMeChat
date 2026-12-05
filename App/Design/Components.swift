@@ -8,10 +8,10 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Typo.bodyMedium)
-            .foregroundStyle(Tok.onHeading)
+            .foregroundStyle(isEnabled ? Tok.onHeading : Tok.muted)
             .frame(maxWidth: .infinity, minHeight: 48)
             .padding(.horizontal, 16)
-            .background(Capsule().fill(Tok.heading.opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)))
+            .background(Capsule().fill(isEnabled ? Tok.heading.opacity(configuration.isPressed ? 0.8 : 1) : Tok.pillBorder))
             .contentShape(Capsule())
     }
 }
@@ -21,7 +21,7 @@ struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Typo.bodyMedium)
-            .foregroundStyle(Tok.text.opacity(isEnabled ? 1 : 0.4))
+            .foregroundStyle(isEnabled ? Tok.text : Tok.muted)
             .frame(maxWidth: .infinity, minHeight: 48)
             .padding(.horizontal, 16)
             .background(Capsule().fill(Tok.surface.opacity(configuration.isPressed ? 0.7 : 1)))
@@ -211,10 +211,14 @@ struct SheetHeader: View {
         HStack(alignment: .firstTextBaseline) {
             H2(title)
             Spacer()
-            Button("Close", action: close)
-                .font(Typo.bodyMedium)
-                .foregroundStyle(Tok.muted)
-                .frame(minWidth: 44, minHeight: 44)
+            Button(action: close) {
+                Text("Close")
+                    .font(Typo.bodyMedium)
+                    .foregroundStyle(Tok.muted)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
     }
 }
@@ -345,7 +349,8 @@ struct RMCToggleStyle: ToggleStyle {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityRepresentation { Toggle(isOn: configuration.$isOn) { configuration.label } }
+        .accessibilityAddTraits(.isToggle)
+        .accessibilityValue(configuration.isOn ? "On" : "Off")
     }
 }
 

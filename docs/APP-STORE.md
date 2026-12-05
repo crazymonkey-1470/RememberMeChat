@@ -23,7 +23,7 @@ Every field is its own file in [`docs/app-store/`](app-store/), so it can be cop
 
 ## Screenshots
 - **6.9-inch (required):** a commit with `[appstore]` in its message makes CI take the marketing set on an iPhone Pro Max simulator: `ci-results` branch, `latest/screenshots-6.9/`, 1320×2868 with no transparency, in upload order. CI checks the size and alpha of each.
-- **Captioned versions (optional):** `python3 scripts/make-appstore-shots.py <screenshots-6.9 folder> <out folder>` adds a caption above each screen (needs Pillow).
+- **Captioned versions (ready to upload):** [`docs/app-store-screenshots/`](app-store-screenshots/), made from the set of the `7afb085` run with `python3 scripts/make-appstore-shots.py <screenshots-6.9 folder> <out folder>` (a caption above each screen; needs Pillow). Remake them whenever the set is retaken.
 - **6.3-inch:** the standard CI screenshots (`latest/screenshots/`) are 1206×2622; App Store Connect scales the 6.9-inch set down, so this is optional.
 
 Screenshots use the made-up sample person only. Product names appear in plain text, never as logos.

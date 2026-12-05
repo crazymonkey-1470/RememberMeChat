@@ -163,6 +163,8 @@ struct RequestRow: View {
                     .font(Typo.metaMedium)
                     .foregroundStyle(status.isOverdue ? Tok.guessText : Tok.text)
                     .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .layoutPriority(1)
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .medium)).foregroundStyle(Tok.muted).padding(.top, 2)
             }
             .padding(.vertical, 10)
@@ -421,6 +423,7 @@ struct RightsBullets: View {
                                 Image(systemName: "arrow.up.right").font(.system(size: 12)).foregroundStyle(Tok.muted)
                             }
                             .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                         }
                     } else {
                         bullet(name)

@@ -154,16 +154,21 @@ struct GradeCard: View {
     var fact: Fact
     var vault: Vault
     var counter: String
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let keys = vault.aiKeys(of: fact)
         let guessed = fact.allInferred
+        let names = HStack(spacing: 8) {
+            AIDots(keys: keys, size: 10)
+            Text(vault.aiNames(of: fact)).font(Typo.meta).foregroundStyle(Tok.muted)
+        }
+        let tag = Tag(text: guessed ? "It guessed" : "You told it", style: guessed ? .guessed : .told)
         VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 8) {
-                AIDots(keys: keys, size: 10)
-                Text(vault.aiNames(of: fact)).font(Typo.meta).foregroundStyle(Tok.muted)
-                Spacer()
-                Tag(text: guessed ? "It guessed" : "You told it", style: guessed ? .guessed : .told)
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) { names; tag }
+            } else {
+                HStack(spacing: 8) { names; Spacer(); tag }
             }
             Text(fact.text)
                 .font(Typo.cardFact)
@@ -188,22 +193,28 @@ struct ScoreRing: View {
     var size: CGFloat
     var lineWidth: CGFloat = 4
     var fontSize: CGFloat? = nil
+    /// In the app the ring grows with the text size, so the percent can too. Share cards pass `fontSize` and stay fixed.
+    @ScaledMetric(relativeTo: .caption2) private var scale: CGFloat = 1
 
     var body: some View {
+        let side = fontSize == nil ? size * scale : size
         ZStack {
             Circle().stroke(Tok.pillBorder, lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: CGFloat(percent ?? 0) / 100)
                 .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            Text(percent.map { "\($0)%" } ?? "–")
-                .font(fontSize.map { Font.custom(Typo.interMedium, fixedSize: $0) } ?? Typo.tag)
-                .foregroundStyle(Tok.text)
-                .minimumScaleFactor(0.6)
-                .lineLimit(1)
-                .padding(lineWidth)
+            // No score yet: an empty ring (the row's text says how many more to grade).
+            if let percent {
+                Text("\(percent)%")
+                    .font(fontSize.map { Font.custom(Typo.interMedium, fixedSize: $0) } ?? Typo.tag)
+                    .foregroundStyle(Tok.text)
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+                    .padding(lineWidth)
+            }
         }
-        .frame(width: size, height: size)
+        .frame(width: side, height: side)
         .accessibilityHidden(true)
     }
 }

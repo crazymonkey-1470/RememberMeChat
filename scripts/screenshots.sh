@@ -27,6 +27,10 @@ shot() { # name, then launch arguments
 }
 if [ "${RMC_SET:-}" = "marketing" ]; then
   # The App Store set (phase 2, P5), in marketing order: sample person only.
+  # This simulator was just booted: let its one-time banners (such as "Ready for Apple Intelligence") come and go
+  # before the first shot, which once caught one over the map.
+  xcrun simctl launch "$DEV" "$BUNDLE_ID" -RMCResetState YES -RMCMotion NO >/dev/null 2>&1 || true
+  sleep 20
   shot 01-map              -RMCSample YES -RMCScreen map
   shot 02-map-claude       -RMCSample YES -RMCScreen map-claude
   shot 03-grade            -RMCSample YES -RMCScreen grade

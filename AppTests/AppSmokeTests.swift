@@ -323,6 +323,7 @@ final class ContrastTests: XCTestCase {
     }
 }
 
+#if DEBUG // The share fixture and PasteFixtures are debug-only; the Release behavior test builds this target too.
 /// Phase 2, S1: replies shared from another app.
 @MainActor
 final class ShareTests: XCTestCase {
@@ -356,3 +357,4 @@ final class ShareTests: XCTestCase {
         XCTAssertFalse(try XCTUnwrap(model.shareStore).hasPending)
     }
 }
+#endif

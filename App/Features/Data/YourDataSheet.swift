@@ -133,10 +133,11 @@ struct YourDataSheet: View {
                     VStack(alignment: .leading, spacing: 8) {
                         SectionLabel("About")
                         MetaText("RememberMeChat \(AppInfo.version) · \(AppInfo.copyright)")
+                        // The link style puts the 44 pt frame on the label, so the whole row is tappable.
                         Link("Open source under the MIT license", destination: AppInfo.repoURL)
-                            .font(Typo.bodyMedium).foregroundStyle(Tok.text).frame(minHeight: 44)
+                            .buttonStyle(.textLink)
                         Link("Privacy policy", destination: AppInfo.privacyPolicyURL)
-                            .font(Typo.bodyMedium).foregroundStyle(Tok.text).frame(minHeight: 44)
+                            .buttonStyle(.textLink)
                         MetaText("\(AppInfo.notAffiliated) Not legal advice.")
                     }
 
