@@ -183,6 +183,23 @@ final class GeometryTests: XCTestCase {
         }
     }
 
+    func testSampleClustersStayOffPills() {
+        let sample: [(String, Int)] = [("Work", 2), ("Skills", 2), ("Goals", 2), ("Preferences", 2), ("People", 1), ("Interests", 3), ("Other", 1)]
+        // Default text size, and pills as wide as Dynamic Type xxLarge makes them.
+        for (perChar, extra, height) in [(7.0, 40.0, 44.0), (9.5, 52.0, 48.0)] {
+            let layout = MapGeometry.layout(sample.map { name, k in
+                MapCategoryInput(id: name, pillSize: MapSize(width: perChar * Double(name.count) + extra, height: height),
+                                 facts: (0..<k).map { MapFactInput(id: "\(name)\($0)", aiCount: 1 + $0 % 3) })
+            })
+            assertNoOverlaps(layout)
+            for c in layout.clusters {
+                for pill in layout.pills {
+                    XCTAssertFalse(pill.rect.intersects(MapGeometry.box(c.point)), "\(c.factId) overlaps \(pill.id) at \(perChar)")
+                }
+            }
+        }
+    }
+
     func testFactPlacement() {
         let one = MapGeometry.layout([MapCategoryInput(id: "a", pillSize: MapSize(width: 60, height: 44), facts: [MapFactInput(id: "x", aiCount: 1)]),
                                       MapCategoryInput(id: "b", pillSize: MapSize(width: 60, height: 44), facts: [])])

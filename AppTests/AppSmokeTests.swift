@@ -69,8 +69,14 @@ final class VaultStoreTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: dir) }
         let store = FileVaultStore(fileName: "vault.json", directory: dir)
         try store.save(sample(), includeInBackups: true)
+        XCTAssertTrue(FileVaultStore.writeOptions.contains(.completeFileProtection))
+        XCTAssertTrue(FileVaultStore.writeOptions.contains(.atomic))
+        #if targetEnvironment(simulator)
+        // The simulator has no data protection keybag, so it never reports a protection class; a device does.
+        #else
         let attributes = try FileManager.default.attributesOfItem(atPath: store.url.path)
         XCTAssertEqual(attributes[.protectionKey] as? FileProtectionType, .complete)
+        #endif
     }
 
     @MainActor

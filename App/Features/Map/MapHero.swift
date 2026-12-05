@@ -46,6 +46,8 @@ struct HeroScene: Sendable {
     var threads: [Thread] = []
     var pillBoxes: [CGRect] = []
     var clusterBoxes: [CGRect] = []
+    var netAcross: [Path] = []
+    var netDown: [Path] = []
     var showWeb = true
     var debugBoxes = false
 }
@@ -68,49 +70,63 @@ struct MapHero: View {
     private var animating: Bool { animate && !reduceMotion && scenePhase == .active }
 
     var body: some View {
-        GeometryReader { geo in
-            let scale = geo.size.width / MapGeometry.width
-            let pillSizes = groups.map { PillMetrics.size(title: $0.title, count: "\($0.facts.count)", typeSize: typeSize) }
-            let layout = MapGeometry.layout(zip(groups, pillSizes).map { group, size in
-                MapCategoryInput(id: group.id,
-                                 pillSize: MapSize(width: Double(size.width / scale), height: Double(size.height / scale)),
-                                 facts: group.facts.map { MapFactInput(id: $0.id, aiCount: max(1, $0.aiKeys.count)) })
-            })
-            let scene = makeScene(layout: layout)
-            ZStack(alignment: .topLeading) {
-                TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animating)) { timeline in
-                    let t = animating ? timeline.date.timeIntervalSinceReferenceDate : 0
-                    Canvas { context, _ in
-                        HeroDrawing.draw(scene, time: t, scale: scale, in: &context)
-                    }
+        // The design area keeps the 390×350 ratio and fits the space it's given; the frame is full width so the
+        // net and web reach both edges of the screen.
+        Color.clear
+            .aspectRatio(MapGeometry.width / MapGeometry.height, contentMode: .fit)
+            .frame(maxWidth: .infinity)
+            .overlay { GeometryReader { geo in content(size: geo.size) } }
+            .clipped()
+    }
+
+    @ViewBuilder
+    private func content(size: CGSize) -> some View {
+        let scale = min(size.width / MapGeometry.width, size.height / MapGeometry.height)
+        let origin = CGPoint(x: (size.width - MapGeometry.width * scale) / 2, y: (size.height - MapGeometry.height * scale) / 2)
+        let pillSizes = groups.map { PillMetrics.size(title: $0.title, count: "\($0.facts.count)", typeSize: typeSize) }
+        let layout = MapGeometry.layout(zip(groups, pillSizes).map { group, size in
+            MapCategoryInput(id: group.id,
+                             pillSize: MapSize(width: Double(size.width / scale), height: Double(size.height / scale)),
+                             facts: group.facts.map { MapFactInput(id: $0.id, aiCount: max(1, $0.aiKeys.count)) })
+        })
+        let scene = makeScene(layout: layout, left: -origin.x / scale, right: (size.width - origin.x) / scale)
+        ZStack(alignment: .topLeading) {
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animating)) { timeline in
+                let t = animating ? timeline.date.timeIntervalSinceReferenceDate : 0
+                Canvas { context, _ in
+                    HeroDrawing.draw(scene, time: t, scale: scale, origin: origin, in: &context)
                 }
+            }
+            .accessibilityHidden(true)
+
+            YouNode(diameter: MapGeometry.youDiameter * scale)
+                .position(x: origin.x + MapGeometry.center.x * scale, y: origin.y + MapGeometry.center.y * scale)
                 .accessibilityHidden(true)
 
-                YouNode(diameter: MapGeometry.youDiameter * scale)
-                    .position(x: MapGeometry.center.x * scale, y: MapGeometry.center.y * scale)
-                    .accessibilityHidden(true)
-
-                if !firstRun {
-                    ForEach(Array(layout.pills.enumerated()), id: \.element.id) { index, pill in
-                        let group = groups[index]
-                        PillView(title: group.title, count: group.facts.count,
-                                 selected: group.id == selectedGroupId,
-                                 dimmed: filter.map { ai in !group.facts.contains { $0.isReported(by: ai) } } ?? false) {
-                            onSelect(group.id)
-                        }
-                        .dynamicTypeSize(...PillMetrics.maxTypeSize)
-                        .frame(width: pillSizes[index].width, height: pillSizes[index].height)
-                        .position(x: pill.rect.center.x * scale, y: pill.rect.center.y * scale)
+            if !firstRun {
+                ForEach(Array(layout.pills.enumerated()), id: \.element.id) { index, pill in
+                    let group = groups[index]
+                    PillView(title: group.title, count: group.facts.count,
+                             selected: group.id == selectedGroupId,
+                             dimmed: filter.map { ai in !group.facts.contains { $0.isReported(by: ai) } } ?? false) {
+                        onSelect(group.id)
                     }
+                    .dynamicTypeSize(...PillMetrics.maxTypeSize)
+                    .frame(width: pillSizes[index].width, height: pillSizes[index].height)
+                    .position(x: origin.x + pill.rect.center.x * scale, y: origin.y + pill.rect.center.y * scale)
                 }
             }
         }
-        .aspectRatio(MapGeometry.width / MapGeometry.height, contentMode: .fit)
-        .clipped()
+        .frame(width: size.width, height: size.height)
     }
 
-    private func makeScene(layout: MapLayout) -> HeroScene {
+    /// `left` and `right` are the visible edges in design units; the net covers them even while it drifts 120 units left.
+    private func makeScene(layout: MapLayout, left: Double, right: Double) -> HeroScene {
         var scene = HeroScene()
+        let from = min(-120, left - 130), through = max(510, right + 10)
+        scene.netAcross = (0..<10).map { HeroDrawing.path(MapGeometry.netAcross($0, from: from, through: through)) }
+        let firstColumn = Int(floor((from + 120) / 60)) - 1, lastColumn = Int(ceil((through + 120) / 60)) + 1
+        scene.netDown = (firstColumn...lastColumn).map { HeroDrawing.path(MapGeometry.netDown($0)) }
         scene.showWeb = !firstRun
         scene.debugBoxes = debugBoxes
         guard !firstRun else { return scene }
@@ -151,14 +167,15 @@ enum HeroDrawing {
         return p
     }
 
-    static func draw(_ scene: HeroScene, time t: Double, scale: CGFloat, in context: inout GraphicsContext) {
+    static func draw(_ scene: HeroScene, time t: Double, scale: CGFloat, origin: CGPoint = .zero, in context: inout GraphicsContext) {
+        context.translateBy(x: origin.x, y: origin.y)
         context.scaleBy(x: scale, y: scale)
 
         // Net, drifting left and looping every 120 units.
         var net = context
         net.translateBy(x: MapGeometry.netOffset(time: t), y: 0)
-        for i in 0..<10 { net.stroke(path(MapGeometry.netAcross(i)), with: .color(Tok.net.opacity(0.16)), lineWidth: 1) }
-        for j in 0..<11 { net.stroke(path(MapGeometry.netDown(j)), with: .color(Tok.net.opacity(0.11)), lineWidth: 1) }
+        for line in scene.netAcross { net.stroke(line, with: .color(Tok.net.opacity(0.16)), lineWidth: 1) }
+        for line in scene.netDown { net.stroke(line, with: .color(Tok.net.opacity(0.11)), lineWidth: 1) }
 
         if scene.showWeb {
             for (a, b) in MapGeometry.spokes() {

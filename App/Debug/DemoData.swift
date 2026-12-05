@@ -95,11 +95,11 @@ enum DemoData {
             make("demo-google", "gemini", [.access], sentDaysAgo: 50, answeredAfter: nil),
         ]
         vault.privacyRequests = requests
-        if let cat = vault.visibleFacts.first(where: { $0.text == "Has a cat named Biscuit" }) {
+        if let cat = vault.facts.values.first(where: { !$0.deleted && $0.text == "Has a cat named Biscuit" }) {
             vault.askToForget(aiKey: "gemini", factIds: [cat.id], now: day(-9, from: now))
             setStatus(&vault, key: cat.key, .notReported)
         }
-        if let work = vault.visibleFacts.first(where: { $0.text == "Works in marketing" }) {
+        if let work = vault.facts.values.first(where: { !$0.deleted && $0.text == "Works in marketing" }) {
             vault.askToForget(aiKey: "chatgpt", factIds: [work.id], now: day(-9, from: now))
             setStatus(&vault, key: work.key, .stillReported)
         }

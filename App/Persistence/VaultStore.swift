@@ -14,6 +14,9 @@ protocol VaultStore: AnyObject {
 /// A JSON file in Application Support/RememberMeChat, written atomically with complete file protection.
 @MainActor
 final class FileVaultStore: VaultStore {
+    /// Atomic, with complete file protection: the file can't be read while the iPhone is locked.
+    nonisolated static let writeOptions: Data.WritingOptions = [.atomic, .completeFileProtection]
+
     let url: URL
 
     init(fileName: String, directory: URL? = nil) {
@@ -32,7 +35,7 @@ final class FileVaultStore: VaultStore {
     func save(_ vault: Vault, includeInBackups: Bool) throws {
         let data = try Backup.encodeVault(vault)
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try data.write(to: url, options: [.atomic, .completeFileProtection])
+        try data.write(to: url, options: Self.writeOptions)
         // An atomic write replaces the file, so the backup flag is set again after every save.
         var fileURL = url
         var values = URLResourceValues()

@@ -120,12 +120,33 @@ public enum MapGeometry {
                     point = MapPoint(x: center.x + radius * cos(rad(angle)), y: center.y + radius * sin(rad(angle)))
                     steps += 1
                 }
-                point.x = min(max(point.x, clusterBox), width - clusterBox)
-                point.y = min(max(point.y, clusterBox), height - clusterBox)
+                point = clampCluster(point)
+                if hitsPill(point, pills) {
+                    // Clamping can push a cluster back onto a pill at the hero's edge: look nearby for a free spot,
+                    // nearest angle first, then other radii.
+                    search: for dAngle in [0.0, 6, -6, 12, -12, 18, -18, 24, -24] {
+                        for dr in [0.0, -8, -16, 8, 16, -24] {
+                            let candidate = clampCluster(MapPoint(x: center.x + (r + dr) * cos(rad(angle + dAngle)),
+                                                                  y: center.y + (r + dr) * sin(rad(angle + dAngle))))
+                            if !hitsPill(candidate, pills) && !youRect.intersects(box(candidate)) {
+                                point = candidate
+                                break search
+                            }
+                        }
+                    }
+                }
                 clusters.append(MapCluster(factId: fact.id, categoryId: category.id, point: point, dots: dots(count: fact.aiCount)))
             }
         }
         return MapLayout(pills: pills, clusters: clusters)
+    }
+
+    static func clampCluster(_ p: MapPoint) -> MapPoint {
+        MapPoint(x: min(max(p.x, clusterBox), width - clusterBox), y: min(max(p.y, clusterBox), height - clusterBox))
+    }
+
+    static func hitsPill(_ p: MapPoint, _ pills: [MapPill]) -> Bool {
+        pills.contains { $0.rect.intersects(box(p)) }
     }
 
     static func box(_ p: MapPoint) -> MapRect {
@@ -205,9 +226,9 @@ public enum MapGeometry {
     }
 
     /// Line i (0…9) across: y = 15 + 38i + 6·sin(2πx/120 + 0.7i), x from −120 to 510 in steps of 10.
-    public static func netAcross(_ i: Int, density: Int = 1) -> [MapPoint] {
+    public static func netAcross(_ i: Int, density: Int = 1, from: Double = -120, through: Double = 510) -> [MapPoint] {
         let step = 10.0 / Double(density)
-        return stride(from: -120.0, through: 510.0, by: step).map { x in
+        return stride(from: from, through: through, by: step).map { x in
             MapPoint(x: x, y: 15 + 38 * Double(i) + 6 * sin(2 * .pi * x / 120 + 0.7 * Double(i)))
         }
     }

@@ -63,12 +63,14 @@ struct FactDetailSheet: View {
                 .foregroundStyle(Tok.text)
                 .frame(minWidth: 44, minHeight: 44)
             }
+            if state != .told || fact.keptByYou || fact.edited {
             HStack(spacing: 6) {
                 if state == .guessed { Tag(text: "Guessed", style: .guessed) }
                 if state == .confirmed { Tag(text: "That's me", style: .neutral) }
                 if state == .rejected { Tag(text: "Not me", style: .neutral) }
                 if fact.keptByYou { Tag(text: "Kept by you", style: .neutral) }
                 if fact.edited { Tag(text: "Edited", style: .neutral) }
+            }
             }
         }
 
