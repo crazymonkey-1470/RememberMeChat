@@ -104,7 +104,7 @@ if [ -d "$APP" ]; then
   APPSTORE_NAME="$(xcrun simctl list devices available -j | python3 scripts/pick-simulator.py --max --name)"
   if [ -n "$MAXDEV" ]; then
     xcrun simctl shutdown "$DEVICE" >/dev/null 2>&1 || true
-    if RMC_SHOTS="02-map 06-grade 07-card 10-forget 12-facts-chatgpt 13-request-compose 16-report-card" \
+    if RMC_SHOTS="02-map 06-grade 07-card 09-data 10-forget 12-facts-chatgpt 13-request-compose 16-report-card" \
       bash scripts/screenshots.sh "$MAXDEV" "$OUT/appstore" > "$OUT/appstore.log" 2>&1; then
       record "app store screenshots ($APPSTORE_NAME)" pass
     else

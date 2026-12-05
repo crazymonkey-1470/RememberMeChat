@@ -61,22 +61,21 @@ No account needed. The app makes no network requests. It drafts emails the user 
 - **Marketing URL:** optional; the repo's README works.
 
 ## Screenshots
-CI saves screenshots on the `ci-results` branch under `latest/screenshots/`. Suggested set, in order:
-1. `02-map.png`: the map with the sample person.
-2. `06-grade.png`: grading.
-3. `07-card.png`: the results card.
-4. `10-forget.png`: making an AI forget.
-5. `13-request-compose.png`: a privacy request.
-6. `12-facts-chatgpt.png`: what one AI keeps.
+App Store Connect needs 6.9-inch iPhone screenshots (1320×2868). They're ready in [`docs/app-store-screenshots/`](app-store-screenshots/), in upload order, with a caption above each screen. Upload all of them to the 6.9-inch slot; App Store Connect scales them for smaller iPhones.
 
-CI runs on a standard 6.1–6.3 inch iPhone simulator. App Store Connect needs 6.9-inch screenshots (1320×2868), so run `scripts/screenshots.sh` once on an iPhone Pro Max simulator, for example:
-
-```sh
-xcodegen generate
-xcodebuild build -project RememberMeChat.xcodeproj -scheme RememberMeChat \
-  -destination "platform=iOS Simulator,name=iPhone 17 Pro Max" -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO
-xcrun simctl list devices available | grep "Pro Max"     # copy the device's UDID
-scripts/screenshots.sh <UDID> build/appstore-screenshots
-```
+How they're made, if the screens change:
+1. CI takes the raw set on an iPhone Pro Max simulator on every run (`ci-results` branch, `latest/appstore/`).
+2. `python3 scripts/make-appstore-shots.py <raw-dir> docs/app-store-screenshots` adds the captions (needs Pillow). Captions are in that script.
 
 Screenshots use the made-up sample person, never real data. Product names appear in plain text only, never as logos.
+
+## Release steps (the shortest path)
+1. **Apple Developer Program:** enroll at developer.apple.com (yearly fee; approval can take a day or two).
+2. **Bundle ID:** pick one you own, like `com.yourname.remembermechat`, and set `BUNDLE_ID` in `project.yml`. It can't change after the first upload.
+3. **App Store Connect:** My Apps › + › New App: iOS, name "RememberMeChat" (if it's taken, try "RememberMe for AI"), the bundle ID from step 2, SKU `remembermechat`.
+4. **API key:** Users and Access › Integrations › App Store Connect API › Team Keys › +, Admin access. Download the `.p8` once.
+5. **GitHub secrets** (repo Settings › Secrets and variables › Actions): `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the whole `.p8` text) and `APPLE_TEAM_ID` (Membership details on developer.apple.com).
+6. **Upload:** Actions › iOS › Run workflow › tick "testflight". CI already proves the Release build compiles; this step signs and uploads it. The build shows in TestFlight after Apple processes it (often 10–30 minutes).
+7. **Try it on your iPhone** with the TestFlight app: import a real reply from each AI you use, Face ID lock, Send email and reminders.
+8. **Listing:** paste the text above into App Store Connect; App Privacy › "Data Not Collected"; age rating answers above; upload the screenshots; privacy policy and support URLs above.
+9. **Submit for review**, with the review notes above. Review usually takes a day or two.

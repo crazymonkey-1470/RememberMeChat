@@ -32,8 +32,9 @@ struct CardFrame<Content: View>: View {
         ZStack(alignment: .topLeading) {
             CardNet()
             VStack(alignment: .leading, spacing: 0) {
-                content
-                Spacer(minLength: 0)
+                // Cards are top-aligned unless they add their own spacers (CardBody centers its block).
+                VStack(alignment: .leading, spacing: 0) { content }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 Text(footer)
                     .font(Typo.cardInter(28))
                     .foregroundStyle(Tok.muted)
@@ -55,6 +56,17 @@ struct CardTitle: View {
     }
 }
 
+/// The part of a card under its title, centered between the title and the footer so a short card
+/// doesn't leave its bottom half empty. Sizes stay as 9.5 sets them. Its spacers join CardFrame's stack.
+struct CardBody<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        Spacer(minLength: 40.0 / 3)
+        VStack(alignment: .leading, spacing: 0) { content }
+        Spacer(minLength: 40.0 / 3)
+    }
+}
+
 struct CardLabel: View {
     var text: String
     var body: some View {
@@ -69,31 +81,32 @@ struct ResultsCardView: View {
     var body: some View {
         CardFrame(footer: ResultsCardData.footer) {
             CardTitle(text: ResultsCardData.title)
-                .padding(.bottom, 40.0 / 3)
-            if data.rows.isEmpty {
-                CardLabel(text: "Grade a few facts to see scores.")
-            }
-            VStack(alignment: .leading, spacing: 28.0 / 3) {
-                ForEach(data.rows) { row in
-                    HStack(spacing: 32.0 / 3) {
-                        ScoreRing(percent: row.percent, color: Tok.ai(row.aiKey), size: 96.0 / 3, lineWidth: 8.0 / 3, fontSize: 24.0 / 3)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(row.label).font(Typo.cardInter(40, medium: true)).foregroundStyle(Tok.text)
-                            Text(row.line).font(Typo.cardInter(32)).foregroundStyle(Tok.muted)
+            CardBody {
+                if data.rows.isEmpty {
+                    CardLabel(text: "Grade a few facts to see scores.")
+                }
+                VStack(alignment: .leading, spacing: 28.0 / 3) {
+                    ForEach(data.rows) { row in
+                        HStack(spacing: 32.0 / 3) {
+                            ScoreRing(percent: row.percent, color: Tok.ai(row.aiKey), size: 96.0 / 3, lineWidth: 8.0 / 3, fontSize: 24.0 / 3)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(row.label).font(Typo.cardInter(40, medium: true)).foregroundStyle(Tok.text)
+                                Text(row.line).font(Typo.cardInter(32)).foregroundStyle(Tok.muted)
+                            }
                         }
                     }
                 }
-            }
-            if let guess = data.wrongGuess {
-                VStack(alignment: .leading, spacing: 12.0 / 3) {
-                    CardLabel(text: guess.heading)
-                    Text(guess.quoted)
-                        .font(Typo.cardInter(44))
-                        .foregroundStyle(Tok.text)
-                        .lineLimit(3)
-                        .fixedSize(horizontal: false, vertical: true)
+                if let guess = data.wrongGuess {
+                    VStack(alignment: .leading, spacing: 12.0 / 3) {
+                        CardLabel(text: guess.heading)
+                        Text(guess.quoted)
+                            .font(Typo.cardInter(44))
+                            .foregroundStyle(Tok.text)
+                            .lineLimit(3)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.top, 44.0 / 3)
                 }
-                .padding(.top, 44.0 / 3)
             }
         }
     }
@@ -134,23 +147,24 @@ struct TransparencyCardView: View {
     var body: some View {
         CardFrame(footer: TransparencyReportData.footer) {
             CardTitle(text: "My AI transparency report")
-                .padding(.bottom, 32.0 / 3)
-            Text(data.headline).font(Typo.cardInter(40, medium: true)).foregroundStyle(Tok.text)
-                .fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 8.0 / 3) {
-                CardLabel(text: "Asked to forget")
-                Text(data.forgetLine).font(Typo.cardInter(36)).foregroundStyle(Tok.text)
-            }
-            .padding(.top, 32.0 / 3)
-            let lines = data.companyLines.filter { !excluded.contains($0.id) }
-            if !lines.isEmpty {
+            CardBody {
+                Text(data.headline).font(Typo.cardInter(40, medium: true)).foregroundStyle(Tok.text)
+                    .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 8.0 / 3) {
-                    CardLabel(text: "Privacy requests")
-                    ForEach(lines.prefix(5)) { line in
-                        Text(line.line).font(Typo.cardInter(36)).foregroundStyle(Tok.text)
-                    }
+                    CardLabel(text: "Asked to forget")
+                    Text(data.forgetLine).font(Typo.cardInter(36)).foregroundStyle(Tok.text)
                 }
                 .padding(.top, 32.0 / 3)
+                let lines = data.companyLines.filter { !excluded.contains($0.id) }
+                if !lines.isEmpty {
+                    VStack(alignment: .leading, spacing: 8.0 / 3) {
+                        CardLabel(text: "Privacy requests")
+                        ForEach(lines.prefix(5)) { line in
+                            Text(line.line).font(Typo.cardInter(36)).foregroundStyle(Tok.text)
+                        }
+                    }
+                    .padding(.top, 32.0 / 3)
+                }
             }
         }
     }
@@ -163,8 +177,9 @@ struct ReceiptCardView: View {
     var body: some View {
         CardFrame(footer: ResultsCardData.footer) {
             CardTitle(text: receipt.headline)
-                .padding(.bottom, 40.0 / 3)
-            Text(receipt.outcome).font(Typo.cardInter(44, medium: true)).foregroundStyle(Tok.text)
+            CardBody {
+                Text(receipt.outcome).font(Typo.cardInter(44, medium: true)).foregroundStyle(Tok.text)
+            }
         }
     }
 }

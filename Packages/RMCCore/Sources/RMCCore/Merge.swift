@@ -37,7 +37,7 @@ public enum MergeParser {
         let candidates = ReplyParser.candidates(in: text)
         if candidates.isEmpty { throw .noJSON }
         for candidate in candidates.reversed() {
-            guard let value = try? JSONDecoder().decode(JSONValue.self, from: Data(ReplyParser.repair(candidate).utf8)),
+            guard let value = ReplyParser.decode(candidate),
                   let object = value.objectValue, let groups = object["groups"]?.arrayValue else { continue }
             return groups.compactMap { group in
                 let ids = (group.arrayValue ?? []).compactMap(normalizeId)

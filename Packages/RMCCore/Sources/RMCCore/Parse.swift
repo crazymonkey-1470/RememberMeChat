@@ -73,14 +73,14 @@ public enum ParseError: Error, Equatable, Sendable {
 
 public enum ReplyParser {
     /// Parses a paste: every fenced block (or the text from the first `{` to the last `}`),
-    /// repairs curly quotes and trailing commas once if needed, and joins every reply that has a `facts` array.
+    /// repairs it if needed (see `decode`), and joins every reply that has a `facts` array.
     public static func parse(_ paste: String) throws(ParseError) -> ParsedReply {
         let candidates = self.candidates(in: paste)
         guard !candidates.isEmpty else { throw .noJSON }
 
         var kept: [[String: JSONValue]] = []
         for candidate in candidates {
-            guard let value = JSONValue.parse(candidate) ?? JSONValue.parse(repair(candidate)) else { continue }
+            guard let value = decode(candidate) else { continue }
             if let object = value.objectValue, object["facts"]?.arrayValue != nil {
                 kept.append(object)
             }
@@ -129,15 +129,103 @@ public enum ReplyParser {
         return [String(text[first...last])]
     }
 
-    /// Straightens curly quotes and removes trailing commas before `}` or `]`.
+    /// Parses a candidate as it is; failing that, tidied (comments, odd spaces, trailing commas);
+    /// failing that, tidied with curly quotes straightened too. Curly quotes are straightened last
+    /// because a reply can use them inside a fact ("Says “hi” a lot") with straight quotes around it.
+    static func decode(_ candidate: String) -> JSONValue? {
+        JSONValue.parse(candidate) ?? JSONValue.parse(tidy(candidate)) ?? JSONValue.parse(repair(candidate))
+    }
+
+    /// Straightens curly quotes, then tidies.
     static func repair(_ text: String) -> String {
         var s = text
         for (curly, straight) in [("\u{201C}", "\""), ("\u{201D}", "\""), ("\u{2018}", "'"), ("\u{2019}", "'")] {
             s = s.replacingOccurrences(of: curly, with: straight)
         }
-        if let regex = try? NSRegularExpression(pattern: ",(\\s*[}\\]])") {
-            s = regex.stringByReplacingMatches(in: s, range: NSRange(location: 0, length: (s as NSString).length), withTemplate: "$1")
+        return tidy(s)
+    }
+
+    /// Fixes what copying from chat apps and loose JSON writers leave behind, string-aware:
+    /// outside strings it drops `//` and `/* */` comments and trailing commas before `}` or `]`,
+    /// turns non-breaking and other Unicode spaces into plain spaces, and drops zero-width
+    /// characters and byte-order marks. Inside strings it turns raw newlines and tabs into spaces.
+    static func tidy(_ text: String) -> String {
+        let chars = Array(text.unicodeScalars)
+        var out = String.UnicodeScalarView()
+        var i = 0
+        var inString = false
+        var escaped = false
+
+        func isOddSpace(_ c: Unicode.Scalar) -> Bool {
+            c == "\u{00A0}" || (0x2000...0x200A).contains(c.value) || c == "\u{202F}" || c == "\u{205F}" || c == "\u{3000}"
         }
-        return s
+        func isZeroWidth(_ c: Unicode.Scalar) -> Bool {
+            c == "\u{200B}" || c == "\u{200C}" || c == "\u{200D}" || c == "\u{2060}" || c == "\u{FEFF}"
+        }
+        /// Index just past a comment starting at j, or nil if there's no comment there.
+        func skipComment(_ j: Int) -> Int? {
+            guard j + 1 < chars.count, chars[j] == "/" else { return nil }
+            if chars[j + 1] == "/" {
+                var k = j + 2
+                while k < chars.count, chars[k] != "\n" { k += 1 }
+                return k
+            }
+            if chars[j + 1] == "*" {
+                var k = j + 2
+                while k + 1 < chars.count, !(chars[k] == "*" && chars[k + 1] == "/") { k += 1 }
+                return min(k + 2, chars.count)
+            }
+            return nil
+        }
+        /// The next character that isn't space or a comment, outside strings.
+        func nextSignificant(_ j: Int) -> Unicode.Scalar? {
+            var k = j
+            while k < chars.count {
+                let c = chars[k]
+                if c == " " || c == "\n" || c == "\r" || c == "\t" || isOddSpace(c) || isZeroWidth(c) { k += 1; continue }
+                if let past = skipComment(k) { k = past; continue }
+                return c
+            }
+            return nil
+        }
+
+        while i < chars.count {
+            let c = chars[i]
+            if inString {
+                if escaped {
+                    escaped = false
+                    out.append(c)
+                } else if c == "\\" {
+                    escaped = true
+                    out.append(c)
+                } else if c == "\"" {
+                    inString = false
+                    out.append(c)
+                } else if c == "\n" || c == "\r" || c == "\t" {
+                    out.append(" ")
+                } else if !isZeroWidth(c) {
+                    out.append(c)
+                }
+                i += 1
+                continue
+            }
+            if c == "\"" {
+                inString = true
+                out.append(c)
+            } else if let past = skipComment(i) {
+                i = past
+                continue
+            } else if isOddSpace(c) {
+                out.append(" ")
+            } else if isZeroWidth(c) {
+                // dropped
+            } else if c == ",", let next = nextSignificant(i + 1), next == "}" || next == "]" {
+                // trailing comma, dropped
+            } else {
+                out.append(c)
+            }
+            i += 1
+        }
+        return String(out)
     }
 }

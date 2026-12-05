@@ -46,6 +46,52 @@ final class ParseTests: XCTestCase {
         XCTAssertEqual(r.facts.first?.text, "Likes tea")
     }
 
+    // Pastes as they come out of real chat apps.
+
+    func testNonBreakingSpacesAndZeroWidthCharacters() throws {
+        let nbsp = "\u{00A0}"
+        let text = "\u{FEFF}{\n\(nbsp)\(nbsp)\"facts\":\u{200B} [\n\(nbsp)\(nbsp)\(nbsp)\(nbsp){\"text\":\(nbsp)\"Likes\(nbsp)tea\"}\n\(nbsp)\(nbsp)]\n}"
+        let r = try ReplyParser.parse(text)
+        XCTAssertEqual(r.facts.count, 1)
+    }
+
+    func testCommentsAreDroppedButURLsInStringsStay() throws {
+        let text = """
+        ```json
+        {
+          // what I remember
+          "ai": "Gemini", /* product name */
+          "facts": [
+            {"text": "Reads https://example.com every day", "category": "interests"}, // from past chats
+          ]
+        }
+        ```
+        """
+        let r = try ReplyParser.parse(text)
+        XCTAssertEqual(r.ai, "Gemini")
+        XCTAssertEqual(r.facts.first?.text, "Reads https://example.com every day")
+    }
+
+    func testRawNewlineInsideAString() throws {
+        let r = try ReplyParser.parse("{\"facts\": [{\"text\": \"Likes tea\nand coffee\"}]}")
+        XCTAssertEqual(r.facts.first?.text, "Likes tea and coffee")
+    }
+
+    func testCurlyQuotesInsideAFactSurviveATrailingCommaRepair() throws {
+        let r = try ReplyParser.parse("{\"facts\": [{\"text\": \"Says \u{201C}cheers\u{201D} a lot\"},]}")
+        XCTAssertEqual(r.facts.first?.text, "Says \u{201C}cheers\u{201D} a lot")
+    }
+
+    func testUppercaseFenceAndMissingClosingFence() throws {
+        XCTAssertEqual(try ReplyParser.parse("```JSON\n\(one)\n```").facts.count, 1)
+        XCTAssertEqual(try ReplyParser.parse("Here it is:\n```json\n\(one)\n").facts.count, 1)
+    }
+
+    func testTidyLeavesValidJSONAlone() {
+        let text = #"{"a": "x, ]", "b": "// not a comment", "c": "\"quoted\" /* still text */"}"#
+        XCTAssertEqual(ReplyParser.tidy(text), text)
+    }
+
     func testNoJSON() {
         XCTAssertThrowsError(try ReplyParser.parse("I don't remember anything about you.")) { XCTAssertEqual($0 as? ParseError, .noJSON) }
     }
