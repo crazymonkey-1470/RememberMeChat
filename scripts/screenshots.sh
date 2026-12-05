@@ -41,5 +41,6 @@ shot 14-requests        -RMCSample YES -RMCJurisdiction us-nj -RMCScreen request
 shot 15-rights          -RMCSample YES -RMCJurisdiction us-nj -RMCScreen rights
 shot 16-report-card     -RMCSample YES -RMCGradeSample YES -RMCJurisdiction us-nj -RMCScreen report-card
 shot 17-map-large-text  -RMCSample YES -RMCScreen map -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+shot 18-about-troubleshooting -RMCSample YES -RMCScreen about
 xcrun simctl terminate "$DEV" "$BUNDLE_ID" >/dev/null 2>&1 || true
 exit $fail

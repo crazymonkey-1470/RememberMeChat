@@ -30,7 +30,7 @@
 ## Andrew's checklist
 1. Follow the release steps in `docs/APP-STORE.md` (developer account, bundle ID, App Store Connect record, API key, secrets, TestFlight run, listing, submit).
 2. Run the master prompt in ChatGPT, Claude, Gemini, Grok and Copilot on personal accounts, and paste each reply into the app. Real replies go only in the gitignored `fixtures/real/`; never commit them.
-3. Fill in `[COPYRIGHT HOLDER]` in `LICENSE`. The repo URL is set to this repo in `AppInfo` (App/Features/Data/YourDataSheet.swift), `docs/PRIVACY-POLICY.md` and `docs/APP-STORE.md`; change it there if the public repo moves.
+3. (Done in phase 2: `LICENSE` names Andrew Jobson and the bundle ID is set.) The repo URL is set to this repo in `AppInfo` (App/Features/Data/YourDataSheet.swift), `docs/PRIVACY-POLICY.md` and `docs/APP-STORE.md`; change it there if the public repo moves.
 4. Re-check the dated facts in `services.json` before launch.
 5. Have a lawyer glance at the request templates (10.4 and 10.5).
 

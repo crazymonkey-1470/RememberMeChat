@@ -5,7 +5,7 @@
 - **Subtitle:** See what your AIs know about you
 - **Category:** Utilities
 - **Price:** Free
-- **Bundle ID:** set `BUNDLE_ID` in `project.yml` (currently the placeholder `com.example.remembermechat`).
+- **Bundle ID:** `com.andrewjobson.remembermechat` (`BUNDLE_ID` in `project.yml`).
 
 ## Promotional text (170 characters max)
 See what your AI assistants remember about you, all in one map. Grade it, ask them to forget, and draft privacy requests. Your data stays on your iPhone.

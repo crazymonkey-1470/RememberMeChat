@@ -37,6 +37,24 @@ enum Reminders {
         }
     }
 
+    /// "Send a test reminder in 10 seconds" (Troubleshooting). Asks for permission if needed: the person asked.
+    static func scheduleTest() async -> Bool {
+        let center = UNUserNotificationCenter.current()
+        let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
+        guard granted else { return false }
+        let content = UNMutableNotificationContent()
+        content.title = "RememberMe test reminder"
+        content.body = "Reminders work on this iPhone."
+        let request = UNNotificationRequest(identifier: "test-reminder", content: content,
+                                            trigger: UNTimeIntervalNotificationTrigger(timeInterval: 10, repeats: false))
+        do {
+            try await center.add(request)
+            return true
+        } catch {
+            return false
+        }
+    }
+
     /// 9:00 on the given day.
     static func nineAM(on date: Date) -> Date {
         Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: date) ?? date
@@ -48,6 +66,16 @@ enum Reminders {
 
     static func cancelAll() {
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+    }
+}
+
+/// Shows reminders as banners while RememberMe is open, too (otherwise iOS hides them in the foreground).
+final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate, Sendable {
+    static let shared = NotificationPresenter()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .list, .sound]
     }
 }
 

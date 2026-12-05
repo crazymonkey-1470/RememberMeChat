@@ -29,7 +29,7 @@ enum DemoData {
         case "profile":
             model.tab = .map
             model.sheet = .profile
-        case "data":
+        case "data", "about":
             model.tab = .map
             model.sheet = .data
         case "forget":

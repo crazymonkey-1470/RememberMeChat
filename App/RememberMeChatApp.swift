@@ -1,4 +1,5 @@
 import SwiftUI
+@preconcurrency import UserNotifications
 
 @main
 struct RememberMeChatApp: App {
@@ -6,6 +7,7 @@ struct RememberMeChatApp: App {
 
     init() {
         RootView.configureTabBar()
+        UNUserNotificationCenter.current().delegate = NotificationPresenter.shared
         _model = State(initialValue: AppModel())
     }
 

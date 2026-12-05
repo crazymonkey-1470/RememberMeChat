@@ -129,6 +129,8 @@ final class AppModel {
     }
 
     var store: any VaultStore { isSample ? sampleStore : realStore }
+    /// vault.json, for the Troubleshooting encryption line; nil with an in-memory store.
+    var realVaultURL: URL? { (realStore as? FileVaultStore)?.url }
     var registry: ServiceRegistry { .shared }
     var jurisdictions: JurisdictionRegistry { .shared }
     var hasFacts: Bool { !vault.visibleFacts.isEmpty || !vault.imports.isEmpty }

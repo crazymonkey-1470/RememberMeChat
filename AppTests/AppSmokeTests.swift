@@ -1,5 +1,7 @@
 import XCTest
 import RMCCore
+import LocalAuthentication
+import UserNotifications
 @testable import RememberMeChat
 
 final class AppSmokeTests: XCTestCase {
@@ -9,8 +11,47 @@ final class AppSmokeTests: XCTestCase {
 
     func testAboutLinksAndDisclaimer() {
         XCTAssertEqual(AppInfo.notAffiliated, "Not affiliated with OpenAI, Anthropic, Google, SpaceXSI (formerly xAI) or Microsoft.")
-        // The repo has no main branch; HEAD always resolves to the default branch.
-        XCTAssertTrue(AppInfo.privacyPolicyURL.absoluteString.contains("/blob/HEAD/docs/PRIVACY-POLICY.md"))
+        XCTAssertEqual(AppInfo.privacyPolicyURL.absoluteString, "https://crazymonkey-1470.github.io/RememberMeChat/privacy/")
+        XCTAssertEqual(AppInfo.repoURL.absoluteString, "https://github.com/crazymonkey-1470/RememberMeChat")
+    }
+}
+
+/// Your data › About › Troubleshooting (phase 2, P1).
+final class TroubleshootingTests: XCTestCase {
+    func testEncryptionAnswerOrder() {
+        func answer(sim: Bool = false, file: Bool = true, passcode: Bool = true, _ p: URLFileProtection?) -> String {
+            EncryptionStatus.resolve(isSimulator: sim, fileExists: file, hasPasscode: passcode, protection: p).answer
+        }
+        XCTAssertEqual(answer(sim: true, file: false, passcode: false, nil), "Can't check on Simulator")
+        XCTAssertEqual(answer(sim: true, .complete), "Can't check on Simulator")
+        XCTAssertEqual(answer(file: false, passcode: false, nil), "Yes, once you add data")
+        XCTAssertEqual(answer(passcode: false, .complete), "No. Set a passcode in Settings › Face ID & Passcode")
+        XCTAssertEqual(answer(.complete), "Yes")
+        XCTAssertEqual(answer(.completeUntilFirstUserAuthentication), "No")
+        XCTAssertEqual(answer(URLFileProtection.none), "No")
+        XCTAssertEqual(answer(nil), "No")
+    }
+
+    func testLockKind() {
+        XCTAssertEqual(LockKind.resolve(canUseDeviceOwnerAuth: false, biometry: .faceID).text, "No passcode")
+        XCTAssertEqual(LockKind.resolve(canUseDeviceOwnerAuth: true, biometry: .faceID).text, "Face ID")
+        XCTAssertEqual(LockKind.resolve(canUseDeviceOwnerAuth: true, biometry: .touchID).text, "Touch ID")
+        XCTAssertEqual(LockKind.resolve(canUseDeviceOwnerAuth: true, biometry: .none).text, "Passcode only")
+    }
+
+    func testReminderPermission() {
+        XCTAssertEqual(ReminderPermission.resolve(.notDetermined).text, "Not asked yet")
+        XCTAssertEqual(ReminderPermission.resolve(.denied).text, "Not allowed")
+        XCTAssertEqual(ReminderPermission.resolve(.authorized).text, "Allowed")
+        XCTAssertEqual(ReminderPermission.resolve(.provisional).text, "Allowed")
+    }
+
+    @MainActor
+    func testSimulatorReadsCantCheck() async {
+        let info = await TroubleshootingInfo.read(vaultURL: nil)
+        #if targetEnvironment(simulator)
+        XCTAssertEqual(info.encryption, .simulator)
+        #endif
     }
 }
 
@@ -43,7 +84,7 @@ final class LaunchOptionsTests: XCTestCase {
         for name in LaunchOptions.screens {
             XCTAssertEqual(LaunchOptions.parse(["-RMCScreen", name]).screen, name)
         }
-        XCTAssertEqual(LaunchOptions.screens.count, 15)
+        XCTAssertEqual(LaunchOptions.screens.count, 16)
     }
 }
 
