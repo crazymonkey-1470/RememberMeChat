@@ -3,7 +3,8 @@
 
 Usage: python3 scripts/make-appstore-shots.py <raw-dir> <out-dir>
 
-Reads the raw screenshots CI takes on a 6.9 inch iPhone (ci-results: latest/appstore/), puts a
+Reads the raw screenshots CI takes on a 6.9 inch iPhone for an [appstore] commit (ci-results:
+latest/screenshots-6.9/), puts a
 caption above each one on the app's ground color, and writes 1320x2868 PNGs (App Store Connect's
 6.9 inch size) with no transparency. Needs Pillow. Uses the app's own fonts (OFL).
 Captions follow the brief's copy rules: no claim that the app deletes a company's data or shows
@@ -22,16 +23,16 @@ HEADING = (0xF2, 0xF5, 0xF9)
 MUTED = (0x9A, 0xA4, 0xB2)
 BORDER = (0x23, 0x2B, 0x38)
 
-# In App Store order: file name, caption, smaller line under it.
+# In App Store order (phase 2, P5): file name, caption, smaller line under it.
 SHOTS = [
-    ("02-map", "What do your AIs remember?", "One map, from every AI you use"),
-    ("06-grade", "Check every fact", "Swipe: that's me, or not me"),
-    ("07-card", "See which AI knows you best", "Share your results card"),
-    ("10-forget", "Ask an AI to forget", "A ready-to-paste request and a cleanup checklist"),
-    ("13-request-compose", "Use your privacy rights", "Draft a request to the company, with deadlines for where you live"),
-    ("12-facts-chatgpt", "Know what each AI keeps", "Plain-language, dated summaries with sources"),
-    ("16-report-card", "Share your transparency report", "What you asked for, and how each company answered"),
-    ("09-data", "Your data stays on your iPhone", "No account, no servers, no analytics"),
+    ("01-map", "What do your AIs remember?", "One map, from every AI you use"),
+    ("02-map-claude", "See what each AI knows", "Filter the map by AI"),
+    ("03-grade", "Check every fact", "Swipe: that's me, or not me"),
+    ("04-results-card", "See which AI knows you best", "Share your results card"),
+    ("05-facts-chatgpt", "Know what each AI keeps", "Plain-language, dated summaries with sources"),
+    ("06-request-preview", "Use your privacy rights", "Draft a request to the company, with the deadline"),
+    ("07-rights", "Know your rights", "The privacy law where you live, in plain words"),
+    ("08-your-data", "Your data stays on your iPhone", "No account, no servers, no analytics"),
 ]
 
 
@@ -96,14 +97,14 @@ def main():
     raw, out = sys.argv[1], sys.argv[2]
     os.makedirs(out, exist_ok=True)
     made = 0
-    for i, (name, caption, sub) in enumerate(SHOTS, 1):
+    for name, caption, sub in SHOTS:
         path = os.path.join(raw, f"{name}.png")
         if not os.path.exists(path):
             print(f"missing {path}, skipped")
             continue
         image = compose(path, caption, sub)
         assert image.size == SIZE and image.mode == "RGB"
-        image.save(os.path.join(out, f"{i:02d}-{name}.png"), optimize=True)
+        image.save(os.path.join(out, f"{name}.png"), optimize=True)
         made += 1
     print(f"made {made} App Store screenshots in {out}")
 

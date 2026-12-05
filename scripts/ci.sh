@@ -31,7 +31,7 @@ write_report() {
     echo
     echo "## First error lines"
     echo '```'
-    for f in "$OUT/privacy.log" "$OUT/preflight-tests.log" "$OUT/core-tests.log" "$OUT/xcodegen.log" "$OUT/xcodebuild.log" "$OUT/screenshots.log" "$OUT/release.log" "$OUT/release-test.log" "$OUT/check-binary.log" "$OUT/appstore.log"; do
+    for f in "$OUT/privacy.log" "$OUT/preflight-tests.log" "$OUT/core-tests.log" "$OUT/xcodegen.log" "$OUT/xcodebuild.log" "$OUT/screenshots.log" "$OUT/release.log" "$OUT/release-test.log" "$OUT/check-binary.log" "$OUT/metadata.log" "$OUT/appstore.log"; do
       [ -f "$f" ] || continue
       grep -E "error:|error -|Forbidden|failed|FAILED|fatal" "$f" | grep -vE "^Test Suite .* passed|with 0 failures" | head -20 | sed "s#^#$(basename "$f"): #"
     done | head -60
@@ -54,10 +54,10 @@ write_report() {
     fi
     echo "## Screenshots"
     ls "$OUT/screenshots" 2>/dev/null | sed 's/^/- /'
-    if [ -d "$OUT/appstore" ]; then
+    if [ -d "$OUT/screenshots-6.9" ]; then
       echo
-      echo "## App Store screenshots (${APPSTORE_NAME:-none})"
-      ls "$OUT/appstore" 2>/dev/null | sed 's/^/- /'
+      echo "## App Store screenshots, 6.9 inch (${APPSTORE_NAME:-none})"
+      ls "$OUT/screenshots-6.9" 2>/dev/null | sed 's/^/- /'
     fi
   } > "$OUT/report.md"
 }
@@ -127,20 +127,52 @@ else
 fi
 grep -E "Executed [0-9]+ tests?|\*\* TEST (SUCCEEDED|FAILED) \*\*" "$OUT/release-test.log" | tail -2 | sed 's/^/release: /' >> "$OUT/summary.txt" || true
 
-# 8. App Store screenshots on a 6.9 inch iPhone (App Store Connect's required size)
-if [ -d "$APP" ]; then
-  MAXDEV="$(xcrun simctl list devices available -j | python3 scripts/pick-simulator.py --max)"
-  APPSTORE_NAME="$(xcrun simctl list devices available -j | python3 scripts/pick-simulator.py --max --name)"
-  if [ -n "$MAXDEV" ]; then
-    xcrun simctl shutdown "$DEVICE" >/dev/null 2>&1 || true
-    if RMC_SHOTS="02-map 06-grade 07-card 09-data 10-forget 12-facts-chatgpt 13-request-compose 16-report-card" \
-      bash scripts/screenshots.sh "$MAXDEV" "$OUT/appstore" > "$OUT/appstore.log" 2>&1; then
-      record "app store screenshots ($APPSTORE_NAME)" pass
-    else
-      record "app store screenshots ($APPSTORE_NAME)" FAIL
+# 8. App Store metadata limits
+if python3 scripts/check-metadata.py > "$OUT/metadata.log" 2>&1; then record "app store metadata check" pass; else record "app store metadata check" FAIL; fi
+
+# 9. App Store screenshots on a 6.9 inch iPhone, only for commits with [appstore] in the message
+if git log -1 --pretty=%B | grep -q "\[appstore\]" || [ "${RMC_APPSTORE:-}" = "1" ]; then
+  if [ -d "$APP" ]; then
+    MAXDEV="$(xcrun simctl list devices available -j | python3 scripts/pick-simulator.py --max)"
+    if [ -z "$MAXDEV" ]; then
+      # None installed: create one from the newest Pro Max device type and the newest iOS runtime.
+      TYPE="$(xcrun simctl list devicetypes -j | python3 -c 'import json,re,sys; t=[d for d in json.load(sys.stdin)["devicetypes"] if re.fullmatch(r"iPhone \d+ Pro Max", d["name"])]; t.sort(key=lambda d: int(re.search(r"\d+", d["name"]).group())); print(t[-1]["identifier"] if t else "")')"
+      RUNTIME="$(xcrun simctl list runtimes available -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x.get("platform")=="iOS" or "iOS" in x["name"]]; r.sort(key=lambda x: [int(p) for p in x["version"].split(".")]); print(r[-1]["identifier"] if r else "")')"
+      [ -n "$TYPE" ] && [ -n "$RUNTIME" ] && MAXDEV="$(xcrun simctl create "RMC Pro Max" "$TYPE" "$RUNTIME" 2>/dev/null)"
     fi
-  else
-    record "app store screenshots (no Pro Max simulator)" FAIL
+    APPSTORE_NAME="$(xcrun simctl list devices available -j | python3 scripts/pick-simulator.py --max --name)"
+    if [ -n "$MAXDEV" ]; then
+      xcrun simctl shutdown "$DEVICE" >/dev/null 2>&1 || true
+      if RMC_SET=marketing bash scripts/screenshots.sh "$MAXDEV" "$OUT/screenshots-6.9" > "$OUT/appstore.log" 2>&1; then
+        record "app store screenshots ($APPSTORE_NAME)" pass
+      else
+        record "app store screenshots ($APPSTORE_NAME)" FAIL
+      fi
+      # Each must be an accepted 6.9 inch size with no alpha channel.
+      count=0
+      for png in "$OUT"/screenshots-6.9/*.png; do
+        [ -f "$png" ] || continue
+        count=$((count + 1))
+        info="$(sips -g pixelWidth -g pixelHeight -g hasAlpha "$png" 2>/dev/null)"
+        w="$(echo "$info" | awk '/pixelWidth/ {print $2}')"; h="$(echo "$info" | awk '/pixelHeight/ {print $2}')"
+        alpha="$(echo "$info" | awk '/hasAlpha/ {print $2}')"
+        if [ "$alpha" = "yes" ]; then
+          # Flatten onto an opaque image (simulator PNGs can carry an alpha channel).
+          sips -s format jpeg -s formatOptions 100 "$png" --out "$png.jpg" >/dev/null 2>&1 &&
+            sips -s format png "$png.jpg" --out "$png" >/dev/null 2>&1 && rm -f "$png.jpg"
+          alpha="$(sips -g hasAlpha "$png" 2>/dev/null | awk '/hasAlpha/ {print $2}')"
+        fi
+        case "${w}x${h}" in 1320x2868|1290x2796|1260x2736) size_ok=1 ;; *) size_ok=0 ;; esac
+        if [ "$size_ok" -eq 1 ] && [ "$alpha" = "no" ]; then
+          record "6.9 inch $(basename "$png"): ${w}x${h}, no alpha" pass
+        else
+          record "6.9 inch $(basename "$png"): ${w}x${h}, alpha ${alpha}" FAIL
+        fi
+      done
+      [ "$count" -eq 8 ] && record "6.9 inch set has all 8 screens" pass || record "6.9 inch set has all 8 screens (got $count)" FAIL
+    else
+      record "app store screenshots (no Pro Max simulator, and creating one failed)" FAIL
+    fi
   fi
 fi
 
