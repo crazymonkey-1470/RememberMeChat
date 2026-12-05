@@ -1,0 +1,19 @@
+# Help
+
+## How to import from an AI
+1. In RememberMe, tap **Add an AI** and pick the AI.
+2. Tap **Copy the prompt**, open a new chat in that AI, paste it and send.
+3. Copy the whole reply. If it stops early and says there's more, type `continue` in that chat and copy the next reply too.
+4. Back in RememberMe, paste the reply and tap **Add to my map**.
+5. On **Review before adding**, untick anything wrong, then tap **Add**.
+
+## Having trouble?
+- **Make sure memory is on** in that AI's settings. Each AI's page on this site says where: {{memory_links}}.
+- **Start a new chat** and paste the prompt exactly as copied.
+- **If the AI says it can't**, ask it in plain words what it remembers about you, and paste that reply. RememberMe can read a plain list too.
+- **"Says it doesn't have a memory of you"**: turn on memory in that AI, or chat with it a little first, then try again.
+- **"Sent back the blank template"**: paste the prompt again in a new chat.
+- **"That doesn't look like the reply"** or **"Part of the reply is missing or broken"**: copy the whole reply again, including the code block.
+
+## Report a problem
+Open an issue on [GitHub](https://github.com/crazymonkey-1470/RememberMeChat/issues). Don't paste a real AI reply or anything about yourself into an issue: issues are public. If a company fact on this site is out of date, use the "Report an outdated fact" link on that AI's page.

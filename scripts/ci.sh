@@ -31,7 +31,7 @@ write_report() {
     echo
     echo "## First error lines"
     echo '```'
-    for f in "$OUT/privacy.log" "$OUT/preflight-tests.log" "$OUT/core-tests.log" "$OUT/xcodegen.log" "$OUT/xcodebuild.log" "$OUT/screenshots.log" "$OUT/release.log" "$OUT/release-test.log" "$OUT/check-binary.log" "$OUT/metadata.log" "$OUT/appstore.log"; do
+    for f in "$OUT/privacy.log" "$OUT/preflight-tests.log" "$OUT/site.log" "$OUT/core-tests.log" "$OUT/xcodegen.log" "$OUT/xcodebuild.log" "$OUT/screenshots.log" "$OUT/release.log" "$OUT/release-test.log" "$OUT/check-binary.log" "$OUT/metadata.log" "$OUT/appstore.log"; do
       [ -f "$f" ] || continue
       grep -E "error:|error -|Forbidden|failed|FAILED|fatal" "$f" | grep -vE "^Test Suite .* passed|with 0 failures" | head -20 | sed "s#^#$(basename "$f"): #"
     done | head -60
@@ -68,6 +68,9 @@ if bash scripts/check-privacy.sh > "$OUT/privacy.log" 2>&1; then record "privacy
 
 # 1b. TestFlight preflight tests (no secrets needed)
 if bash scripts/tests/test-preflight.sh > "$OUT/preflight-tests.log" 2>&1; then record "testflight preflight tests" pass; else record "testflight preflight tests" FAIL; fi
+
+# 1c. Public site: builds, internal links resolve, nothing loads from elsewhere, every page has its meta tags
+if { python3 scripts/build-site.py --check && python3 scripts/tests/test-site-check.py; } > "$OUT/site.log" 2>&1; then record "site check" pass; else record "site check" FAIL; fi
 
 # 2. Core tests
 if swift test --package-path Packages/RMCCore > "$OUT/core-tests.log" 2>&1; then record "core tests (swift test)" pass; else record "core tests (swift test)" FAIL; fi
