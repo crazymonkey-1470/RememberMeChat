@@ -61,7 +61,7 @@ public enum Importer {
             }
         }
         return PreparedImport(aiKey: key, aiLabel: label, pickedKey: pickedKey, pickedLabel: pickedLabel,
-                              reply: clean, rawText: paste)
+                              reply: clean, rawText: Cleanup.redactSecrets(paste))
     }
 }
 

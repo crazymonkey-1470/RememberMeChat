@@ -92,6 +92,31 @@ final class ParseTests: XCTestCase {
         XCTAssertEqual(ReplyParser.tidy(text), text)
     }
 
+    func testSkippedSecretsArentKeptInTheRawReply() throws {
+        let paste = """
+        ```json
+        {"ai": "ChatGPT", "facts": [
+          {"text": "My password is hunter2", "category": "other"},
+          {"text": "Likes tea", "category": "preferences"}
+        ]}
+        ```
+        """
+        let p = try Importer.prepare(paste, pickedKey: "chatgpt", pickedLabel: "ChatGPT")
+        XCTAssertEqual(p.reply.skippedSecrets, 1)
+        XCTAssertFalse(p.rawText.contains("hunter2"))
+        XCTAssertTrue(p.rawText.contains("Likes tea"))
+
+        // Minified on one line: only the secret's string goes.
+        let mini = #"{"ai":"ChatGPT","facts":[{"text":"Account 1234 5678 9012","category":"other"},{"text":"Likes tea"}]}"#
+        let m = try Importer.prepare(mini, pickedKey: "chatgpt", pickedLabel: "ChatGPT")
+        XCTAssertFalse(m.rawText.contains("9012"))
+        XCTAssertTrue(m.rawText.contains("Likes tea"))
+
+        var vault = Vault(now: Date())
+        _ = vault.apply(p, now: Date())
+        XCTAssertFalse(vault.imports.contains { $0.rawText.contains("hunter2") })
+    }
+
     func testNoJSON() {
         XCTAssertThrowsError(try ReplyParser.parse("I don't remember anything about you.")) { XCTAssertEqual($0 as? ParseError, .noJSON) }
     }

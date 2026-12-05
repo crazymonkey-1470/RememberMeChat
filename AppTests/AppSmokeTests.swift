@@ -154,3 +154,30 @@ final class VaultStoreTests: XCTestCase {
         XCTAssertEqual(model.vault, mine)
     }
 }
+
+/// The cover and the lock sit in a window above every sheet (4.3).
+@MainActor
+final class ShieldTests: XCTestCase {
+    func testCoverAndLockShowAboveSheets() {
+        let model = AppModel(launch: LaunchOptions(), realStore: InMemoryVaultStore(), sampleStore: InMemoryVaultStore())
+        XCTAssertNil(Shield.shared.window)
+
+        model.isCovered = true
+        Shield.shared.update(model: model)
+        let window = try? XCTUnwrap(Shield.shared.window)
+        XCTAssertNotNil(window)
+        XCTAssertEqual(window?.isHidden, false)
+        XCTAssertGreaterThan(window?.windowLevel.rawValue ?? 0, UIWindow.Level.alert.rawValue)
+
+        model.isCovered = false
+        model.isLocked = true
+        Shield.shared.update(model: model)
+        XCTAssertEqual(Shield.shared.window?.isHidden, false)
+        XCTAssertEqual(Shield.shared.window?.isKeyWindow, true)
+
+        model.isLocked = false
+        Shield.shared.update(model: model)
+        XCTAssertNil(Shield.shared.window)
+        XCTAssertEqual(window?.isHidden, true)
+    }
+}

@@ -35,11 +35,11 @@ struct RootView: View {
                 .environment(model)
                 .preferredColorScheme(.dark)
         }
-        .overlay {
-            if model.isLocked { LockView() }
-            else if model.isCovered { PrivacyCover() }
+        .onChange(of: scenePhase) { _, phase in
+            model.scenePhaseChanged(phase)
+            Shield.shared.update(model: model) // right away, before iOS takes the app switcher snapshot
         }
-        .onChange(of: scenePhase) { _, phase in model.scenePhaseChanged(phase) }
+        .onChange(of: model.isLocked || model.isCovered, initial: true) { _, _ in Shield.shared.update(model: model) }
     }
 
     /// Set before the tab bar is first made (called from the app's init).
@@ -122,6 +122,42 @@ struct ToastView: View {
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("toast")
         }
+    }
+}
+
+/// The app switcher cover and the app lock (4.3), shown in their own window above everything else.
+/// In the main view they'd sit under any open sheet, so a sheet full of facts would show in the
+/// app switcher and stay usable while the app is locked.
+@MainActor
+final class Shield {
+    static let shared = Shield()
+    private(set) var window: UIWindow?
+
+    func update(model: AppModel) {
+        guard model.isLocked || model.isCovered else {
+            guard let window else { return }
+            window.isHidden = true
+            self.window = nil
+            window.windowScene?.windows.first { $0.windowLevel == .normal }?.makeKey()
+            return
+        }
+        if window == nil, let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
+            let host = UIHostingController(rootView: ShieldView().environment(model).preferredColorScheme(.dark))
+            host.view.backgroundColor = UIColor(Tok.ground)
+            let window = UIWindow(windowScene: scene)
+            window.windowLevel = .alert + 1
+            window.rootViewController = host
+            self.window = window
+        }
+        window?.isHidden = false
+        if model.isLocked { window?.makeKey() }
+    }
+}
+
+struct ShieldView: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        if model.isLocked { LockView() } else { PrivacyCover() }
     }
 }
 
