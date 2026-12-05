@@ -31,7 +31,7 @@ write_report() {
     echo
     echo "## First error lines"
     echo '```'
-    for f in "$OUT/privacy.log" "$OUT/core-tests.log" "$OUT/xcodegen.log" "$OUT/xcodebuild.log" "$OUT/screenshots.log"; do
+    for f in "$OUT/privacy.log" "$OUT/core-tests.log" "$OUT/xcodegen.log" "$OUT/xcodebuild.log" "$OUT/screenshots.log" "$OUT/release.log" "$OUT/appstore.log"; do
       [ -f "$f" ] || continue
       grep -E "error:|error -|Forbidden|failed|FAILED|fatal" "$f" | grep -vE "^Test Suite .* passed|with 0 failures" | head -20 | sed "s#^#$(basename "$f"): #"
     done | head -60
@@ -47,6 +47,11 @@ write_report() {
     echo
     echo "## Screenshots"
     ls "$OUT/screenshots" 2>/dev/null | sed 's/^/- /'
+    if [ -d "$OUT/appstore" ]; then
+      echo
+      echo "## App Store screenshots (${APPSTORE_NAME:-none})"
+      ls "$OUT/appstore" 2>/dev/null | sed 's/^/- /'
+    fi
   } > "$OUT/report.md"
 }
 trap write_report EXIT
@@ -82,6 +87,32 @@ if [ -d "$APP" ]; then
   if bash scripts/screenshots.sh "$DEVICE" "$OUT/screenshots" > "$OUT/screenshots.log" 2>&1; then record "screenshots" pass; else record "screenshots" FAIL; fi
 else
   record "screenshots (app not built)" FAIL
+fi
+
+# 7. Release build: what TestFlight archives, compiled without signing so Release-only errors show up here
+if xcodebuild build -project RememberMeChat.xcodeproj -scheme RememberMeChat -configuration Release \
+  -destination "generic/platform=iOS" -derivedDataPath build/ReleaseData \
+  CODE_SIGNING_ALLOWED=NO > "$OUT/release.log" 2>&1; then
+  record "release build (device, unsigned)" pass
+else
+  record "release build (device, unsigned)" FAIL
+fi
+
+# 8. App Store screenshots on a 6.9 inch iPhone (App Store Connect's required size)
+if [ -d "$APP" ]; then
+  MAXDEV="$(xcrun simctl list devices available -j | python3 scripts/pick-simulator.py --max)"
+  APPSTORE_NAME="$(xcrun simctl list devices available -j | python3 scripts/pick-simulator.py --max --name)"
+  if [ -n "$MAXDEV" ]; then
+    xcrun simctl shutdown "$DEVICE" >/dev/null 2>&1 || true
+    if RMC_SHOTS="02-map 06-grade 07-card 10-forget 12-facts-chatgpt 13-request-compose 16-report-card" \
+      bash scripts/screenshots.sh "$MAXDEV" "$OUT/appstore" > "$OUT/appstore.log" 2>&1; then
+      record "app store screenshots ($APPSTORE_NAME)" pass
+    else
+      record "app store screenshots ($APPSTORE_NAME)" FAIL
+    fi
+  else
+    record "app store screenshots (no Pro Max simulator)" FAIL
+  fi
 fi
 
 [ "$FAILED" -eq 0 ]

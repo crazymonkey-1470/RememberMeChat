@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Usage: scripts/screenshots.sh <simulator-udid> <output-dir>
 # Installs the Debug build and screenshots each screen with launch arguments.
+# Set RMC_SHOTS to a space-separated list of names (e.g. "02-map 06-grade") to take only those.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 DEV="$1"; OUT="$2"
@@ -15,6 +16,7 @@ xcrun simctl status_bar "$DEV" override --time "9:41" --dataNetwork wifi --wifiM
 fail=0
 shot() { # name, then launch arguments
   local name="$1"; shift
+  if [ -n "${RMC_SHOTS:-}" ] && [[ " $RMC_SHOTS " != *" $name "* ]]; then return; fi
   xcrun simctl terminate "$DEV" "$BUNDLE_ID" >/dev/null 2>&1 || true
   if ! xcrun simctl launch "$DEV" "$BUNDLE_ID" -RMCResetState YES -RMCMotion NO "$@" >/dev/null; then
     echo "error: couldn't launch for $name"; fail=1; return

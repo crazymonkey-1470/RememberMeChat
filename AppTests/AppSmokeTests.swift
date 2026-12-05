@@ -6,6 +6,12 @@ final class AppSmokeTests: XCTestCase {
     func testHostAppLoads() {
         XCTAssertNotNil(Bundle.main.bundleIdentifier)
     }
+
+    func testAboutLinksAndDisclaimer() {
+        XCTAssertEqual(AppInfo.notAffiliated, "Not affiliated with OpenAI, Anthropic, Google, SpaceXSI (formerly xAI) or Microsoft.")
+        // The repo has no main branch; HEAD always resolves to the default branch.
+        XCTAssertTrue(AppInfo.privacyPolicyURL.absoluteString.contains("/blob/HEAD/docs/PRIVACY-POLICY.md"))
+    }
 }
 
 final class LaunchOptionsTests: XCTestCase {

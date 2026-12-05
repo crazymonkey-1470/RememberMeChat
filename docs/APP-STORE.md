@@ -38,6 +38,8 @@ Private by design
 
 RememberMeChat shows what each AI reports when asked. That isn't everything a company holds; its own export or a privacy request shows the rest. This isn't legal advice.
 
+RememberMeChat isn't affiliated with or endorsed by OpenAI, Anthropic, Google, SpaceXSI (formerly xAI) or Microsoft. Product names are used only to say which assistant a fact came from.
+
 ## Keywords (100 characters max)
 ai,memory,privacy,chatbot,assistant,data rights,gdpr,ccpa,forget,delete,profile,transparency
 
@@ -55,7 +57,7 @@ No account needed. The app makes no network requests. It drafts emails the user 
 
 ## URLs
 - **Support URL:** https://github.com/crazymonkey-1470/RememberMeChat/issues
-- **Privacy policy URL:** https://github.com/crazymonkey-1470/RememberMeChat/blob/main/docs/PRIVACY-POLICY.md
+- **Privacy policy URL:** https://github.com/crazymonkey-1470/RememberMeChat/blob/HEAD/docs/PRIVACY-POLICY.md (`HEAD` always means the default branch)
 - **Marketing URL:** optional; the repo's README works.
 
 ## Screenshots

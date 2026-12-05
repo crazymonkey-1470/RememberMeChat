@@ -5,7 +5,15 @@ import RMCCore
 
 enum AppInfo {
     static let repoURL = URL(string: "https://github.com/crazymonkey-1470/RememberMeChat")!
-    static let privacyPolicyURL = URL(string: "https://github.com/crazymonkey-1470/RememberMeChat/blob/main/docs/PRIVACY-POLICY.md")!
+    static let privacyPolicyURL = URL(string: "https://github.com/crazymonkey-1470/RememberMeChat/blob/HEAD/docs/PRIVACY-POLICY.md")!
+
+    /// "Not affiliated with OpenAI, Anthropic, … or Microsoft.", from the company names in services.json.
+    static var notAffiliated: String {
+        let names = ServiceRegistry.shared.known.map(\.company).filter { !$0.isEmpty }
+        guard let last = names.last else { return "" }
+        let list = names.count == 1 ? last : names.dropLast().joined(separator: ", ") + " or " + last
+        return "Not affiliated with \(list)."
+    }
 
     static var version: String {
         let info = Bundle.main.infoDictionary
@@ -126,7 +134,7 @@ struct YourDataSheet: View {
                         .font(Typo.bodyMedium).foregroundStyle(Tok.text).frame(minHeight: 44)
                     Link("Privacy policy", destination: AppInfo.privacyPolicyURL)
                         .font(Typo.bodyMedium).foregroundStyle(Tok.text).frame(minHeight: 44)
-                    MetaText("Not legal advice.")
+                    MetaText("\(AppInfo.notAffiliated) Not legal advice.")
                 }
             }
             .padding(20)
