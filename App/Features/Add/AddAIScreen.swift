@@ -222,7 +222,6 @@ struct AddAIScreen: View {
         }
     }
 
-    /// "Having trouble?" (phase 2, 6.3), for the AI picked.
     /// Step 2's helper. "Open ChatGPT" copies the prompt too, and for ChatGPT and Claude the link carries it.
     private var openHelp: String {
         let account = "Use a personal account, not a work one."
@@ -233,6 +232,7 @@ struct AddAIScreen: View {
         return "Open \(aiLabel) copies the prompt too. Start a new chat, paste it, and send. \(account)"
     }
 
+    /// "Having trouble?" (phase 2, 6.3), for the AI picked.
     private var troubleLines: [String] {
         let memory = pickedKey == "other" ? "" : model.registry.info(for: pickedKey).controls.memory
         return [
