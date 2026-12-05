@@ -224,7 +224,7 @@ def report(results, places, previous, now):
         out.append(help_text if urls else "None.")
         out += [line(u, results[u]) for u in urls]
         out.append("")
-    out += ["How to act on this: [docs/FACTS-REVIEW.md](" + REPO_URL + "/blob/claude/ios-v1-x5yw7z/docs/FACTS-REVIEW.md).", ""]
+    out += ["How to act on this: [docs/FACTS-REVIEW.md](" + REPO_URL + "/blob/HEAD/docs/FACTS-REVIEW.md).", ""]
     return "\n".join(out)
 
 
