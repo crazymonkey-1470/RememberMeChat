@@ -18,9 +18,9 @@ final class ReleaseBehaviorTests: XCTestCase {
     }
 }
 
-/// Phase 2, P3: Xcode's accessibility audit on the main screens. Every issue on a screen is listed in one
-/// failure message, so one CI run shows them all. Exclusions are filtered in `ignored` with a reason in
-/// DECISIONS.md.
+/// Phase 2, P3: Xcode's accessibility audit on the main screens, at the top and after scrolling. Every issue on a
+/// screen is listed in one failure message, so one CI run shows them all. Exclusions are filtered in `ignored` with
+/// a reason in DECISIONS.md.
 final class AccessibilityAuditTests: XCTestCase {
     override func setUp() {
         continueAfterFailure = true
@@ -40,15 +40,68 @@ final class AccessibilityAuditTests: XCTestCase {
         false
     }
 
+    /// How far above the floating tab bar the system dims scrolling content (its soft scroll edge).
+    static let edgeMargin: CGFloat = 44
+
+    /// The part of the screen where scrolling content is fully in the clear, so its contrast, clipping and hit area
+    /// can be measured: above the tab bar and its soft edge on tab screens and, once scrolled, below the sample bar
+    /// or the status bar (on a sheet, below its top edge).
     @MainActor
-    private func audit(_ app: XCUIApplication, _ screen: String) throws {
+    private func clearArea(_ app: XCUIApplication, tabScreen: Bool, scrolled: Bool) -> CGRect {
+        let window = app.windows.firstMatch.frame
+        var top = window.minY
+        if scrolled {
+            top += tabScreen ? 54 : 120
+            let sampleBar = app.buttons["clearSample"]
+            if tabScreen, sampleBar.exists { top = max(top, sampleBar.frame.maxY) }
+        }
+        var bottom = window.maxY
+        let bar = app.tabBars.firstMatch
+        if tabScreen, bar.exists, !bar.frame.isEmpty { bottom = bar.frame.minY - Self.edgeMargin }
+        return CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))
+    }
+
+    /// The fixed bars (the sample bar and the tab bar's items) are always audited: content never covers them.
+    @MainActor
+    private func isFixedBar(_ e: XCUIElement, _ app: XCUIApplication) -> Bool {
+        let sampleBar = app.buttons["clearSample"]
+        if sampleBar.exists {
+            let row = CGRect(x: app.windows.firstMatch.frame.minX, y: sampleBar.frame.minY,
+                             width: app.windows.firstMatch.frame.width, height: sampleBar.frame.height)
+            if row.contains(e.frame) { return true }
+        }
+        let bar = app.tabBars.firstMatch
+        return bar.exists && bar.frame.contains(e.frame) && bar.buttons[e.label].exists
+    }
+
+    /// Scrolls the screen's content up by about half a screen.
+    @MainActor
+    private func scrollDown(_ app: XCUIApplication) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.28))
+        start.press(forDuration: 0.05, thenDragTo: end)
+        Thread.sleep(forTimeInterval: 1)
+    }
+
+    /// Audits the screen at the top and after each of `scrolls` scrolls. An issue on an element that isn't fully in
+    /// the clear area is skipped in that pass: the element is checked in the pass where it's in the clear.
+    @MainActor
+    private func audit(_ app: XCUIApplication, _ screen: String, tabScreen: Bool = true, scrolls: Int = 2) throws {
         var found: [String] = []
-        try app.performAccessibilityAudit { issue in
-            if self.ignored(issue) { return true }
-            var element = "no element"
-            if let e = issue.element, e.exists { element = "type \(e.elementType.rawValue), id '\(e.identifier)', label '\(e.label)'" }
-            found.append("\(Self.name(issue.auditType)): \(issue.compactDescription) [\(element)]")
-            return true
+        for pass in 0...scrolls {
+            if pass > 0 { scrollDown(app) }
+            let clear = clearArea(app, tabScreen: tabScreen, scrolled: pass > 0)
+            try app.performAccessibilityAudit { issue in
+                if self.ignored(issue) { return true }
+                var element = "no element"
+                if let e = issue.element, e.exists {
+                    if !e.frame.isEmpty, !clear.contains(e.frame), !self.isFixedBar(e, app) { return true }
+                    element = "type \(e.elementType.rawValue), id '\(e.identifier)', label '\(e.label)'"
+                }
+                let line = "\(Self.name(issue.auditType)): \(issue.compactDescription) [\(element)]"
+                if !found.contains(line) { found.append(line) }
+                return true
+            }
         }
         for line in found { print("AUDIT \(screen): \(line)") }
         XCTAssertTrue(found.isEmpty, "\(screen): \(found.count) accessibility issue(s):\n" + found.joined(separator: "\n"))
@@ -96,7 +149,7 @@ final class AccessibilityAuditTests: XCTestCase {
         let app = launch(["-RMCSample", "YES", "-RMCJurisdiction", "us-nj", "-RMCScreen", "request-compose"])
         let email = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "dsar@openai.com")).firstMatch
         XCTAssertTrue(email.waitForExistence(timeout: 10))
-        try audit(app, "request preview")
+        try audit(app, "request preview", tabScreen: false)
     }
 
     @MainActor
@@ -104,6 +157,6 @@ final class AccessibilityAuditTests: XCTestCase {
         let app = launch(["-RMCSample", "YES", "-RMCScreen", "data"])
         let line = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "RememberMe has no internet code")).firstMatch
         XCTAssertTrue(line.waitForExistence(timeout: 10))
-        try audit(app, "your data")
+        try audit(app, "your data", tabScreen: false)
     }
 }

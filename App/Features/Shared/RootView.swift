@@ -67,11 +67,16 @@ struct SampleBar: View {
         HStack(spacing: 6) {
             Text("Sample person").font(Typo.meta).foregroundStyle(Tok.guessText)
             Text("·").font(Typo.meta).foregroundStyle(Tok.muted)
-            Button("Clear sample") { model.clearSample() }
-                .font(Typo.metaMedium)
-                .foregroundStyle(Tok.heading)
-                .frame(minHeight: 32)
-                .accessibilityIdentifier("clearSample")
+            Button { model.clearSample() } label: {
+                Text("Clear sample")
+                    .font(Typo.metaMedium)
+                    .foregroundStyle(Tok.heading)
+                    .padding(.horizontal, 6)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("clearSample")
             Spacer()
         }
         .padding(.horizontal, 20)
