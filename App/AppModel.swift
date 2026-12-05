@@ -270,6 +270,20 @@ final class AppModel {
         }
     }
 
+    // MARK: Merge (M8)
+
+    func applyMerge(reply: String, list: MergeList) throws -> MergeResult {
+        var result = MergeResult(groups: 0, merged: 0, skippedConflicts: 0)
+        var copy = vault
+        result = try copy.applyMerge(reply: reply, list: list, now: Date())
+        vault = copy
+        gradeUndoStack = []
+        scheduleSave()
+        return result
+    }
+
+    func undoMerge() { mutate { $0.undoMerge(now: Date()) } }
+
     // MARK: Backups
 
     func backupData() throws -> Data { try Backup.encode(vault, exportedAt: Date()) }

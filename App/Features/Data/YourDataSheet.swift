@@ -111,6 +111,8 @@ struct YourDataSheet: View {
                 }
                 .card()
 
+                TidyDuplicatesSection()
+
                 Button("Delete everything", role: .destructive) { confirmDelete = true }
                     .buttonStyle(.secondary)
                     .foregroundStyle(Tok.danger)
