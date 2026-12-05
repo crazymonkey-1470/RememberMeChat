@@ -1,0 +1,30 @@
+I'm exporting everything you know about me into a file I own.
+
+Use every source you can actually access: saved memories, custom instructions, past chats you can reference, and this conversation.
+
+Rules:
+1. Include everything you have, down to small preferences. Never invent or guess to fill gaps.
+2. Mark each fact "stated" if I told you, or "inferred" if you concluded it yourself.
+3. Leave out passwords, keys, account or ID numbers, and anything confidential about my employer or its clients. Describe my job in general terms only.
+4. One fact per item, as a short phrase under 15 words.
+5. scope is "work" for facts about my job, "personal" for everything else.
+6. In memory_access, list only the sources you actually used.
+7. If you run out of room, set "complete" to false. When I say "continue", send the rest in the same format.
+
+Reply with ONLY one JSON code block, nothing before or after it:
+
+{
+  "rmc": "0.1",
+  "ai": "<your product name, e.g. ChatGPT>",
+  "memory_access": ["<saved_memory | custom_instructions | past_chats | this_chat>"],
+  "complete": true,
+  "facts": [
+    {
+      "text": "<short phrase>",
+      "category": "<identity | work | skills | projects | goals | preferences | people | interests | values | health | other>",
+      "scope": "<personal | work>",
+      "basis": "<stated | inferred>",
+      "source": "<saved_memory | custom_instructions | past_chats | this_chat>"
+    }
+  ]
+}

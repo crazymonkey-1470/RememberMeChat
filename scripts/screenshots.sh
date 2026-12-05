@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Usage: scripts/screenshots.sh <simulator-udid> <output-dir>
+# Installs the Debug build and screenshots each screen with launch arguments.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+DEV="$1"; OUT="$2"
+mkdir -p "$OUT"
+APP="build/DerivedData/Build/Products/Debug-iphonesimulator/RememberMeChat.app"
+BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")"
+xcrun simctl boot "$DEV" 2>/dev/null || true
+xcrun simctl bootstatus "$DEV" -b >/dev/null 2>&1 || true
+xcrun simctl install "$DEV" "$APP"
+xcrun simctl status_bar "$DEV" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+  --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
+fail=0
+shot() { # name, then launch arguments
+  local name="$1"; shift
+  xcrun simctl terminate "$DEV" "$BUNDLE_ID" >/dev/null 2>&1 || true
+  if ! xcrun simctl launch "$DEV" "$BUNDLE_ID" -RMCResetState YES -RMCMotion NO "$@" >/dev/null; then
+    echo "error: couldn't launch for $name"; fail=1; return
+  fi
+  sleep 4
+  if xcrun simctl io "$DEV" screenshot --type=png "$OUT/$name.png" >/dev/null 2>&1; then echo "took $name"; else echo "error: screenshot $name failed"; fail=1; fi
+}
+shot 01-first-run       -RMCScreen map
+shot 02-map             -RMCSample YES -RMCScreen map
+shot 03-map-claude      -RMCSample YES -RMCScreen map-claude
+shot 04-detail          -RMCSample YES -RMCScreen detail
+shot 05-add             -RMCSample YES -RMCScreen add
+shot 06-grade           -RMCSample YES -RMCScreen grade
+shot 07-card            -RMCSample YES -RMCGradeSample YES -RMCScreen card
+shot 08-profile         -RMCSample YES -RMCScreen profile
+shot 09-data            -RMCSample YES -RMCScreen data
+shot 10-forget          -RMCSample YES -RMCScreen forget
+shot 11-privacy         -RMCSample YES -RMCScreen privacy
+shot 12-facts-chatgpt   -RMCSample YES -RMCScreen facts-chatgpt
+shot 13-request-compose -RMCSample YES -RMCJurisdiction us-nj -RMCScreen request-compose
+shot 14-requests        -RMCSample YES -RMCJurisdiction us-nj -RMCScreen requests
+shot 15-rights          -RMCSample YES -RMCJurisdiction us-nj -RMCScreen rights
+shot 16-report-card     -RMCSample YES -RMCGradeSample YES -RMCJurisdiction us-nj -RMCScreen report-card
+shot 17-map-large-text  -RMCSample YES -RMCScreen map -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+xcrun simctl terminate "$DEV" "$BUNDLE_ID" >/dev/null 2>&1 || true
+exit $fail

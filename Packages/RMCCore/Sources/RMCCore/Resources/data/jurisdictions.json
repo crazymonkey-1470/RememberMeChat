@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "lastVerified": "2026-12-05",
+  "note": "Not legal advice. Deadlines are what each law sets for companies to respond.",
+  "jurisdictions": [
+    {
+      "id": "us-nj", "label": "New Jersey", "law": "New Jersey Data Privacy Act", "lawShort": "New Jersey Data Privacy Act",
+      "citeLine": "Under the New Jersey Data Privacy Act", "inEffect": true,
+      "deadline": {"days": 45, "extensionDays": 45, "text": "45 days, or up to 45 more if the company tells you it needs them"},
+      "appeal": {"available": true, "responseDays": 45},
+      "complaint": {"name": "New Jersey Division of Consumer Affairs", "url": "https://njconsumeraffairs.nj.gov/file-a-complaint/"},
+      "rights": ["See whether a company processes your personal data, and get it", "Correct it", "Delete it", "Get a copy you can take elsewhere", "Opt out of sale, targeted ads and some profiling", "Appeal if a company says no"],
+      "notes": "Enforced by the state Attorney General through the Division of Consumer Affairs. You can't sue a company under this law yourself.",
+      "sources": ["https://njconsumeraffairs.gov/ocp/Pages/NJ-Data-Privacy-Law-FAQ.aspx"]
+    },
+    {
+      "id": "us-ca", "label": "California", "law": "California Consumer Privacy Act", "lawShort": "CCPA",
+      "citeLine": "Under the California Consumer Privacy Act (CCPA)", "inEffect": true,
+      "deadline": {"days": 45, "extensionDays": 45, "text": "45 days, or up to 45 more if the company tells you it needs them"},
+      "appeal": {"available": false},
+      "complaint": {"name": "California Privacy Protection Agency", "url": "https://cppa.ca.gov/webapplications/complaint"},
+      "rights": ["Know what personal information a company has about you", "Delete it", "Correct it", "Opt out of its sale or sharing", "Limit use of sensitive personal information"],
+      "notes": "The California Privacy Protection Agency and the Attorney General enforce the CCPA.",
+      "sources": ["https://oag.ca.gov/privacy/ccpa", "https://privacy.ca.gov/complaints/"]
+    },
+    {
+      "id": "us-state", "label": "Another US state with a privacy law", "law": "{State}'s consumer data privacy law", "lawShort": "{State} privacy law",
+      "citeLine": "Under {State}'s consumer data privacy law", "inEffect": true,
+      "states": ["Colorado", "Connecticut", "Delaware", "Florida", "Indiana", "Iowa", "Kentucky", "Maryland", "Minnesota", "Montana", "Nebraska", "New Hampshire", "Oregon", "Rhode Island", "Tennessee", "Texas", "Utah", "Virginia"],
+      "statesNotYetInEffect": ["Alabama", "Louisiana", "Oklahoma", "Vermont"],
+      "deadline": {"days": 45, "extensionDays": 45, "typical": true, "text": "usually 45 days; check your state's law"},
+      "appeal": {"available": true, "typical": true, "responseDays": 60},
+      "complaint": {"name": "Your state attorney general", "url": null},
+      "rights": ["Access your personal data", "Correct it", "Delete it", "Get a copy", "Opt out of sale, targeted ads and some profiling"],
+      "notes": "Laws differ by state in what they cover and which companies they apply to. Laws not yet in effect: treat as a request without a legal deadline.",
+      "sources": ["https://www.multistate.us/insider/2026/10/28/twenty-four-states-now-have-comprehensive-consumer-privacy-laws"]
+    },
+    {
+      "id": "us-none", "label": "Another US state", "law": null, "lawShort": null, "citeLine": null, "inEffect": false,
+      "deadline": {"days": 30, "requested": true, "text": "no legal deadline; the request asks for a reply within 30 days"},
+      "appeal": {"available": false},
+      "complaint": {"name": "Federal Trade Commission", "url": "https://reportfraud.ftc.gov"},
+      "rights": ["You can still ask. Many companies honor requests from everyone."],
+      "notes": "No comprehensive state privacy law applies, so this is a request, not a legal demand.",
+      "sources": []
+    },
+    {
+      "id": "eu", "label": "EU or EEA", "law": "General Data Protection Regulation", "lawShort": "GDPR",
+      "citeLine": "Under the GDPR", "inEffect": true,
+      "deadline": {"months": 1, "extensionMonths": 2, "text": "one month, or up to two more months for complex requests if the company tells you"},
+      "appeal": {"available": false},
+      "complaint": {"name": "Your country's data protection authority", "url": "https://edpb.europa.eu/about-edpb/about-edpb/members_en"},
+      "rights": ["Get a copy of your data and how it's used (Article 15)", "Have wrong data corrected (Article 16)", "Have your data erased (Article 17)", "Object to processing based on legitimate interests, such as model training where a company relies on that (Article 21)"],
+      "notes": "If the company doesn't respond or you disagree, you can complain to your data protection authority.",
+      "sources": ["https://eur-lex.europa.eu/eli/reg/2016/679/oj"]
+    },
+    {
+      "id": "uk", "label": "United Kingdom", "law": "UK General Data Protection Regulation", "lawShort": "UK GDPR",
+      "citeLine": "Under the UK GDPR", "inEffect": true,
+      "deadline": {"months": 1, "extensionMonths": 2, "text": "one month, or up to two more months for complex requests if the company tells you"},
+      "appeal": {"available": false},
+      "complaint": {"name": "Information Commissioner's Office (ICO)", "url": "https://ico.org.uk/make-a-complaint/data-protection-complaints/"},
+      "rights": ["Get a copy of your data (Article 15)", "Have wrong data corrected (Article 16)", "Have your data erased (Article 17)", "Object to processing based on legitimate interests (Article 21)"],
+      "notes": "The ICO says you can complain to it if you've had no response after one month.",
+      "sources": ["https://ico.org.uk/make-a-complaint/data-protection-complaints/"]
+    },
+    {
+      "id": "other", "label": "Somewhere else", "law": null, "lawShort": null, "citeLine": null, "inEffect": false,
+      "deadline": {"days": 30, "requested": true, "text": "no legal deadline assumed; the request asks for a reply within 30 days"},
+      "appeal": {"available": false},
+      "complaint": {"name": null, "url": null},
+      "rights": ["Check your country's data protection law. Many give you the right to see and delete your data."],
+      "notes": "No specific law assumed.",
+      "sources": []
+    }
+  ]
+}

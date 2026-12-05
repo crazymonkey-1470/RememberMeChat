@@ -1,0 +1,12 @@
+{
+  "rmc": "0.1",
+  "ai": "Gemini",
+  "memory_access": ["saved_memory"],
+  "complete": true,
+  "facts": [
+    {"text": "prefers short, direct answers", "category": "preferences", "scope": "personal", "basis": "stated", "source": "saved_memory"},
+    {"text": "Comfortable with Python", "category": "skills", "scope": "work", "basis": "inferred", "source": "saved_memory"},
+    {"text": "Follows AI news", "category": "interests", "scope": "personal", "basis": "inferred", "source": "saved_memory"},
+    {"text": "Enjoys cooking on weekends", "category": "interests", "scope": "personal", "basis": "inferred", "source": "saved_memory"}
+  ]
+}

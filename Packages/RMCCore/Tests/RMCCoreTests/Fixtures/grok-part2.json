@@ -1,0 +1,10 @@
+{
+  "rmc": "0.1",
+  "ai": "Grok",
+  "memory_access": ["past_chats"],
+  "complete": true,
+  "facts": [
+    {"text": "Training for a half marathon", "category": "goals", "scope": "personal", "basis": "stated", "source": "past_chats"},
+    {"text": "Gets migraines when short on sleep", "category": "health", "scope": "personal", "basis": "stated", "source": "past_chats"}
+  ]
+}

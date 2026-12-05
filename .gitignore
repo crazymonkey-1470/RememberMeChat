@@ -1,0 +1,9 @@
+*.xcodeproj
+build/
+DerivedData/
+.build/
+.swiftpm/
+fixtures/real/
+*.p8
+.DS_Store
+xcuserdata/

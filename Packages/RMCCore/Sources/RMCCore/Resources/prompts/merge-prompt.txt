@@ -1,0 +1,18 @@
+I'm tidying a list of facts about me that I collected from several AI assistants. Some of them say the same thing in different words.
+
+Group the IDs of facts that mean the same thing.
+
+Rules:
+1. Only group facts that truly say the same thing about me. If you're unsure, leave them apart.
+2. Each ID goes in at most one group. Leave out facts that have no match.
+3. Use only the IDs listed below. Don't rewrite, add or remove any facts.
+
+Reply with ONLY one JSON code block, nothing before or after it:
+
+{
+  "rmc_merge": "0.1",
+  "groups": [["<id>", "<id>"]]
+}
+
+Facts:
+{{FACTS}}

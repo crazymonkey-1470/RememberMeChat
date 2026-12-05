@@ -1,0 +1,62 @@
+name: iOS
+
+on:
+  push:
+    branches-ignore:
+      - ci-results
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: "Upload a TestFlight build (needs the App Store Connect secrets)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Build, test and take screenshots
+        run: |
+          if [ -f scripts/ci.sh ]; then
+            bash scripts/ci.sh
+          else
+            echo "scripts/ci.sh isn't in the repo yet, so there's nothing to build."
+          fi
+
+      - name: Upload a TestFlight build
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.testflight }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: bash scripts/testflight.sh
+
+      - name: Publish results to the ci-results branch
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f scripts/publish-results.sh ]; then
+            bash scripts/publish-results.sh
+          fi
+
+      - name: Keep logs and screenshots as an artifact
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-output-${{ github.sha }}
+          path: build/ci-output
+          if-no-files-found: ignore
+          retention-days: 14

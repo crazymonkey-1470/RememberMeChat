@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "lastVerified": "2026-12-05",
+  "note": "Plain-language summaries of each company's published pages on the date above. Menus and policies change, so the app always shows the date and the sources.",
+  "matchOrder": ["copilot", "grok", "claude", "gemini", "chatgpt"],
+  "general": {
+    "layers": [
+      {"title": "Its memory", "text": "The notes an AI keeps about you. You can delete them, but they can come back from old chats, so delete those too."},
+      {"title": "Its copy of your chats", "text": "Companies keep chats on their servers for a set time after you delete them, often 30 days, and longer for legal holds, safety flags or human review."},
+      {"title": "Trained models", "text": "If your chats were used to train a model, they stay in it. Turning training off only covers new chats. Removing one person's data from a trained model isn't reliably possible today."}
+    ],
+    "sources": [
+      {"title": "IBM Research: Why we're teaching LLMs to forget things", "url": "https://www.research.ibm.com/blog/llm-unlearning"},
+      {"title": "Does machine unlearning truly remove knowledge? (2025)", "url": "https://arxiv.org/abs/2505.23270"},
+      {"title": "noyb: ChatGPT provides false information about people, and OpenAI can't correct it (2024)", "url": "https://noyb.eu/en/chatgpt-provides-false-information-about-people-and-openai-cant-correct-it"}
+    ]
+  },
+  "services": [
+    {
+      "key": "chatgpt", "label": "ChatGPT", "company": "OpenAI", "color": "#5FE0B5",
+      "match": ["chat ?gpt", "openai", "\\bgpt"],
+      "website": "https://chatgpt.com",
+      "gist": "Memory, 30 days, opt-out",
+      "memory": "You can delete saved memories, or delete and turn off memory. Deleting a chat doesn't delete a memory made from it, and if memory is turned back on, ChatGPT can make new memories from chats still in your history. 'Don't mention this again' hides something but doesn't delete it.",
+      "theirCopy": "OpenAI says deleted chats are removed from its systems within 30 days. Logs it was ordered to keep in the New York Times lawsuit, up to September 26, 2025, are still held for that case.",
+      "models": "Turning off training covers new conversations only. Temporary Chats aren't used for training and don't use or create memories.",
+      "controls": {
+        "memory": "Settings › Personalization › Memory",
+        "chats": "Delete chats from the sidebar, and check archived chats and files",
+        "training": "Settings › Data controls › Improve the model for everyone (turn off), or privacy.openai.com › Do not train on my content",
+        "privateMode": "Temporary Chat",
+        "export": "Settings › Data controls › Export data (can take up to 7 days)"
+      },
+      "request": {
+        "channel": "email", "email": "dsar@openai.com", "portal": "https://privacy.openai.com",
+        "steps": "Email the request from the address on your ChatGPT account, or use the Privacy Portal. For facts ChatGPT states about you, the portal also has a 'Remove personal data from ChatGPT responses' request.",
+        "caveat": "OpenAI says these rights aren't absolute and it may decline a request."
+      },
+      "sources": [
+        {"title": "OpenAI: Memory FAQ", "url": "https://help.openai.com/en/articles/8590148-memory-faq"},
+        {"title": "OpenAI: How your data is used to improve model performance", "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance"},
+        {"title": "OpenAI: Exporting your ChatGPT history and data", "url": "https://help.openai.com/en/articles/7260999-how-can-i-export-my-data-from-chatgpt"},
+        {"title": "OpenAI: Right to be forgotten and personal data removal from ChatGPT", "url": "https://help.openai.com/en/articles/20001057-right-to-be-forgotten-and-personal-data-removal-from-chatgpt"},
+        {"title": "OpenAI: Response to the New York Times' data demands", "url": "https://openai.com/index/response-to-nyt-data-demands/"},
+        {"title": "OpenAI: California privacy rights reporting", "url": "https://openai.com/policies/privacy-policy/california-privacy-rights-reporting/"}
+      ]
+    },
+    {
+      "key": "claude", "label": "Claude", "company": "Anthropic", "color": "#9A8CFF",
+      "match": ["claude", "anthropic"],
+      "website": "https://claude.ai",
+      "gist": "Memory, 30 days, your choice",
+      "memory": "You can view, edit or delete memory topics, or reset all memory. Deleting or expiring a chat doesn't remove memories made from it. Telling Claude to forget something applies from your next conversation. Pausing memory keeps what's already stored.",
+      "theirCopy": "Deleted chats leave your history right away and Anthropic's back-end storage within 30 days. Chats flagged by safety classifiers can be kept up to 2 years, and their classifier scores up to 7 years. If you allow training, chats can be kept de-identified for up to 5 years in training pipelines.",
+      "models": "Turning off the model improvement setting stops new chats from being used, and stops stored chats from being used in future training runs. Data already in a training run or a trained model stays there. Incognito chats aren't used for training.",
+      "controls": {
+        "memory": "Settings › Your Claude (older layout: Settings › Memory)",
+        "chats": "Delete chats from the sidebar",
+        "training": "Settings › Privacy › Help improve Claude (turn off; may be labeled Help improve our AI models)",
+        "privateMode": "Incognito chat",
+        "export": "Settings › Privacy › Export data (web or desktop app only)"
+      },
+      "request": {
+        "channel": "email", "email": "privacy@anthropic.com", "portal": "https://privacy.claude.com",
+        "steps": "Email the request from the address on your Claude account. Anthropic checks your identity first. For personal data in its training data, such as from public websites, use its training-data request page.",
+        "caveat": "Anthropic says it has limited ability to find one person's data in its training data, and that privacy rights aren't absolute."
+      },
+      "sources": [
+        {"title": "Anthropic: Use Claude's chat search and memory", "url": "https://support.claude.com/en/articles/11817273"},
+        {"title": "Anthropic: How long do you store my data?", "url": "https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data"},
+        {"title": "Anthropic: How do I change my model improvement privacy settings?", "url": "https://privacy.claude.com/en/articles/12109829"},
+        {"title": "Anthropic: Export your Claude data", "url": "https://support.claude.com/en/articles/9450526"},
+        {"title": "Anthropic: Privacy rights requests relating to training data", "url": "https://privacy.claude.com/en/articles/15865314-privacy-rights-requests-relating-to-anthropic-s-training-data"},
+        {"title": "Anthropic: Privacy policy", "url": "https://www.anthropic.com/legal/privacy"}
+      ]
+    },
+    {
+      "key": "gemini", "label": "Gemini", "company": "Google", "color": "#F07A4A",
+      "match": ["gemini", "bard", "google"],
+      "website": "https://gemini.google.com",
+      "gist": "Memory, 2 months to 3 years",
+      "memory": "Memory of past chats is under Settings › Personal Intelligence › Memory, and saved instructions can be edited or deleted. Turning memory off stops it being used; your old chats stay until you delete them from your Gemini activity.",
+      "theirCopy": "Even with History off or in a temporary chat, Google keeps chats with your account for about two months. Chats a human reviewer has read aren't deleted when you delete your history, and are kept for up to three years.",
+      "models": "Temporary chats aren't used to train Google's models. Google's privacy hub doesn't say whether deleting activity removes data already used for training.",
+      "controls": {
+        "memory": "Settings › Personal Intelligence › Memory",
+        "chats": "Delete chats in your Gemini Apps activity (History)",
+        "training": "Settings › History (also called Keep Activity); check Google's privacy hub for what turning it off covers",
+        "privateMode": "Temporary chat",
+        "export": "Google Takeout › My Activity › Gemini Apps"
+      },
+      "request": {
+        "channel": "form", "portal": "https://support.google.com/policies/contact/general_privacy_form",
+        "steps": "Google uses forms instead of email. Use its privacy help forms, or under a Gemini response choose More › Report legal issue if you see it.",
+        "caveat": "Downloading your data doesn't delete it from Google's servers."
+      },
+      "sources": [
+        {"title": "Google: Gemini Apps Privacy Hub", "url": "https://support.google.com/gemini/answer/13594961"},
+        {"title": "Google: Personalization with memory of past Gemini chats", "url": "https://support.google.com/gemini/answer/16598469"},
+        {"title": "Google: Save info and reference past chats in Gemini Apps", "url": "https://support.google.com/gemini/answer/16413516"},
+        {"title": "Google: Download your Gemini Apps data", "url": "https://support.google.com/gemini/answer/16920332"},
+        {"title": "Google: Privacy inquiry form", "url": "https://support.google.com/policies/contact/general_privacy_form"}
+      ]
+    },
+    {
+      "key": "grok", "label": "Grok", "company": "SpaceXSI (formerly xAI)", "color": "#E8C547",
+      "match": ["grok", "xai", "spacexsi", "spacexai"],
+      "website": "https://grok.com",
+      "gist": "Memory, 30 days, opt-out",
+      "memory": "Memory is the 'Personalize Grok with your conversation history' setting in Settings › Data Controls. Turning it off doesn't delete what's stored. To remove one thing, delete the chat it came from or ask Grok to forget it.",
+      "theirCopy": "Deleted conversations are removed within 30 days unless they must be kept for security or legal reasons. Private Chat conversations are deleted within 30 days.",
+      "models": "Turning off 'Improve the Model' only affects conversations from then on.",
+      "controls": {
+        "memory": "Settings › Data Controls › Personalize Grok with your conversation history",
+        "chats": "Settings › Data Controls › Delete All Conversations, or delete chats one by one",
+        "training": "Settings › Data Controls › Improve the Model (turn off)",
+        "privateMode": "Private Chat",
+        "export": "grok.com › Settings › Data Controls › Export Account Data"
+      },
+      "request": {
+        "channel": "form", "portal": "https://x.ai/privacy-portal",
+        "steps": "Use the privacy portal. You'll need access to the email address on your account.",
+        "caveat": "Grok inside the X app follows X's privacy policy and settings instead."
+      },
+      "sources": [
+        {"title": "xAI/SpaceXSI: Consumer FAQs", "url": "https://x.ai/legal/faq"},
+        {"title": "xAI/SpaceXSI: Privacy portal", "url": "https://x.ai/privacy-portal"},
+        {"title": "X Help: About Grok", "url": "https://help.x.com/using-x/about-grok"},
+        {"title": "TechCrunch: xAI adds a memory feature to Grok (2025)", "url": "https://techcrunch.com/2025/04/16/xai-adds-a-memory-feature-to-grok"}
+      ]
+    },
+    {
+      "key": "copilot", "label": "Copilot", "company": "Microsoft", "color": "#6BC7F2",
+      "match": ["copilot", "microsoft"],
+      "website": "https://copilot.microsoft.com",
+      "gist": "Memory, 18 months, opt-out",
+      "memory": "Saved memories are in Settings › Personalization. Turning memory off doesn't delete saved memories; use Delete all memories or delete them one by one. Memories and conversation history are separate, so delete the conversations too.",
+      "theirCopy": "Copilot keeps the last 18 months of your conversations in your history unless you delete them.",
+      "models": "You can turn off training on your conversations in Copilot's privacy settings.",
+      "controls": {
+        "memory": "Settings › Personalization › Saved memories › Manage",
+        "chats": "Delete conversations in your history, or your Copilot activity in the Microsoft privacy dashboard",
+        "training": "Settings › Privacy › Training on conversation activity, and Training on voice conversations (turn off)",
+        "privateMode": null,
+        "export": "Microsoft privacy dashboard (account.microsoft.com/privacy) › Copilot"
+      },
+      "request": {
+        "channel": "form", "portal": "https://www.microsoft.com/privacy/privacy-support-requests",
+        "steps": "Start in the Microsoft privacy dashboard, where you can export and delete Copilot data. If that isn't enough, sign in to Microsoft's privacy request form.",
+        "caveat": "At work, Microsoft 365 Copilot memories stay until you delete them. Deleting a chat doesn't delete them, and admin retention rules don't apply to them."
+      },
+      "sources": [
+        {"title": "Microsoft: Copilot privacy controls", "url": "https://support.microsoft.com/microsoft-copilot/microsoft-copilot-privacy-controls"},
+        {"title": "Microsoft: Conversation history in Microsoft Copilot", "url": "https://support.microsoft.com/microsoft-copilot/conversation-history-in-microsoft-copilot"},
+        {"title": "Microsoft: Privacy support and requests", "url": "https://www.microsoft.com/privacy/privacy-support-requests"},
+        {"title": "Microsoft Learn: Copilot personalization and memory (work)", "url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-personalization-memory"}
+      ]
+    },
+    {
+      "key": "other", "label": "Other", "company": "", "color": "#B8C2D0",
+      "match": [],
+      "website": "",
+      "gist": "Check its settings",
+      "memory": "Check that AI's settings for memory or personalization, and its help pages for what deleting does.",
+      "theirCopy": "Check the company's privacy policy for how long it keeps deleted chats.",
+      "models": "Check whether the company trains on your chats, and whether you can turn that off.",
+      "controls": {"memory": "Its settings", "chats": "Its chat history", "training": "Its privacy or data settings", "privateMode": null, "export": "Its privacy or data settings"},
+      "request": {"channel": "manual", "steps": "Find the company's privacy policy and look for a privacy email address or request form.", "caveat": "Rights depend on where you live."},
+      "sources": [{"title": "EDPB: national data protection authorities", "url": "https://edpb.europa.eu/about-edpb/about-edpb/members_en"}]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "rmc": "0.1",
+  "ai": "Grok",
+  "memory_access": ["past_chats"],
+  "complete": false,
+  "facts": [
+    {"text": "Lives on the East Coast", "category": "identity", "scope": "personal", "basis": "inferred", "source": "past_chats"},
+    {"text": "Drinks coffee every morning", "category": "preferences", "scope": "personal", "basis": "inferred", "source": "past_chats"}
+  ]
+}

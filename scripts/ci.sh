@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Builds and tests RememberMeChat on a Mac and takes screenshots.
+# Writes build/ci-output/report.md even when a step fails, and exits non-zero if any step failed.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+OUT="build/ci-output"
+rm -rf "$OUT"; mkdir -p "$OUT/screenshots"
+STEPS=()
+FAILED=0
+DEVICE=""
+
+record() { # name status
+  STEPS+=("- $1: $2")
+  [ "$2" = "pass" ] || FAILED=1
+}
+
+write_report() {
+  {
+    echo "# CI report"
+    echo
+    echo "- commit: $(git rev-parse HEAD 2>/dev/null)"
+    echo "- branch: ${GITHUB_REF_NAME:-$(git rev-parse --abbrev-ref HEAD 2>/dev/null)}"
+    echo "- xcode: $(xcodebuild -version 2>/dev/null | tr '\n' ' ')"
+    echo "- simulator: ${DEVICE_NAME:-none}"
+    echo "- time (UTC): $(date -u '+%Y-%m-%d %H:%M:%S')"
+    echo
+    echo "## Steps"
+    printf "%s\n" ${STEPS[@]+"${STEPS[@]}"}
+    echo
+    echo "## Result: $([ "$FAILED" -eq 0 ] && echo PASS || echo FAIL)"
+    echo
+    echo "## First error lines"
+    echo '```'
+    for f in "$OUT/privacy.log" "$OUT/core-tests.log" "$OUT/xcodegen.log" "$OUT/xcodebuild.log" "$OUT/screenshots.log"; do
+      [ -f "$f" ] || continue
+      grep -E "error:|error -|Forbidden|failed|FAILED|fatal" "$f" | grep -vE "^Test Suite .* passed|with 0 failures" | head -20 | sed "s#^#$(basename "$f"): #"
+    done | head -60
+    echo '```'
+    echo
+    echo "## Failing tests"
+    echo '```'
+    for f in "$OUT/core-tests.log" "$OUT/xcodebuild.log"; do
+      [ -f "$f" ] || continue
+      grep -E "Test Case .*(failed|error)|✘|XCTAssert.*failed|: error: -\[" "$f" | head -30
+    done
+    echo '```'
+    echo
+    echo "## Screenshots"
+    ls "$OUT/screenshots" 2>/dev/null | sed 's/^/- /'
+  } > "$OUT/report.md"
+}
+trap write_report EXIT
+
+# 1. Privacy check
+if bash scripts/check-privacy.sh > "$OUT/privacy.log" 2>&1; then record "privacy check" pass; else record "privacy check" FAIL; fi
+
+# 2. Core tests
+if swift test --package-path Packages/RMCCore > "$OUT/core-tests.log" 2>&1; then record "core tests (swift test)" pass; else record "core tests (swift test)" FAIL; fi
+grep -E "Executed [0-9]+ tests" "$OUT/core-tests.log" | tail -1 | sed 's/^/core: /' >> "$OUT/summary.txt" || true
+
+# 3. Project generation
+command -v xcodegen >/dev/null 2>&1 || brew install xcodegen > "$OUT/brew.log" 2>&1
+if xcodegen generate > "$OUT/xcodegen.log" 2>&1; then record "xcodegen" pass; else record "xcodegen" FAIL; exit 1; fi
+
+# 4. Simulator
+DEVICE="$(xcrun simctl list devices available -j | python3 scripts/pick-simulator.py)"
+DEVICE_NAME="$(xcrun simctl list devices available -j | python3 scripts/pick-simulator.py --name)"
+if [ -n "$DEVICE" ]; then record "pick simulator ($DEVICE_NAME)" pass; else record "pick simulator" FAIL; exit 1; fi
+
+# 5. Build and test
+xcodebuild test -project RememberMeChat.xcodeproj -scheme RememberMeChat \
+  -destination "id=$DEVICE" -derivedDataPath build/DerivedData \
+  -resultBundlePath build/Tests.xcresult -parallel-testing-enabled NO \
+  CODE_SIGNING_ALLOWED=NO > "$OUT/xcodebuild.log" 2>&1
+XB=$?
+if [ "$XB" -eq 0 ]; then record "xcodebuild test" pass; else record "xcodebuild test" FAIL; fi
+grep -E "Executed [0-9]+ tests|\*\* TEST (SUCCEEDED|FAILED) \*\*|\*\* BUILD FAILED \*\*" "$OUT/xcodebuild.log" | tail -4 >> "$OUT/summary.txt" || true
+
+# 6. Screenshots (whenever the app was built, even if a test failed)
+APP="build/DerivedData/Build/Products/Debug-iphonesimulator/RememberMeChat.app"
+if [ -d "$APP" ]; then
+  if bash scripts/screenshots.sh "$DEVICE" "$OUT/screenshots" > "$OUT/screenshots.log" 2>&1; then record "screenshots" pass; else record "screenshots" FAIL; fi
+else
+  record "screenshots (app not built)" FAIL
+fi
+
+[ "$FAILED" -eq 0 ]
