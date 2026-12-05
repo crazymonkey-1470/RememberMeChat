@@ -245,7 +245,7 @@ def gh(args, payload=None):
 def repo_name():
     if os.environ.get("GITHUB_REPOSITORY"):
         return os.environ["GITHUB_REPOSITORY"]
-    url = subprocess.run(["git", "remote", "get-url", "origin"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    url = git("remote", "get-url", "origin", check=False).stdout.strip()
     return "/".join(re.sub(r"\.git$", "", url).split("/")[-2:])
 
 
@@ -267,8 +267,12 @@ def update_issue(repo, label, body):
     return ok
 
 
-def git(*args, cwd=ROOT, check=True):
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=check)
+def git(*args, cwd=None, check=True):
+    """Runs git in the repo (ROOT, read at call time) or in `cwd`; on failure the error says what git said."""
+    proc = subprocess.run(["git", *args], cwd=cwd or ROOT, capture_output=True, text=True)
+    if check and proc.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)} failed: {proc.stderr.strip()}")
+    return proc
 
 
 def read_state_branch(branch):

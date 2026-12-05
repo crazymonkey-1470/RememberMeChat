@@ -118,6 +118,35 @@ with tempfile.TemporaryDirectory() as tmp:
 
 server.shutdown()
 
+# The state branch: created on the first run, updated after. Uses a temporary local "origin", never GitHub.
+with tempfile.TemporaryDirectory() as tmp:
+    def git(*args, cwd=tmp):
+        return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout
+    git("init", "-q", "--bare", "origin.git")
+    git("init", "-q", "work")
+    work = os.path.join(tmp, "work")
+    git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "init", cwd=work)
+    git("remote", "add", "origin", os.path.join(tmp, "origin.git"), cwd=work)
+    saved_root, cs.ROOT = cs.ROOT, work
+    try:
+        # Safety: every git call below must run in the temporary repo, whose only remote is the local origin.git.
+        assert cs.git("rev-parse", "--show-toplevel").stdout.strip() == os.path.realpath(work)
+        assert cs.git("remote", "get-url", "origin").stdout.strip() == os.path.join(tmp, "origin.git")
+        exists, previous = cs.read_state_branch("watch-test")
+        expect("no state branch at first", not exists and previous is None)
+        cs.push_state_branch("watch-test", {"checkedAt": "t1", "results": {"u": {"hash": "a"}}}, "# one\n", exists)
+        exists, previous = cs.read_state_branch("watch-test")
+        expect("the first run creates the state branch", exists and previous["checkedAt"] == "t1")
+        cs.push_state_branch("watch-test", {"checkedAt": "t2", "results": {"u": {"hash": "b"}}}, "# two\n", exists)
+        exists, previous = cs.read_state_branch("watch-test")
+        expect("a later run updates it", previous["checkedAt"] == "t2")
+        log = git("--git-dir", os.path.join(tmp, "origin.git"), "log", "--format=%s", "watch-test").split("\n")
+        expect("the branch keeps one commit per run, with no code", log[:2] == ["Source check t2", "Source check t1"]
+               and git("--git-dir", os.path.join(tmp, "origin.git"), "ls-tree", "--name-only", "watch-test").split() == ["report.md", "state.json"])
+        expect("the temporary worktree is removed", git("worktree", "list", cwd=work).count("\n") == 1)
+    finally:
+        cs.ROOT = saved_root
+
 sources = cs.collect()
 expect("collect finds the data files' sources", len(sources) >= 30 and all(u.startswith("https://") for u in sources))
 expect("collect says where each is used", all(places for places in sources.values()))
