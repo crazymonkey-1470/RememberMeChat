@@ -29,6 +29,13 @@ CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'se
        "base-uri 'none'; form-action 'none'")
 FOOTER = ("This site uses no trackers, cookies or analytics. It's hosted on GitHub Pages, which keeps its own "
           "server logs.")
+def copyright_line():
+    """The holder and year from LICENSE, so the site matches it."""
+    with open(os.path.join(ROOT, "LICENSE"), encoding="utf-8") as f:
+        m = re.search(r"Copyright \(c\) (\d{4}) (.+)", f.read())
+    return f"© {m.group(1)} {m.group(2).strip()}. The code is open source under the MIT License." if m else ""
+
+
 NAV = [("", "Home"), ("rights/", "Your rights"), ("verify/", "Verify"), ("support/", "Help"), ("privacy/", "Privacy")]
 
 
@@ -126,7 +133,7 @@ def page(path, title, description, body):
 <main id="main"><div class="wrap">
 {body}
 </div></main>
-<footer><div class="wrap"><p>{esc(FOOTER)}</p><p>Not affiliated with or endorsed by any AI company. Product names are used only to say which assistant a fact is about. <a href="{REPO_URL}">Source code</a></p></div></footer>
+<footer><div class="wrap"><p>{esc(FOOTER)}</p><p>Not affiliated with or endorsed by any AI company. Product names are used only to say which assistant a fact is about.</p><p>{esc(copyright_line())} <a href="{REPO_URL}">Source code</a></p></div></footer>
 </body>
 </html>
 """
