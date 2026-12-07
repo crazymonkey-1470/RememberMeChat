@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>What AI Knows</string>
+	<string>WhatAIKnows</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -27,7 +27,7 @@
 	<key>RMCAppGroup</key>
 	<string>group.$(BUNDLE_ID)</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Lock What AI Knows with Face ID.</string>
+	<string>Lock WhatAIKnows with Face ID.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Inter-Regular.ttf</string>

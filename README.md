@@ -1,4 +1,4 @@
-# What AI Knows
+# WhatAIKnows
 
 **See what your AIs know about you.** An iPhone app that turns what your AI assistants say they remember about you into one map, lets you grade it, helps you ask them to forget, and drafts privacy requests to the companies behind them. Your data stays on your iPhone.
 
@@ -63,4 +63,4 @@ docs/                brief, decisions, blockers, privacy policy, App Store notes
 - Menus and policies change. Re-check both files before each release.
 
 ## License
-MIT, © 2026 Andrew Jobson. See [LICENSE](LICENSE). Fonts (Inter, Space Grotesk) are under the SIL Open Font License; see `App/Resources/Fonts/OFL.txt`.
+MIT, © 2026 Jobson Consulting Services LLC. See [LICENSE](LICENSE). Fonts (Inter, Space Grotesk) are under the SIL Open Font License; see `App/Resources/Fonts/OFL.txt`.

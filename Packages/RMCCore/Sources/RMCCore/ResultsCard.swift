@@ -27,7 +27,7 @@ public struct ResultsCardData: Sendable, Equatable {
     public static let title = "What does your AI know about you?"
     /// The question under the numbers: the hook for whoever sees the card.
     public static let question = "What does yours know?"
-    public static let footer = "What AI Knows · Free for iPhone · See what your AIs remember"
+    public static let footer = "WhatAIKnows · Free for iPhone · See what your AIs remember"
     public static let maxRows = 5
 
     /// "ChatGPT thinks it knows", "My AIs think they know"; empty with nothing imported.
@@ -46,7 +46,7 @@ public struct ResultsCardData: Sendable, Equatable {
 
     /// The text sent along with the image, for apps that show a caption.
     public var shareMessage: String {
-        ([headline] + lines + ["\(Self.question) What AI Knows is free on iPhone, and it never sends your data anywhere."])
+        ([headline] + lines + ["\(Self.question) WhatAIKnows is free on iPhone, and it never sends your data anywhere."])
             .joined(separator: " ")
     }
 
@@ -58,10 +58,10 @@ public struct ResultsCardData: Sendable, Equatable {
         guard n > 0 else { return ("", "", []) }
         let lead = one.map { "\($0.label) thinks it knows" } ?? "My AIs think they know"
         let tail = "\(n == 1 ? "thing" : "things") about me."
-        let (it, its) = one == nil ? ("They", "their") : ("It", "its")
+        let its = one == nil ? "their" : "its"
         var lines: [String] = []
         if results.notTold > 0 {
-            lines.append("\(it) figured out \(Plural.things(results.notTold)) I never told \(one == nil ? "them" : "it").")
+            lines.append("\(Plural.things(results.notTold)) I don't remember telling \(one == nil ? "them" : "it").")
         }
         if let m = results.notInSettings, m > 0 {
             lines.append("\(m) \(m == 1 ? "isn't" : "aren't") in \(its) settings.")

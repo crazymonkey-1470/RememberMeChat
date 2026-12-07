@@ -12,7 +12,9 @@ final class AppSmokeTests: XCTestCase {
 
     func testAboutLinksAndDisclaimer() {
         XCTAssertEqual(AppInfo.notAffiliated, "Not affiliated with OpenAI, Anthropic, Google, SpaceXSI (formerly xAI) or Microsoft.")
-        XCTAssertEqual(AppInfo.privacyPolicyURL.absoluteString, "https://crazymonkey-1470.github.io/RememberMeChat/privacy/")
+        XCTAssertEqual(AppInfo.privacyPolicyURL.absoluteString, "https://whataiknows.app/privacy/")
+        XCTAssertEqual(AppInfo.supportURL.absoluteString, "https://whataiknows.app/support/")
+        XCTAssertEqual(AppInfo.supportEmail, "support@whataiknows.app")
         XCTAssertEqual(AppInfo.repoURL.absoluteString, "https://github.com/crazymonkey-1470/RememberMeChat")
     }
 }

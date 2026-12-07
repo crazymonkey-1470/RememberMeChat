@@ -1,6 +1,6 @@
 import Foundation
 
-/// A reply shared to What AI Knows from another app (phase 2, S1). The share extension saves it in the App
+/// A reply shared to WhatAIKnows from another app (phase 2, S1). The share extension saves it in the App
 /// Group container; the app takes it the next time it becomes active and opens "Review before adding".
 /// At most one share is pending: a newer one replaces it. Nothing here touches the network.
 ///
@@ -65,3 +65,19 @@ public struct PendingShareStore: Sendable {
         try? FileManager.default.removeItem(at: fileURL)
     }
 }
+
+extension PendingShareStore {
+    /// True when what was shared is only a web link (an AI's "share chat" button, say), not a reply's text.
+    /// The extension can't open links and shouldn't: it has no network code, and a share link makes the chat public.
+    public static func isOnlyALink(_ text: String) -> Bool {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty, !t.contains(where: \.isWhitespace) else { return false }
+        let lower = t.lowercased()
+        return lower.hasPrefix("http://") || lower.hasPrefix("https://") || lower.hasPrefix("www.")
+    }
+
+    /// What the extension says when it gets a link.
+    public static let linkTitle = "That's a link"
+    public static let linkMessage = "WhatAIKnows needs the reply's words, not a link to the chat. In the AI app, press and hold the reply, copy its text, then paste it in WhatAIKnows. Its share-link button can make the chat public."
+}
+

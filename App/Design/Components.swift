@@ -112,7 +112,7 @@ struct AIDots: View {
 
 struct Wordmark: View {
     var body: some View {
-        Text("What AI Knows")
+        Text("WhatAIKnows")
             .font(Typo.wordmark)
             .tracking(12 * 0.04)
             .foregroundStyle(Tok.muted)

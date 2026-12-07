@@ -129,7 +129,7 @@ final class Stage1Tests: XCTestCase {
         let words = ResultsCardData.words(for: r)
         XCTAssertEqual(words.lead, "ChatGPT thinks it knows")
         XCTAssertEqual(words.tail, "things about me.")
-        XCTAssertEqual(words.lines, ["It figured out 5 things I never told it.", "6 aren't in its settings.", "9 are wrong."])
+        XCTAssertEqual(words.lines, ["5 things I don't remember telling it.", "6 aren't in its settings.", "9 are wrong."])
         let single = Results(knows: 1, graded: 1, wrong: 1, notTold: 0, notInSettings: 1,
                              perAI: [AIResults(aiKey: "claude", label: "Claude", knows: 1, graded: 1, wrong: 1, notTold: 0, notInSettings: 1)])
         XCTAssertEqual(ResultsCardData.words(for: single).lines, ["1 isn't in its settings.", "1 is wrong."])
@@ -141,6 +141,6 @@ final class Stage1Tests: XCTestCase {
         let card = ResultsCardData.make(from: v)
         let text = ([card.headline] + card.lines + card.rows.map(\.line) + [card.shareMessage]).joined(separator: " ")
         for fact in v.facts.values { XCTAssertFalse(text.contains(fact.text)) }
-        XCTAssertTrue(card.shareMessage.hasSuffix("What does yours know? What AI Knows is free on iPhone, and it never sends your data anywhere."))
+        XCTAssertTrue(card.shareMessage.hasSuffix("What does yours know? WhatAIKnows is free on iPhone, and it never sends your data anywhere."))
     }
 }

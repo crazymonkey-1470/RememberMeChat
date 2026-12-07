@@ -19,7 +19,7 @@ Every field is its own file in [`docs/app-store/`](app-store/), so it can be cop
 | Age rating | [age_rating.md](app-store/age_rating.md) |
 | Export compliance | [export_compliance.md](app-store/export_compliance.md) |
 
-**Price:** free. **Bundle ID:** `com.andrewjobson.remembermechat` (`BUNDLE_ID` in `project.yml`; it can't change after the first upload).
+**Price:** free. **Bundle ID:** `app.whataiknows` (`BUNDLE_ID` in `project.yml`; it can't change after the first upload).
 
 ## Screenshots
 - **6.9-inch (required):** a commit with `[appstore]` in its message makes CI take the marketing set on an iPhone Pro Max simulator: `ci-results` branch, `latest/screenshots-6.9/`, 1320×2868 with no transparency, in upload order. CI checks the size and alpha of each.

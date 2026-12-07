@@ -6,7 +6,7 @@ options:
   generateEmptyDirectories: false
 settings:
   base:
-    BUNDLE_ID: com.andrewjobson.remembermechat
+    BUNDLE_ID: app.whataiknows
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     MARKETING_VERSION: "1.0"

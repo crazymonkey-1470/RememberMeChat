@@ -184,7 +184,7 @@ struct LockView: View {
             Tok.ground.ignoresSafeArea()
             VStack(spacing: 16) {
                 Wordmark()
-                H2("What AI Knows is locked")
+                H2("WhatAIKnows is locked")
                 if failed { MetaText("That didn't work. Try again.", color: Tok.danger) }
                 Button("Unlock") { Task { await unlock() } }
                     .buttonStyle(.primary)
@@ -204,7 +204,7 @@ struct LockView: View {
             return
         }
         do {
-            if try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock What AI Knows") {
+            if try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock WhatAIKnows") {
                 model.isLocked = false
                 failed = false
             }

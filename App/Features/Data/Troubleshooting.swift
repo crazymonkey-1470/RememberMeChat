@@ -28,7 +28,7 @@ enum EncryptionStatus: Equatable {
     }
 }
 
-/// "Lock: …": what unlocks What AI Knows on this iPhone.
+/// "Lock: …": what unlocks WhatAIKnows on this iPhone.
 enum LockKind: Equatable {
     case faceID, touchID, passcodeOnly, noPasscode
 
@@ -143,7 +143,7 @@ struct TroubleshootingSection: View {
         if await Reminders.scheduleTest() {
             testMessage = "Sent. It arrives in 10 seconds."
         } else {
-            testMessage = "Reminders are off for What AI Knows. Turn them on in Settings › Notifications › What AI Knows."
+            testMessage = "Reminders are off for WhatAIKnows. Turn them on in Settings › Notifications › WhatAIKnows."
         }
         await refresh()
     }

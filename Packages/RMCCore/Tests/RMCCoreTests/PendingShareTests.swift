@@ -59,4 +59,12 @@ final class PendingShareTests: XCTestCase {
         XCTAssertEqual(prepared.aiKey, "claude")
         XCTAssertEqual(prepared.reply.facts.map(\.text), ["Likes hiking"])
     }
+
+    func testOnlyALink() {
+        XCTAssertTrue(PendingShareStore.isOnlyALink("https://chatgpt.com/share/abc123"))
+        XCTAssertTrue(PendingShareStore.isOnlyALink("  https://claude.ai/share/x\n"))
+        XCTAssertFalse(PendingShareStore.isOnlyALink("Here is a link https://chatgpt.com/share/abc"))
+        XCTAssertFalse(PendingShareStore.isOnlyALink("{\"rmc\":\"0.1\"}"))
+        XCTAssertFalse(PendingShareStore.isOnlyALink(""))
+    }
 }

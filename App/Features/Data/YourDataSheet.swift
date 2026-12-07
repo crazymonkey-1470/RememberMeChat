@@ -6,8 +6,10 @@ import RMCCore
 enum AppInfo {
     static let repoURL = URL(string: "https://github.com/crazymonkey-1470/RememberMeChat")!
     /// The public site's privacy page (GitHub Pages).
-    static let privacyPolicyURL = URL(string: "https://crazymonkey-1470.github.io/RememberMeChat/privacy/")!
-    static let copyright = "© 2026 Andrew Jobson"
+    static let privacyPolicyURL = URL(string: "https://whataiknows.app/privacy/")!
+    static let supportURL = URL(string: "https://whataiknows.app/support/")!
+    static let supportEmail = "support@whataiknows.app"
+    static let copyright = "© 2026 Jobson Consulting Services LLC"
 
     /// "Not affiliated with OpenAI, Anthropic, … or Microsoft.", from the company names in services.json.
     static var notAffiliated: String {
@@ -66,7 +68,7 @@ struct YourDataSheet: View {
                 VStack(alignment: .leading, spacing: 20) {
                     SheetHeader(title: "Your data") { dismiss() }
                     VStack(alignment: .leading, spacing: 8) {
-                        BodyText("Your data stays on this iPhone. What AI Knows has no internet code, so it can't send your data anywhere on its own.")
+                        BodyText("Your data stays on this iPhone. WhatAIKnows has no internet code, so it can't send your data anywhere on its own.")
                             .accessibilityIdentifier("dataLead")
                         MetaText("Check it yourself: Settings › Privacy & Security › App Privacy Report.")
                     }
@@ -132,12 +134,15 @@ struct YourDataSheet: View {
                     // About
                     VStack(alignment: .leading, spacing: 8) {
                         SectionLabel("About")
-                        MetaText("What AI Knows \(AppInfo.version) · \(AppInfo.copyright)")
+                        MetaText("WhatAIKnows \(AppInfo.version) · \(AppInfo.copyright)")
                         // The link style puts the 44 pt frame on the label, so the whole row is tappable.
                         Link("Open source under the MIT license", destination: AppInfo.repoURL)
                             .buttonStyle(.textLink)
                         Link("Privacy policy", destination: AppInfo.privacyPolicyURL)
                             .buttonStyle(.textLink)
+                        Link("Help and support", destination: AppInfo.supportURL)
+                            .buttonStyle(.textLink)
+                        MetaText("Questions? \(AppInfo.supportEmail)")
                         MetaText("\(AppInfo.notAffiliated) Not legal advice.")
                     }
 

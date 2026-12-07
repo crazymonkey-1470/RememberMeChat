@@ -1,8 +1,8 @@
 import UIKit
 import UniformTypeIdentifiers
 
-/// The share extension (phase 2, S1): in any AI app, share a reply to What AI Knows. It saves the text in the
-/// App Group container and says "Open What AI Knows to review". Nothing is imported until the person reviews it
+/// The share extension (phase 2, S1): in any AI app, share a reply to WhatAIKnows. It saves the text in the
+/// App Group container and says "Open WhatAIKnows to review". Nothing is imported until the person reviews it
 /// in the app. No network code, and the text never leaves the device.
 final class ShareViewController: UIViewController {
     private let titleLabel = UILabel()
@@ -49,12 +49,17 @@ final class ShareViewController: UIViewController {
         loadSharedText { [weak self] text in self?.save(text) }
     }
 
-    /// The first plain-text attachment of the shared items.
+    /// The first plain-text attachment of the shared items. A link with no text comes back as `linkOnly`.
     private func loadSharedText(_ done: @escaping @MainActor @Sendable (String?) -> Void) {
         let items = extensionContext?.inputItems.compactMap { $0 as? NSExtensionItem } ?? []
         let providers = items.flatMap { $0.attachments ?? [] }
         guard let provider = providers.first(where: { $0.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) }) else {
-            done(items.compactMap { $0.attributedContentText?.string }.first { !$0.isEmpty })
+            let text = items.compactMap { $0.attributedContentText?.string }.first { !$0.isEmpty }
+            if text == nil, providers.contains(where: { $0.hasItemConformingToTypeIdentifier(UTType.url.identifier) }) {
+                done(Self.linkOnly)
+            } else {
+                done(text)
+            }
             return
         }
         _ = provider.loadObject(ofClass: NSString.self) { object, _ in
@@ -63,18 +68,25 @@ final class ShareViewController: UIViewController {
         }
     }
 
+    /// Stands for "only a link was shared"; never saved.
+    private static let linkOnly = "\u{0}link"
+
     private func save(_ text: String?) {
+        if let text, text == Self.linkOnly || PendingShareStore.isOnlyALink(text) {
+            show(PendingShareStore.linkTitle, PendingShareStore.linkMessage)
+            return
+        }
         guard let text, let store = PendingShareStore.appGroup() else {
-            show("Nothing to save", "What AI Knows couldn't read text from what you shared. Copy the reply and paste it in What AI Knows instead.")
+            show("Nothing to save", "WhatAIKnows couldn't read text from what you shared. Copy the reply and paste it in WhatAIKnows instead.")
             return
         }
         do {
             try store.save(text)
-            show("Saved", "Open What AI Knows to review")
+            show("Saved", "Open WhatAIKnows to review")
         } catch PendingShareStore.SaveError.tooLong {
-            show("Too long to share", "Copy the reply and paste it in What AI Knows instead.")
+            show("Too long to share", "Copy the reply and paste it in WhatAIKnows instead.")
         } catch {
-            show("Nothing to save", "What AI Knows couldn't save what you shared. Copy the reply and paste it in What AI Knows instead.")
+            show("Nothing to save", "WhatAIKnows couldn't save what you shared. Copy the reply and paste it in WhatAIKnows instead.")
         }
     }
 

@@ -118,7 +118,7 @@ final class AppModel {
             do {
                 loaded = try real.load() ?? Vault(now: now)
             } catch {
-                problem = "Your saved map couldn't be read, so What AI Knows started fresh. The old file was kept."
+                problem = "Your saved map couldn't be read, so WhatAIKnows started fresh. The old file was kept."
                 (real as? FileVaultStore).map { _ = $0.quarantine() }
             }
         }

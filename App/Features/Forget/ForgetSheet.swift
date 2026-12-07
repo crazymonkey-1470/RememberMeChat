@@ -166,7 +166,7 @@ struct ForgetSheet: View {
         Task { @MainActor in
             let ok = await Reminders.schedule(id: "recheck-\(ai)", title: "Check \(label) again",
                                               body: "Import \(label) again to see if it still remembers what you asked it to forget.", at: date)
-            reminderNote = ok ? "Reminder set for \(DateText.short(date))." : "Reminders are off for What AI Knows. Turn them on in Settings."
+            reminderNote = ok ? "Reminder set for \(DateText.short(date))." : "Reminders are off for WhatAIKnows. Turn them on in Settings."
         }
     }
 }

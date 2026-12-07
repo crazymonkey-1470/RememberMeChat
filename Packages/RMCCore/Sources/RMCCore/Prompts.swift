@@ -61,7 +61,7 @@ public enum SamplePerson {
 /// The "Open ChatGPT" link on the Add screen. For an AI whose web address reads a prompt from the link, the link
 /// carries the master prompt, so the new chat opens with it filled in. For the rest it's the plain website. The app
 /// copies the prompt as well, so it can be pasted if the AI's app ignores the link's prompt. Opening a link is the
-/// system's job: What AI Knows itself still sends nothing.
+/// system's job: WhatAIKnows itself still sends nothing.
 public enum PromptLink {
     /// Links known to take a prompt on the web. Whether each AI's iPhone app keeps it needs a device test (DEVICE-TEST).
     static let prefill: [String: String] = [

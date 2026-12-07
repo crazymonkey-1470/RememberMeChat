@@ -40,7 +40,7 @@ done
 
 # Info.plist
 [ "$(pb CFBundleIdentifier)" = "$BUNDLE_ID" ] && pass "bundle ID is $BUNDLE_ID" || failed "bundle ID is $BUNDLE_ID (got $(pb CFBundleIdentifier))"
-[ "$(pb CFBundleDisplayName)" = "What AI Knows" ] && pass "display name is What AI Knows" || failed "display name is What AI Knows (got $(pb CFBundleDisplayName))"
+[ "$(pb CFBundleDisplayName)" = "WhatAIKnows" ] && pass "display name is WhatAIKnows" || failed "display name is WhatAIKnows (got $(pb CFBundleDisplayName))"
 [ "$(pb CFBundleShortVersionString)" = "1.0" ] && pass "version is 1.0" || failed "version is 1.0 (got $(pb CFBundleShortVersionString))"
 [ "$(pb ITSAppUsesNonExemptEncryption)" = "false" ] && pass "ITSAppUsesNonExemptEncryption is false" || failed "ITSAppUsesNonExemptEncryption is false"
 [ -n "$(pb NSFaceIDUsageDescription)" ] && pass "NSFaceIDUsageDescription is set" || failed "NSFaceIDUsageDescription is set"
@@ -101,7 +101,7 @@ if [ -d "$APPEX" ]; then
     failed "share extension version matches the app"
   fi
   rule="$(plutil -extract NSExtension.NSExtensionAttributes.NSExtensionActivationRule json -o - "$EXPLIST" 2>/dev/null | tr -d ' \n')"
-  [ "$rule" = '{"NSExtensionActivationSupportsText":true}' ] && pass "share extension accepts text only" || failed "share extension accepts text only (rule: $rule)"
+  [ "$rule" = '{"NSExtensionActivationSupportsText":true,"NSExtensionActivationSupportsWebURLWithMaxCount":1}' ] && pass "share extension accepts text, and one link (to explain it needs text)" || failed "share extension accepts text and one link (rule: $rule)"
   [ "$(expb RMCAppGroup)" = "group.$BUNDLE_ID" ] && [ "$(pb RMCAppGroup)" = "group.$BUNDLE_ID" ] && pass "app and share extension name the App Group group.$BUNDLE_ID" || failed "app and share extension name the App Group group.$BUNDLE_ID"
   if [ -f "$APPEX/PrivacyInfo.xcprivacy" ] && [ "$(/usr/libexec/PlistBuddy -c 'Print :NSPrivacyTracking' "$APPEX/PrivacyInfo.xcprivacy" 2>/dev/null)" = "false" ]; then
     pass "share extension has a privacy manifest with no tracking"
