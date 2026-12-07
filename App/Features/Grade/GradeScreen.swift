@@ -124,9 +124,7 @@ struct GradeScreen: View {
     private var caughtUp: some View {
         VStack(alignment: .leading, spacing: 14) {
             H2("You're all caught up")
-            CardPreview(scale: 0.6, card: ResultsCardView(data: ResultsCardData.make(from: model.vault)))
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("Results card preview")
+            CardPreview(scale: 0.6, card: ResultsCardView(data: ResultsCardData.make(from: model.vault)), label: "Results card preview")
             Button("Share my results") { model.sheet = .resultsCard }
                 .buttonStyle(.primary)
                 .accessibilityIdentifier("shareResults")

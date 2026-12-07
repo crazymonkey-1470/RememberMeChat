@@ -205,14 +205,31 @@ struct ReceiptCardView: View {
 struct CardPreview<Card: View>: View {
     var scale: CGFloat = 0.8
     var card: Card
+    /// With a label, the preview is the rendered picture that gets shared, read by VoiceOver as one image with
+    /// this label. A scaled-down live view showed text that can't follow Dynamic Type and that the accessibility
+    /// audit reported as clipped (overnight audit, Phase 7).
+    var label: String? = nil
 
     var body: some View {
-        card
-            .scaleEffect(scale, anchor: .topLeading)
-            .frame(width: 360 * scale, height: 450 * scale, alignment: .topLeading)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Tok.border, lineWidth: 1))
-            .frame(maxWidth: .infinity)
+        if let label, let image = CardRenderer.image(card) {
+            Image(uiImage: image)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: 360 * scale, height: 450 * scale)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Tok.border, lineWidth: 1))
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isImage)
+                .accessibilityLabel(label)
+                .frame(maxWidth: .infinity)
+        } else {
+            card
+                .scaleEffect(scale, anchor: .topLeading)
+                .frame(width: 360 * scale, height: 450 * scale, alignment: .topLeading)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Tok.border, lineWidth: 1))
+                .frame(maxWidth: .infinity)
+        }
     }
 }
 
@@ -257,9 +274,8 @@ struct ResultsCardSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 SheetHeader(title: "Share my results") { dismiss() }
-                CardPreview(scale: 0.8, card: ResultsCardView(data: data))
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(([data.headline] + data.lines + [ResultsCardData.question]).joined(separator: " "))
+                CardPreview(scale: 0.8, card: ResultsCardView(data: data),
+                            label: ([data.headline] + data.lines + [ResultsCardData.question]).joined(separator: " "))
                 ShareCardButton(title: "Share", subject: ResultsCardData.title, message: data.shareMessage,
                                 card: ResultsCardView(data: data))
                 MetaText(data.wrongGuess == nil

@@ -17,14 +17,21 @@ struct RevealSheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
                     Spacer()
-                    Button { dismiss() } label: { Image(systemName: "xmark").font(.body.weight(.semibold)).foregroundStyle(Tok.muted) }
-                        .frame(width: 44, height: 44)
-                        .accessibilityLabel("Close")
+                    Button { dismiss() } label: {
+                        // The 44 pt frame and hit shape go on the label, so the whole square is tappable.
+                        Image(systemName: "xmark").font(.body.weight(.semibold)).foregroundStyle(Tok.muted)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Close")
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     BodyText("\(label) thinks it knows", color: Tok.muted)
                     Text("\(facts.count)")
-                        .font(Typo.cardGrotesk(320))
+                        // Grows with Dynamic Type, and shrinks to fit the width rather than wrap or clip.
+                        .font(.custom(Typo.grotesk, size: 106, relativeTo: .largeTitle))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.3)
                         .foregroundStyle(Tok.ai(aiKey))
                     H1(facts.count == 1 ? "thing about you." : "things about you.")
                 }
