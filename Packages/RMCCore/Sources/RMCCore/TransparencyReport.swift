@@ -23,7 +23,7 @@ public struct TransparencyReportData: Sendable, Equatable {
     public var requestsOverdue: Int
     public var companyLines: [CompanyLine]
 
-    public static let footer = "RememberMeChat · See what your AIs know about you"
+    public static let footer = "What AI Knows · Free for iPhone · See what your AIs remember"
 
     /// "{k} AIs checked · {f} facts · {w} wrong"
     public var headline: String {
@@ -60,7 +60,7 @@ public struct TransparencyReportData: Sendable, Equatable {
         return TransparencyReportData(
             aisChecked: vault.importedAIs.count,
             facts: vault.visibleFacts.count,
-            wrong: vault.facts.values.filter { !$0.deleted && vault.grades[$0.key]?.value == .no }.count,
+            wrong: vault.facts.values.filter { !$0.deleted && vault.isWrong($0.key) }.count,
             forgetAsked: asks.filter { $0.status == .asked }.count,
             forgetNotReported: asks.filter { $0.status == .notReported }.count,
             forgetStillReported: asks.filter { $0.status == .stillReported }.count,

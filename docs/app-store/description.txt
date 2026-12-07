@@ -1,21 +1,21 @@
-AI assistants remember things about you. RememberMeChat shows you what they say they remember.
+AI assistants remember things about you. What AI Knows shows you what they say they remember.
 
 Copy one prompt into the AI assistants you use, paste their replies back, and see what each one says it remembers, all in one map. You can see which AI knows what, and which facts it guessed rather than heard from you.
 
 CHECK IT
-Swipe through each fact: That's me, or Not me. See which AI knows you best, and share your results without sharing anything true about yourself.
+Swipe through each fact: right, wrong, out of date, or right but you never told it. Then compare with each AI's own memory settings to see what they don't list. Share your numbers without sharing anything about yourself.
 
 FIX IT
 Ask an AI to forget something, follow a short cleanup checklist, then check on your next import whether it stopped reporting it.
 
 USE YOUR RIGHTS
-Draft a request to see or delete the data a company holds about you, sent to the right email address or form. RememberMeChat cites the privacy law where you live, where there is one, tracks the deadline and reminds you when it's due.
+Draft a request to see or delete the data a company holds about you, sent to the right email address or form. What AI Knows cites the privacy law where you live, where there is one, tracks the deadline and reminds you when it's due.
 
 KNOW WHAT DELETING DOES
 Plain-language, dated summaries of what each AI company keeps, for how long, and what deleting really removes, with links to each company's own pages.
 
 PRIVATE BY DESIGN
-No account. No servers. RememberMeChat has no internet code, so your data stays on your iPhone, protected by iOS encryption while your iPhone is locked with a passcode. It's open source, so anyone can check.
+No account. No servers. What AI Knows has no internet code, so your data stays on your iPhone, protected by iOS encryption while your iPhone is locked with a passcode. It's open source, so anyone can check.
 
 What it can't do: it shows what an AI reports when asked, not everything a company stores, and it can't delete anything from a company for you. It helps you ask, then check.
 

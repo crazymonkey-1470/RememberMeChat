@@ -1,15 +1,15 @@
 import Foundation
 
-/// What the results card shows. Built only from a vault, so a fact that isn't rejected can't get on it.
+/// What the results card shows: numbers only, plus one wrong guess only if the person picks one.
+/// The card is the one thing that leaves the phone, so no fact text gets on it by default.
 public struct ResultsCardData: Sendable, Equatable {
     public struct Row: Sendable, Equatable, Identifiable {
         public var aiKey: String
         public var label: String
-        public var percent: Int
-        public var graded: Int
+        public var knows: Int
         public var id: String { aiKey }
-        /// "{p}% right · {g} facts"
-        public var line: String { "\(percent)% right · \(graded) \(graded == 1 ? "fact" : "facts")" }
+        /// "47 things"
+        public var line: String { Plural.things(knows) }
     }
 
     public struct WrongGuess: Sendable, Equatable {
@@ -23,24 +23,69 @@ public struct ResultsCardData: Sendable, Equatable {
         public var quoted: String { "\u{201C}\(text)\u{201D}" }
     }
 
-    public static let title = "How well do AIs know me?"
-    public static let footer = "RememberMeChat · See what your AIs know about you"
+    /// The share sheet's subject line.
+    public static let title = "What does your AI know about you?"
+    /// The question under the numbers: the hook for whoever sees the card.
+    public static let question = "What does yours know?"
+    public static let footer = "What AI Knows · Free for iPhone · See what your AIs remember"
     public static let maxRows = 5
 
+    /// "ChatGPT thinks it knows", "My AIs think they know"; empty with nothing imported.
+    public var lead: String
+    /// The big number.
+    public var count: Int
+    /// "things about me."
+    public var tail: String
+    /// "ChatGPT thinks it knows 47 things about me." or "My AIs think they know 47 things about me."
+    public var headline: String { count == 0 ? "What do AIs know about me?" : "\(lead) \(count) \(tail)" }
+    /// Up to three short lines: never told, not in settings, wrong. Lines with nothing to say are left out.
+    public var lines: [String]
+    /// One row per AI when there's more than one.
     public var rows: [Row]
     public var wrongGuess: WrongGuess?
 
+    /// The text sent along with the image, for apps that show a caption.
+    public var shareMessage: String {
+        ([headline] + lines + ["\(Self.question) What AI Knows is free on iPhone, and it never sends your data anywhere."])
+            .joined(separator: " ")
+    }
+
+    /// The card's words for a set of results.
+    public static func words(for results: Results) -> (lead: String, tail: String, lines: [String]) {
+        let ais = results.perAI.filter { $0.knows > 0 }
+        let one = ais.count == 1 ? ais.first : nil
+        let n = results.knows
+        guard n > 0 else { return ("", "", []) }
+        let lead = one.map { "\($0.label) thinks it knows" } ?? "My AIs think they know"
+        let tail = "\(n == 1 ? "thing" : "things") about me."
+        let (it, its) = one == nil ? ("They", "their") : ("It", "its")
+        var lines: [String] = []
+        if results.notTold > 0 {
+            lines.append("\(it) figured out \(Plural.things(results.notTold)) I never told \(one == nil ? "them" : "it").")
+        }
+        if let m = results.notInSettings, m > 0 {
+            lines.append("\(m) \(m == 1 ? "isn't" : "aren't") in \(its) settings.")
+        }
+        if results.wrong > 0 {
+            lines.append("\(results.wrong) \(results.wrong == 1 ? "is" : "are") wrong.")
+        }
+        return (lead, tail, lines)
+    }
+
     /// - Parameters:
-    ///   - wrongGuessId: the wrong guess to show; nil (or an id that isn't a wrong guess) picks the default, the most recently graded.
-    ///   - hideWrongGuess: leave the wrong-guess block off.
-    public static func make(from vault: Vault, wrongGuessId: String? = nil, hideWrongGuess: Bool = false,
+    ///   - wrongGuessId: the wrong guess to show, when `showWrongGuess` is on; nil (or an id that isn't a wrong guess)
+    ///     picks the most recently graded.
+    ///   - showWrongGuess: put one wrong guess on the card. Off unless the person turns it on.
+    public static func make(from vault: Vault, wrongGuessId: String? = nil, showWrongGuess: Bool = false,
                             registry: ServiceRegistry = .shared) -> ResultsCardData {
-        let rows = vault.scores(registry: registry).compactMap { score -> Row? in
-            guard let p = score.percent else { return nil }
-            return Row(aiKey: score.aiKey, label: score.label, percent: p, graded: score.graded)
-        }.prefix(maxRows)
+        let results = vault.results(registry: registry)
+        let (lead, tail, lines) = words(for: results)
+        let ais = results.perAI.filter { $0.knows > 0 }
+        let rows = ais.count > 1
+            ? ais.sorted { $0.knows > $1.knows }.prefix(maxRows).map { Row(aiKey: $0.aiKey, label: $0.label, knows: $0.knows) }
+            : []
         var guess: WrongGuess?
-        if !hideWrongGuess {
+        if showWrongGuess {
             let wrong = vault.wrongGuesses()
             if let fact = wrong.first(where: { $0.id == wrongGuessId }) ?? wrong.first,
                vault.grades[fact.key]?.value == .no,
@@ -48,6 +93,6 @@ public struct ResultsCardData: Sendable, Equatable {
                 guess = WrongGuess(factId: fact.id, aiKey: ai, aiLabel: vault.label(for: ai, registry: registry), text: fact.text)
             }
         }
-        return ResultsCardData(rows: Array(rows), wrongGuess: guess)
+        return ResultsCardData(lead: lead, count: results.knows, tail: tail, lines: lines, rows: Array(rows), wrongGuess: guess)
     }
 }

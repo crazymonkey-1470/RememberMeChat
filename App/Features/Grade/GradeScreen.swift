@@ -64,32 +64,46 @@ struct GradeScreen: View {
                 )
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("gradeCard")
-                .accessibilityAction(named: "That's me") { commit(fact, .yes) }
-                .accessibilityAction(named: "Not me") { commit(fact, .no) }
+                .accessibilityAction(named: GradeValue.yes.label) { commit(fact, .yes) }
+                .accessibilityAction(named: GradeValue.no.label) { commit(fact, .no) }
+                .accessibilityAction(named: GradeValue.outdated.label) { commit(fact, .outdated) }
+                .accessibilityAction(named: GradeValue.notTold.label) { commit(fact, .notTold) }
                 .id(fact.id)
         }
         .frame(minHeight: 260)
 
         HStack(spacing: 10) {
-            Button { commit(fact, .no) } label: { Label("Not me", systemImage: "xmark") }
+            Button { commit(fact, .no) } label: { Label(GradeValue.no.label, systemImage: "xmark") }
                 .buttonStyle(.secondary)
                 .accessibilityIdentifier("gradeNo")
             Button { undo() } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
                 .buttonStyle(.secondary)
                 .disabled(model.gradeUndoStack.isEmpty)
                 .accessibilityIdentifier("gradeUndo")
-            Button { commit(fact, .yes) } label: { Label("That's me", systemImage: "checkmark") }
+            Button { commit(fact, .yes) } label: { Label(GradeValue.yes.label, systemImage: "checkmark") }
                 .buttonStyle(.primary)
                 .accessibilityIdentifier("gradeYes")
         }
         .labelStyle(.titleOnly)
+
+        // The two answers that need a word more than "right" or "wrong".
+        HStack(alignment: .top, spacing: 16) {
+            Button(GradeValue.outdated.label) { commit(fact, .outdated) }
+                .accessibilityIdentifier("gradeOutdated")
+            Spacer(minLength: 0)
+            Button(GradeValue.notTold.label) { commit(fact, .notTold) }
+                .multilineTextAlignment(.trailing)
+                .accessibilityIdentifier("gradeNotTold")
+        }
+        .buttonStyle(.textLink)
+        .padding(.horizontal, 8)
     }
 
     private func commit(_ fact: Fact, _ value: GradeValue) {
         guard !committing else { return }
         committing = true
         hapticTrigger += 1
-        withAnimation(.easeIn(duration: 0.26)) { offset = value == .yes ? 600 : -600 }
+        withAnimation(.easeIn(duration: 0.26)) { offset = value.isRight ? 600 : -600 }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(260))
             model.grade(fact.id, value)
@@ -116,6 +130,12 @@ struct GradeScreen: View {
             Button("Share my results") { model.sheet = .resultsCard }
                 .buttonStyle(.primary)
                 .accessibilityIdentifier("shareResults")
+            if let unchecked = model.vault.importedAIs.first(where: { SettingsCheck.canCheck($0, model: model) && !model.vault.checkedSettings(aiKey: $0) }) {
+                Button("Check what \(model.vault.label(for: unchecked))'s settings show") { model.sheet = .settingsCheck(aiKey: unchecked) }
+                    .buttonStyle(.secondary)
+                    .accessibilityIdentifier("checkSettingsCaughtUp")
+                MetaText("Some of what it reported may not be on its own memory screen. Checking takes a minute.")
+            }
             Button("Add another AI") { model.tab = .add }
                 .buttonStyle(.secondary)
             if !model.gradeUndoStack.isEmpty {
@@ -124,25 +144,41 @@ struct GradeScreen: View {
         }
     }
 
-    // MARK: Scores
+    // MARK: What each AI knows
 
     @ViewBuilder
     private var scores: some View {
-        let list = model.vault.scores()
-        if !list.isEmpty {
+        let results = model.vault.results()
+        if !results.perAI.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
-                H2("Who knows you best")
-                ForEach(list) { score in
-                    HStack(spacing: 12) {
-                        ScoreRing(percent: score.percent, color: Tok.ai(score.aiKey), size: 40)
+                HStack(alignment: .firstTextBaseline) {
+                    H2("What each AI knows")
+                    Spacer()
+                    // Share any time there's something to show. When caught up, the primary "Share my results"
+                    // button above does this, so it isn't repeated here.
+                    if !model.vault.gradeDeck().isEmpty, results.knows > 0 {
+                        Button("Share") { model.sheet = .resultsCard }
+                            .buttonStyle(.textLink)
+                            .accessibilityLabel("Share my results")
+                            .accessibilityIdentifier("shareResultsEarly")
+                    }
+                }
+                ForEach(results.perAI) { ai in
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Circle().fill(Tok.ai(ai.aiKey)).frame(width: 12, height: 12).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(score.label).font(Typo.bodyMedium).foregroundStyle(Tok.text)
-                            MetaText(score.line)
+                            Text(ai.label).font(Typo.bodyMedium).foregroundStyle(Tok.text)
+                            MetaText(ai.line)
+                            if ai.notInSettings == nil, SettingsCheck.canCheck(ai.aiKey, model: model) {
+                                Button("Check its settings") { model.sheet = .settingsCheck(aiKey: ai.aiKey) }
+                                    .buttonStyle(.textLink)
+                                    .accessibilityLabel("Check \(ai.label)'s settings")
+                                    .accessibilityIdentifier("checkSettings-\(ai.aiKey)")
+                            }
                         }
                         Spacer()
                     }
                     .padding(.vertical, 8)
-                    .accessibilityElement(children: .combine)
                 }
             }
             .padding(.top, 8)
@@ -163,12 +199,18 @@ struct GradeCard: View {
             AIDots(keys: keys, size: 10)
             Text(vault.aiNames(of: fact)).font(Typo.meta).foregroundStyle(Tok.muted)
         }
-        let tag = Tag(text: guessed ? "It guessed" : "You told it", style: guessed ? .guessed : .told)
+        let onlySettings = vault.origins(of: fact) == [.settings]
+        let tag = Tag(text: onlySettings ? "In its settings" : guessed ? "It guessed" : "You told it",
+                      style: guessed && !onlySettings ? .guessed : .told)
         VStack(alignment: .leading, spacing: 16) {
+            let tags = HStack(spacing: 6) {
+                if fact.category.isSensitive { Tag(text: "Sensitive", style: .neutral) }
+                tag
+            }
             if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) { names; tag }
+                VStack(alignment: .leading, spacing: 8) { names; tags }
             } else {
-                HStack(spacing: 8) { names; Spacer(); tag }
+                HStack(spacing: 8) { names; Spacer(); tags }
             }
             Text(fact.text)
                 .font(Typo.cardFact)
@@ -183,38 +225,5 @@ struct GradeCard: View {
         .padding(20)
         .background(RoundedRectangle(cornerRadius: 20).fill(Tok.surface))
         .overlay(RoundedRectangle(cornerRadius: 20).stroke(Tok.border, lineWidth: 1))
-    }
-}
-
-/// A score ring: the AI color over the pill-border track, with the percent inside.
-struct ScoreRing: View {
-    var percent: Int?
-    var color: Color
-    var size: CGFloat
-    var lineWidth: CGFloat = 4
-    var fontSize: CGFloat? = nil
-    /// In the app the ring grows with the text size, so the percent can too. Share cards pass `fontSize` and stay fixed.
-    @ScaledMetric(relativeTo: .caption2) private var scale: CGFloat = 1
-
-    var body: some View {
-        let side = fontSize == nil ? size * scale : size
-        ZStack {
-            Circle().stroke(Tok.pillBorder, lineWidth: lineWidth)
-            Circle()
-                .trim(from: 0, to: CGFloat(percent ?? 0) / 100)
-                .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            // No score yet: an empty ring (the row's text says how many more to grade).
-            if let percent {
-                Text("\(percent)%")
-                    .font(fontSize.map { Font.custom(Typo.interMedium, fixedSize: $0) } ?? Typo.tag)
-                    .foregroundStyle(Tok.text)
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
-                    .padding(lineWidth)
-            }
-        }
-        .frame(width: side, height: side)
-        .accessibilityHidden(true)
     }
 }

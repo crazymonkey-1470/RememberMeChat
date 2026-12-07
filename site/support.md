@@ -1,16 +1,16 @@
 # Help
 
 ## How to import from an AI
-1. In RememberMe, tap **Add an AI** and pick the AI.
+1. In What AI Knows, tap **Add an AI** and pick the AI.
 2. Tap **Open** and the AI's name (for example **Open ChatGPT**). It copies the prompt and opens the AI. For ChatGPT and Claude, the new chat starts with the prompt in it; otherwise start a new chat and paste it. Send it. (Or tap **Copy the prompt** and paste it anywhere.)
-3. Copy the whole reply. If it stops early and says there's more, type `continue` in that chat and copy the next reply too. Or select the reply's text › **Share** › **RememberMe**, then open RememberMe (not the AI's share-link button: that makes the chat public).
-4. Back in RememberMe, paste the reply and tap **Add to my map**.
+3. Copy the whole reply. If it stops early and says there's more, type `continue` in that chat and copy the next reply too. Or select the reply's text › **Share** › **What AI Knows**, then open What AI Knows (not the AI's share-link button: that makes the chat public).
+4. Back in What AI Knows, paste the reply and tap **Add to my map**.
 5. On **Review before adding**, untick anything wrong, then tap **Add**.
 
 ## Having trouble?
 - **Make sure memory is on** in that AI's settings. Each AI's page on this site says where: {{memory_links}}.
 - **Start a new chat** and paste the prompt exactly as copied.
-- **If the AI says it can't**, ask it in plain words what it remembers about you, and paste that reply. RememberMe can read a plain list too.
+- **If the AI says it can't**, ask it in plain words what it remembers about you, and paste that reply. What AI Knows can read a plain list too.
 - **"Says it doesn't have a memory of you"**: turn on memory in that AI, or chat with it a little first, then try again.
 - **"Sent back the blank template"**: paste the prompt again in a new chat.
 - **"That doesn't look like the reply"** or **"Part of the reply is missing or broken"**: copy the whole reply again, including the code block.

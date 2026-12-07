@@ -1,6 +1,6 @@
 # Share extension (phase 2, S1)
 
-**Goal:** in any AI app, share a reply to RememberMe instead of copying and pasting it. The extension saves the reply and says "Open RememberMe to review". The next time RememberMe opens, "Review before adding" shows that reply.
+**Goal:** in any AI app, share a reply to What AI Knows instead of copying and pasting it. The extension saves the reply and says "Open What AI Knows to review". The next time What AI Knows opens, "Review before adding" shows that reply.
 
 Built on the branch `claude/share-extension`, not in the phase 2 pull request.
 
@@ -10,7 +10,7 @@ Built on the branch `claude/share-extension`, not in the phase 2 pull request.
    - with complete file protection (readable only while the iPhone is unlocked);
    - left out of iPhone backups;
    - one share at a time (a newer share replaces it), up to 1 MB (a bigger one is refused, not cut).
-3. **Say so.** "Saved / Open RememberMe to review", with a Done button. Nothing is imported yet, so there's nothing to undo.
+3. **Say so.** "Saved / Open What AI Knows to review", with a Done button. Nothing is imported yet, so there's nothing to undo.
 4. **Pick it up.** When the app starts or becomes active, `AppModel.takeSharedReply()` reads the file, **deletes it**, switches to Add and closes any open sheet.
 5. **Review.** The Add screen fills the paste box, picks the AI the reply names (so a Claude reply shared from anywhere is added as Claude, without a mismatch note), and opens "Review before adding". From there it's exactly a pasted import: refusals, broken replies, the sample person and the replace confirmation all behave the same.
 
@@ -38,8 +38,8 @@ The App Group is a capability, so it changes signing:
 4. **Simulator and CI:** CI builds for the simulator without signing, so the App Group isn't available there. Debug builds fall back to a folder in the app's temporary directory, which is what the UI test uses. The unsigned Release build only checks that the extension is embedded and clean.
 
 ## Review notes
-Add to the App Review notes when this ships: "You can also share a reply from an AI app: Share › RememberMe. The app opens Review before adding anything."
+Add to the App Review notes when this ships: "You can also share a reply from an AI app: Share › What AI Knows. The app opens Review before adding anything."
 
 ## Not done
-- No screenshot of the extension itself (UI tests can't drive another app's share sheet). Check it on a device: in Notes, select text › Share › RememberMe › Done, then open RememberMe.
+- No screenshot of the extension itself (UI tests can't drive another app's share sheet). Check it on a device: in Notes, select text › Share › What AI Knows › Done, then open What AI Knows.
 - Images and files aren't accepted; only text.

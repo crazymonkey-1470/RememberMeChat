@@ -23,7 +23,7 @@ extension Vault {
     public func scores(registry: ServiceRegistry = .shared) -> [AIScore] {
         let list = importedAIs.map { ai -> AIScore in
             let graded = facts.values.filter { !$0.deleted && $0.isReported(by: ai) && grades[$0.key] != nil }
-            let yes = graded.filter { grades[$0.key]?.value == .yes }.count
+            let yes = graded.filter { isRight($0.key) }.count
             let g = graded.count
             let percent = g >= AIScore.minimumGraded ? (200 * yes + g) / (2 * g) : nil
             return AIScore(aiKey: ai, label: label(for: ai, registry: registry), graded: g, yes: yes, percent: percent)
@@ -51,13 +51,16 @@ extension Vault {
         fact.sources.first { $0.basis == .inferred }?.aiKey ?? fact.sources.first?.aiKey
     }
 
-    /// The Grade deck: facts that aren't deleted or graded. Guessed facts first, then told ones;
-    /// within each group, rotate through AIs so one AI doesn't fill the start.
+    /// The Grade deck: facts that aren't deleted or graded. Sensitive facts (health, people, values) first,
+    /// since those matter most; then, in each part, guessed facts before told ones; within each group,
+    /// rotate through AIs so one AI doesn't fill the start.
     public func gradeDeck() -> [Fact] {
         let ungraded = facts.values.filter { !$0.deleted && grades[$0.key] == nil }.sorted { $0.order < $1.order }
-        let guessed = ungraded.filter { displayState(of: $0) == .guessed }
-        let told = ungraded.filter { displayState(of: $0) != .guessed }
-        return rotate(guessed) + rotate(told)
+        let sensitive = ungraded.filter { $0.category.isSensitive }
+        let rest = ungraded.filter { !$0.category.isSensitive }
+        return [sensitive, rest].flatMap { part in
+            rotate(part.filter { displayState(of: $0) == .guessed }) + rotate(part.filter { displayState(of: $0) != .guessed })
+        }
     }
 
     private func rotate(_ list: [Fact]) -> [Fact] {

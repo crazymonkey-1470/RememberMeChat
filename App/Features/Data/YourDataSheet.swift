@@ -66,7 +66,7 @@ struct YourDataSheet: View {
                 VStack(alignment: .leading, spacing: 20) {
                     SheetHeader(title: "Your data") { dismiss() }
                     VStack(alignment: .leading, spacing: 8) {
-                        BodyText("Your data stays on this iPhone. RememberMe has no internet code, so it can't send your data anywhere on its own.")
+                        BodyText("Your data stays on this iPhone. What AI Knows has no internet code, so it can't send your data anywhere on its own.")
                             .accessibilityIdentifier("dataLead")
                         MetaText("Check it yourself: Settings › Privacy & Security › App Privacy Report.")
                     }
@@ -132,7 +132,7 @@ struct YourDataSheet: View {
                     // About
                     VStack(alignment: .leading, spacing: 8) {
                         SectionLabel("About")
-                        MetaText("RememberMeChat \(AppInfo.version) · \(AppInfo.copyright)")
+                        MetaText("What AI Knows \(AppInfo.version) · \(AppInfo.copyright)")
                         // The link style puts the 44 pt frame on the label, so the whole row is tappable.
                         Link("Open source under the MIT license", destination: AppInfo.repoURL)
                             .buttonStyle(.textLink)
@@ -193,7 +193,7 @@ struct YourDataSheet: View {
 
     private var defaultFilename: String {
         switch exportKind {
-        case .markdown: return "RememberMeChat-\(DateText.ymd(Date())).md"
+        case .markdown: return "WhatAIKnows-\(DateText.ymd(Date())).md"
         default: return Backup.fileName(date: Date())
         }
     }

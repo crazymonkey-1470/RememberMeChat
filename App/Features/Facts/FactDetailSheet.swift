@@ -70,8 +70,7 @@ struct FactDetailSheet: View {
             if state != .told || fact.keptByYou || fact.edited {
             HStack(spacing: 6) {
                 if state == .guessed { Tag(text: "Guessed", style: .guessed) }
-                if state == .confirmed { Tag(text: "That's me", style: .neutral) }
-                if state == .rejected { Tag(text: "Not me", style: .neutral) }
+                if let grade = model.vault.grades[fact.key]?.value { Tag(text: grade.label, style: .neutral) }
                 if fact.keptByYou { Tag(text: "Kept by you", style: .neutral) }
                 if fact.edited { Tag(text: "Edited", style: .neutral) }
             }
@@ -92,7 +91,8 @@ struct FactDetailSheet: View {
                             Text(model.vault.label(for: source.aiKey)).font(Typo.bodyMedium).foregroundStyle(Tok.text)
                             Tag(text: source.basis == .stated ? "You told it" : "It guessed", style: source.basis == .stated ? .told : .guessed)
                         }
-                        MetaText("From \(source.source.label)")
+                        let origin = model.vault.imports.first { $0.id == source.importId }?.origin ?? .asked
+                        MetaText(origin == .settings ? ImportOrigin.settings.label : "\(ImportOrigin.asked.label), from \(source.source.label)")
                         if source.originalText != fact.text { MetaText("It said: \u{201C}\(source.originalText)\u{201D}") }
                     }
                 }
@@ -100,18 +100,17 @@ struct FactDetailSheet: View {
         }
         .card()
 
-        // Grade
-        HStack(spacing: 10) {
-            Button { model.grade(fact.id, state == .confirmed ? nil : .yes) } label: {
-                Label("That's me", systemImage: state == .confirmed ? "checkmark.circle.fill" : "checkmark.circle")
+        // Grade: the same four answers as the Grade tab. Tapping the current one clears it.
+        let current = model.vault.grades[fact.key]?.value
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            ForEach([GradeValue.yes, .no, .outdated, .notTold], id: \.self) { value in
+                Button { model.grade(fact.id, current == value ? nil : value) } label: {
+                    Text(value.label).multilineTextAlignment(.center)
+                }
+                .buttonStyle(.secondary)
+                .overlay(Capsule().stroke(current == value ? Tok.heading : .clear, lineWidth: 2))
+                .accessibilityAddTraits(current == value ? .isSelected : [])
             }
-            .buttonStyle(.secondary)
-            .accessibilityAddTraits(state == .confirmed ? .isSelected : [])
-            Button { model.grade(fact.id, state == .rejected ? nil : .no) } label: {
-                Label("Not me", systemImage: state == .rejected ? "xmark.circle.fill" : "xmark.circle")
-            }
-            .buttonStyle(.secondary)
-            .accessibilityAddTraits(state == .rejected ? .isSelected : [])
         }
 
         HStack(spacing: 10) {

@@ -1,7 +1,7 @@
 import Foundation
 
 public struct BackupError: Error, Equatable, Sendable, LocalizedError {
-    public static let message = "That file isn't a RememberMeChat backup."
+    public static let message = "That file isn't a What AI Knows backup."
     public var errorDescription: String? { BackupError.message }
 }
 

@@ -43,7 +43,7 @@ enum Reminders {
         let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
         guard granted else { return false }
         let content = UNMutableNotificationContent()
-        content.title = "RememberMe test reminder"
+        content.title = "What AI Knows test reminder"
         content.body = "Reminders work on this iPhone."
         let request = UNNotificationRequest(identifier: "test-reminder", content: content,
                                             trigger: UNTimeIntervalNotificationTrigger(timeInterval: 10, repeats: false))
@@ -69,7 +69,7 @@ enum Reminders {
     }
 }
 
-/// Shows reminders as banners while RememberMe is open, too (otherwise iOS hides them in the foreground).
+/// Shows reminders as banners while What AI Knows is open, too (otherwise iOS hides them in the foreground).
 final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate, Sendable {
     static let shared = NotificationPresenter()
 

@@ -48,7 +48,7 @@ struct ForgetSheet: View {
         let offered = model.vault.facts(reportedBy: ai)
         let ids = Set(offered.map(\.id))
         var set = Set(preselected.filter { ids.contains($0) })
-        for fact in offered where model.vault.grades[fact.key]?.value == .no { set.insert(fact.id) }
+        for fact in offered where model.vault.isWrong(fact.key) { set.insert(fact.id) }
         return set
     }
 
@@ -74,7 +74,7 @@ struct ForgetSheet: View {
             VStack(spacing: 0) {
                 ForEach(offered) { fact in
                     CheckRow(title: fact.text,
-                             subtitle: model.vault.grades[fact.key]?.value == .no ? "You said: not me" : nil,
+                             subtitle: model.vault.isWrong(fact.key) ? model.vault.grades[fact.key].map { "You said: \($0.value.label.lowercased())" } : nil,
                              checked: selected.contains(fact.id)) {
                         if selected.contains(fact.id) { selected.remove(fact.id) } else { selected.insert(fact.id) }
                         copied = false
@@ -166,7 +166,7 @@ struct ForgetSheet: View {
         Task { @MainActor in
             let ok = await Reminders.schedule(id: "recheck-\(ai)", title: "Check \(label) again",
                                               body: "Import \(label) again to see if it still remembers what you asked it to forget.", at: date)
-            reminderNote = ok ? "Reminder set for \(DateText.short(date))." : "Reminders are off for RememberMe. Turn them on in Settings."
+            reminderNote = ok ? "Reminder set for \(DateText.short(date))." : "Reminders are off for What AI Knows. Turn them on in Settings."
         }
     }
 }

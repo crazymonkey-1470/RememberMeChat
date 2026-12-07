@@ -74,39 +74,56 @@ struct CardLabel: View {
     }
 }
 
-/// "How well do AIs know me?"
+/// "ChatGPT thinks it knows 47 things about me." Numbers only, unless the person adds one wrong guess.
 struct ResultsCardView: View {
     var data: ResultsCardData
 
     var body: some View {
         CardFrame(footer: ResultsCardData.footer) {
-            CardTitle(text: ResultsCardData.title)
-            CardBody {
-                if data.rows.isEmpty {
-                    CardLabel(text: "Grade a few facts to see scores.")
+            if data.count == 0 {
+                CardTitle(text: data.headline)
+            } else {
+                Text(data.lead).font(Typo.cardInter(40)).foregroundStyle(Tok.muted)
+                Text("\(data.count)")
+                    .font(Typo.cardGrotesk(240))
+                    .foregroundStyle(Tok.heading)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                Text(data.tail).font(Typo.cardGrotesk(60)).foregroundStyle(Tok.heading)
+                VStack(alignment: .leading, spacing: 12.0 / 3) {
+                    ForEach(data.lines, id: \.self) { line in
+                        Text(line).font(Typo.cardInter(42, medium: true)).foregroundStyle(Tok.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-                VStack(alignment: .leading, spacing: 28.0 / 3) {
-                    ForEach(data.rows) { row in
-                        HStack(spacing: 32.0 / 3) {
-                            ScoreRing(percent: row.percent, color: Tok.ai(row.aiKey), size: 96.0 / 3, lineWidth: 8.0 / 3, fontSize: 24.0 / 3)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(row.label).font(Typo.cardInter(40, medium: true)).foregroundStyle(Tok.text)
-                                Text(row.line).font(Typo.cardInter(32)).foregroundStyle(Tok.muted)
+                .padding(.top, 36.0 / 3)
+                if !data.rows.isEmpty {
+                    FlowLayout(spacing: 24.0 / 3) {
+                        ForEach(data.rows) { row in
+                            HStack(spacing: 10.0 / 3) {
+                                Circle().fill(Tok.ai(row.aiKey)).frame(width: 24.0 / 3, height: 24.0 / 3)
+                                Text("\(row.label) \(row.knows)").font(Typo.cardInter(30)).foregroundStyle(Tok.muted)
                             }
                         }
                     }
+                    .padding(.top, 28.0 / 3)
                 }
                 if let guess = data.wrongGuess {
-                    VStack(alignment: .leading, spacing: 12.0 / 3) {
+                    VStack(alignment: .leading, spacing: 8.0 / 3) {
                         CardLabel(text: guess.heading)
                         Text(guess.quoted)
-                            .font(Typo.cardInter(44))
+                            .font(Typo.cardInter(40))
                             .foregroundStyle(Tok.text)
-                            .lineLimit(3)
+                            .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(.top, 44.0 / 3)
+                    .padding(.top, 32.0 / 3)
                 }
+                Spacer(minLength: 24.0 / 3)
+                Text(ResultsCardData.question)
+                    .font(Typo.cardGrotesk(56))
+                    .foregroundStyle(Tok.heading)
+                    .padding(.bottom, 16.0 / 3)
             }
         }
     }
@@ -211,11 +228,13 @@ struct CardImage: Transferable, Sendable {
 struct ShareCardButton<Card: View>: View {
     var title: String
     var subject: String
+    /// The caption sent with the image, for apps that show one.
+    var message: String? = nil
     var card: Card
 
     var body: some View {
         if let image = CardRenderer.image(card), let png = image.pngData() {
-            ShareLink(item: CardImage(png: png), subject: Text(subject),
+            ShareLink(item: CardImage(png: png), subject: Text(subject), message: message.map { Text($0) },
                       preview: SharePreview(subject, image: Image(uiImage: image))) {
                 Text(title).frame(maxWidth: .infinity)
             }
@@ -225,35 +244,45 @@ struct ShareCardButton<Card: View>: View {
     }
 }
 
-/// Section 8.6: preview, wrong-guess picker, share.
+/// Share my results: the card, one Share button, and an optional wrong guess (off unless turned on).
 struct ResultsCardSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var wrongGuessId: String?
-    @State private var hideWrongGuess = false
+    @State private var showWrongGuess = false
 
     var body: some View {
-        let data = ResultsCardData.make(from: model.vault, wrongGuessId: wrongGuessId, hideWrongGuess: hideWrongGuess)
+        let data = ResultsCardData.make(from: model.vault, wrongGuessId: wrongGuessId, showWrongGuess: showWrongGuess)
         let wrong = model.vault.wrongGuesses().filter { model.vault.guessingAI(of: $0) != nil }
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 SheetHeader(title: "Share my results") { dismiss() }
                 CardPreview(scale: 0.8, card: ResultsCardView(data: data))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(([data.headline] + data.lines + [ResultsCardData.question]).joined(separator: " "))
+                ShareCardButton(title: "Share", subject: ResultsCardData.title, message: data.shareMessage,
+                                card: ResultsCardView(data: data))
+                MetaText(data.wrongGuess == nil
+                         ? "Only these numbers are shared. Nothing your AIs know about you is on the card."
+                         : "The card shows one wrong guess. Everything else is numbers.")
                 if !wrong.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
-                        SectionLabel("Wrong guess to show")
-                        ForEach(wrong.prefix(6)) { fact in
-                            CheckRow(title: fact.text, subtitle: model.vault.guessingAI(of: fact).map { model.vault.label(for: $0) },
-                                     checked: !hideWrongGuess && data.wrongGuess?.factId == fact.id) {
-                                hideWrongGuess = false
-                                wrongGuessId = fact.id
+                        Toggle("Add a funny wrong guess", isOn: $showWrongGuess.animation())
+                            .font(Typo.bodyMedium)
+                            .foregroundStyle(Tok.text)
+                            .accessibilityIdentifier("showWrongGuess")
+                        MetaText("This puts one thing you marked wrong on the card. Pick one you're happy for anyone to see.")
+                        if showWrongGuess {
+                            ForEach(wrong.prefix(6)) { fact in
+                                CheckRow(title: fact.text, subtitle: model.vault.guessingAI(of: fact).map { model.vault.label(for: $0) },
+                                         checked: data.wrongGuess?.factId == fact.id) {
+                                    wrongGuessId = fact.id
+                                }
                             }
                         }
-                        CheckRow(title: "Don't show a wrong guess", checked: hideWrongGuess) { hideWrongGuess.toggle() }
                     }
                     .card()
                 }
-                ShareCardButton(title: "Share", subject: ResultsCardData.title, card: ResultsCardView(data: data))
             }
             .padding(20)
         }

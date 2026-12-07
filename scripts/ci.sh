@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds and tests RememberMeChat on a Mac and takes screenshots.
+# Builds and tests What AI Knows on a Mac and takes screenshots.
 # Writes build/ci-output/report.md even when a step fails, and exits non-zero if any step failed.
 set -uo pipefail
 cd "$(dirname "$0")/.."

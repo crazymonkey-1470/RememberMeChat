@@ -101,10 +101,10 @@ struct RequestComposeSheet: View {
     /// Facts this AI reported plus Forget-list items for it.
     private func offeredFacts(for ai: String) -> [OfferedFact] {
         let vault = model.vault
-        var out = vault.facts(reportedBy: ai).map { OfferedFact(key: $0.key, text: $0.text, wrong: vault.grades[$0.key]?.value == .no) }
+        var out = vault.facts(reportedBy: ai).map { OfferedFact(key: $0.key, text: $0.text, wrong: vault.isWrong($0.key)) }
         let seen = Set(out.map(\.key))
         for entry in vault.forgetList() where !seen.contains(entry.key) && entry.asks.contains(where: { $0.aiKey == ai }) {
-            out.append(OfferedFact(key: entry.key, text: entry.text, wrong: vault.grades[entry.key]?.value == .no))
+            out.append(OfferedFact(key: entry.key, text: entry.text, wrong: vault.isWrong(entry.key)))
         }
         return out
     }
@@ -143,7 +143,7 @@ struct RequestComposeSheet: View {
             if offered.isEmpty { MetaText("\(product) hasn't reported anything yet.") }
             VStack(spacing: 0) {
                 ForEach(offered) { fact in
-                    CheckRow(title: fact.text, subtitle: fact.wrong ? "You said: not me" : nil, checked: factKeys.contains(fact.key)) {
+                    CheckRow(title: fact.text, subtitle: fact.wrong ? "You said: wrong" : nil, checked: factKeys.contains(fact.key)) {
                         if factKeys.contains(fact.key) { factKeys.remove(fact.key) } else { factKeys.insert(fact.key) }
                         if factKeys.isEmpty { kinds.remove(.suppress) }
                     }
@@ -361,7 +361,7 @@ struct RequestComposeSheet: View {
                 Task { @MainActor in
                     let ok = await Reminders.schedule(id: "due-\(id)", title: "\(company)'s answer is due",
                                                       body: "Your privacy request to \(company) is due today.", at: at)
-                    reminderNote = ok ? "Reminder set for 9:00 on \(DateText.short(due))." : "Reminders are off for RememberMe. Turn them on in Settings."
+                    reminderNote = ok ? "Reminder set for 9:00 on \(DateText.short(due))." : "Reminders are off for What AI Knows. Turn them on in Settings."
                 }
             }
             .buttonStyle(.secondary)

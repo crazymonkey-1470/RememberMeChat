@@ -177,7 +177,9 @@ final class VaultTests: XCTestCase {
         let v = sampleVault()
         let deck = v.gradeDeck()
         XCTAssertEqual(deck.count, 13)
-        let guessed = deck.prefix { v.displayState(of: $0) == .guessed }
+        // Sensitive facts come first (Stage1Tests); after them, guessed before told.
+        let rest = deck.drop { $0.category.isSensitive }
+        let guessed = rest.prefix { v.displayState(of: $0) == .guessed }
         XCTAssertEqual(guessed.count, 5)
         // Rotates through AIs: the first guessed facts come from different AIs.
         XCTAssertEqual(guessed.prefix(3).map { v.aiKeys(of: $0).first! }, ["chatgpt", "claude", "gemini"])

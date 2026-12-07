@@ -15,6 +15,8 @@ enum ActiveSheet: Identifiable, Equatable {
     case profile
     case data
     case resultsCard
+    case reveal(aiKey: String)
+    case settingsCheck(aiKey: String)
     case detail(factId: String)
     case forget(aiKey: String?, factIds: [String])
     case request(RequestSeed)
@@ -24,6 +26,8 @@ enum ActiveSheet: Identifiable, Equatable {
         case .profile: return "profile"
         case .data: return "data"
         case .resultsCard: return "results"
+        case .reveal(let ai): return "reveal-\(ai)"
+        case .settingsCheck(let ai): return "settings-\(ai)"
         case .detail(let id): return "detail-\(id)"
         case .forget(let ai, let ids): return "forget-\(ai ?? "")-\(ids.joined(separator: ","))"
         case .request(let seed): return "request-\(seed.aiKey)-\(seed.factKeys.joined(separator: ","))"
@@ -114,7 +118,7 @@ final class AppModel {
             do {
                 loaded = try real.load() ?? Vault(now: now)
             } catch {
-                problem = "Your saved map couldn't be read, so RememberMe started fresh. The old file was kept."
+                problem = "Your saved map couldn't be read, so What AI Knows started fresh. The old file was kept."
                 (real as? FileVaultStore).map { _ = $0.quarantine() }
             }
         }
@@ -156,6 +160,12 @@ final class AppModel {
     }
 
     var store: any VaultStore { isSample ? sampleStore : realStore }
+
+    /// The Privacy tab (requests, rights, Learn) shows once something has been graded or asked, or for the sample.
+    /// Before that, the app is just: add an AI, see the result, check it.
+    var showsPrivacyTab: Bool {
+        isSample || !vault.grades.isEmpty || !vault.forgetRequests.isEmpty || !vault.privacyRequests.isEmpty
+    }
     /// vault.json, for the Troubleshooting encryption line; nil with an in-memory store.
     var realVaultURL: URL? { (realStore as? FileVaultStore)?.url }
     var registry: ServiceRegistry { .shared }

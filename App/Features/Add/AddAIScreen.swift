@@ -70,6 +70,7 @@ struct AddAIScreen: View {
                         .accessibilityIdentifier("openAI")
                     }
                     MetaText(openHelp)
+                    MetaText("Using \(aiLabel) on a Mac? Copy the prompt here and paste it there. With the same Apple Account on both, what you copy on one pastes on the other.")
                     DisclosureGroup(isExpanded: $showPrompt) {
                         Text(Prompts.master)
                             .font(Typo.mono)
@@ -124,7 +125,7 @@ struct AddAIScreen: View {
                         .buttonStyle(.primary)
                         .disabled(reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityIdentifier("addToMap")
-                    MetaText("Or in \(aiLabel), select the reply's text › Share › RememberMe. Not its share-link button: that makes the chat public.")
+                    MetaText("Or in \(aiLabel), select the reply's text › Share › What AI Knows. Not its share-link button: that makes the chat public.")
                     DisclosureGroup(isExpanded: $showTrouble) {
                         VStack(alignment: .leading, spacing: 8) {
                             ForEach(troubleLines, id: \.self) { MetaText($0) }
@@ -238,7 +239,7 @@ struct AddAIScreen: View {
         return [
             memory.isEmpty ? "Make sure memory is on in its settings." : "Make sure memory is on: \(memory)",
             "Start a new chat and paste the prompt exactly as copied.",
-            "If \(aiLabel) says it can't, ask it in plain words what it remembers about you, and paste that reply. RememberMe can read a plain list too.",
+            "If \(aiLabel) says it can't, ask it in plain words what it remembers about you, and paste that reply. What AI Knows can read a plain list too.",
         ]
     }
 
@@ -292,8 +293,12 @@ struct AddAIScreen: View {
         model.mapFilter = nil
         model.selectedGroupId = nil
         model.tab = .map
-        model.showToast(Toast(message: "Added \(result.factCount) \(result.factCount == 1 ? "fact" : "facts") from \(result.aiLabel)",
-                              detail: extra.isEmpty ? nil : extra.joined(separator: " "), action: .gradeThem), seconds: 6)
+        // The first result gets the screen to itself; notes about the paste follow as a toast.
+        model.sheet = .reveal(aiKey: result.aiKey)
+        if !extra.isEmpty {
+            model.showToast(Toast(message: "Added \(result.factCount) \(result.factCount == 1 ? "fact" : "facts") from \(result.aiLabel)",
+                                  detail: extra.joined(separator: " "), action: .gradeThem), seconds: 6)
+        }
     }
 }
 

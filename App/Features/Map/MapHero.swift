@@ -71,17 +71,24 @@ struct MapHero: View {
 
     var body: some View {
         // The design area keeps the 390×350 ratio and fits the space it's given; the frame is full width so the
-        // net and web reach both edges of the screen.
+        // net and web reach both edges of the screen. On first run there are no pills, only You on the net, so the
+        // frame is shorter (a band through the middle of the design area) and all three first-run buttons fit above
+        // the floating tab bar without scrolling.
         Color.clear
-            .aspectRatio(MapGeometry.width / MapGeometry.height, contentMode: .fit)
+            .aspectRatio(MapGeometry.width / (firstRun ? Self.firstRunHeight : MapGeometry.height), contentMode: .fit)
             .frame(maxWidth: .infinity)
             .overlay { GeometryReader { geo in content(size: geo.size) } }
             .clipped()
     }
 
+    /// Design units of height shown on first run; the band is centred on You and keeps the full-width scale.
+    static let firstRunHeight: Double = 240
+
     @ViewBuilder
     private func content(size: CGSize) -> some View {
-        let scale = min(size.width / MapGeometry.width, size.height / MapGeometry.height)
+        // First run fills the width and crops top and bottom; otherwise the whole design area fits.
+        let scale = firstRun ? size.width / MapGeometry.width
+                             : min(size.width / MapGeometry.width, size.height / MapGeometry.height)
         let origin = CGPoint(x: (size.width - MapGeometry.width * scale) / 2, y: (size.height - MapGeometry.height * scale) / 2)
         let pillSizes = groups.map { PillMetrics.size(title: $0.title, count: "\($0.facts.count)", typeSize: typeSize) }
         let layout = MapGeometry.layout(zip(groups, pillSizes).map { group, size in

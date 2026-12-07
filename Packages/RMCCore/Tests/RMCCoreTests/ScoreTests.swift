@@ -44,28 +44,36 @@ final class ScoreTests: XCTestCase {
         XCTAssertEqual(v.scores().first?.percent, 13)
     }
 
-    func testResultsCardOnlyRejectedFacts() {
+    func testResultsCardIsNumbersOnlyUnlessAWrongGuessIsPicked() {
         let v = graded()
         let card = ResultsCardData.make(from: v)
-        XCTAssertEqual(card.rows.map(\.label), ["Claude", "ChatGPT", "Gemini"])
-        XCTAssertEqual(card.rows[1].line, "86% right · 7 facts")
-        XCTAssertEqual(card.wrongGuess?.text, "Has a cat named Biscuit")
-        XCTAssertEqual(card.wrongGuess?.heading, "Gemini's weirdest wrong guess")
-        XCTAssertEqual(card.wrongGuess?.quoted, "\u{201C}Has a cat named Biscuit\u{201D}")
+        XCTAssertEqual(card.headline, "My AIs think they know 13 things about me.")
+        XCTAssertEqual(card.lines, ["3 are wrong."])
+        XCTAssertEqual(card.rows.map(\.label), ["ChatGPT", "Claude", "Gemini"])
+        XCTAssertEqual(card.rows[0].line, "7 things")
+        // No fact text by default.
+        XCTAssertNil(card.wrongGuess)
+        // Turned on: the most recent wrong guess.
+        let shown = ResultsCardData.make(from: v, showWrongGuess: true)
+        XCTAssertEqual(shown.wrongGuess?.text, "Has a cat named Biscuit")
+        XCTAssertEqual(shown.wrongGuess?.heading, "Gemini's weirdest wrong guess")
+        XCTAssertEqual(shown.wrongGuess?.quoted, "\u{201C}Has a cat named Biscuit\u{201D}")
         // Choosing a fact that isn't rejected falls back to a rejected one.
         let trueFact = v.fact(text: "Learning Spanish")!
-        let tricked = ResultsCardData.make(from: v, wrongGuessId: trueFact.id)
+        let tricked = ResultsCardData.make(from: v, wrongGuessId: trueFact.id, showWrongGuess: true)
         XCTAssertNotEqual(tricked.wrongGuess?.text, trueFact.text)
         XCTAssertEqual(v.grades[v.fact(text: tricked.wrongGuess!.text)!.key]?.value, .no)
         // Choosing another wrong guess works.
         let marketing = v.fact(text: "Works in marketing")!
-        XCTAssertEqual(ResultsCardData.make(from: v, wrongGuessId: marketing.id).wrongGuess?.heading, "ChatGPT's weirdest wrong guess")
-        // Hiding it.
-        XCTAssertNil(ResultsCardData.make(from: v, hideWrongGuess: true).wrongGuess)
-        // No grades: no rows and no wrong guess.
+        XCTAssertEqual(ResultsCardData.make(from: v, wrongGuessId: marketing.id, showWrongGuess: true).wrongGuess?.heading,
+                       "ChatGPT's weirdest wrong guess")
+        // No grades: the count alone.
         let empty = ResultsCardData.make(from: sampleVault())
-        XCTAssertTrue(empty.rows.isEmpty)
+        XCTAssertEqual(empty.headline, "My AIs think they know 13 things about me.")
+        XCTAssertTrue(empty.lines.isEmpty)
         XCTAssertNil(empty.wrongGuess)
+        // Nothing imported.
+        XCTAssertEqual(ResultsCardData.make(from: Vault(now: day())).headline, "What do AIs know about me?")
     }
 
     func testResultsCardUpToFiveAIs() throws {
@@ -84,7 +92,7 @@ final class ScoreTests: XCTestCase {
 final class ProfileTests: XCTestCase {
     func testSampleProfile() {
         let expected = """
-        About me (from my RememberMeChat profile, updated 2026-12-05). Use it to tailor your answers, and ask me if something seems out of date.
+        About me (from my What AI Knows profile, updated 2026-12-05). Use it to tailor your answers, and ask me if something seems out of date.
         Work: Manages a small team.
         Skills: Learning Spanish.
         Goals: Training for a half marathon; Wants to launch a side project.
@@ -161,6 +169,6 @@ final class BackupTests: XCTestCase {
         var broken = good
         var vault2 = broken["vault"] as! [String: Any]; vault2.removeValue(forKey: "facts"); broken["vault"] = vault2
         XCTAssertThrowsError(try Backup.decode(data(broken)))
-        XCTAssertEqual(BackupError().errorDescription, "That file isn't a RememberMeChat backup.")
+        XCTAssertEqual(BackupError().errorDescription, "That file isn't a What AI Knows backup.")
     }
 }

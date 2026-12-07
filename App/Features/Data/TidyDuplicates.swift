@@ -28,7 +28,7 @@ struct TidyDuplicatesSection: View {
             .accessibilityIdentifier("tidyDuplicates")
 
             if expanded {
-                MetaText("Different AIs often say the same thing in different words. Copy this prompt into any AI, paste its reply here, and RememberMe merges the facts it grouped. Nothing changes until you tap Merge, and you can undo it.")
+                MetaText("Different AIs often say the same thing in different words. Copy this prompt into any AI, paste its reply here, and What AI Knows merges the facts it grouped. Nothing changes until you tap Merge, and you can undo it.")
                 Button(copied ? "Copied" : "Copy the prompt") {
                     let current = model.vault.mergeList()
                     list = current

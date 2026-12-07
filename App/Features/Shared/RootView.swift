@@ -21,9 +21,12 @@ struct RootView: View {
                 AddAIScreen()
                     .tabItem { Label("Add an AI", systemImage: "plus.circle") }
                     .tag(AppTab.add)
-                PrivacyScreen()
-                    .tabItem { Label("Privacy", systemImage: "hand.raised") }
-                    .tag(AppTab.privacy)
+                // Requests, rights and Learn wait until there's a first result to act on (Stage 1).
+                if model.showsPrivacyTab {
+                    PrivacyScreen()
+                        .tabItem { Label("Privacy", systemImage: "hand.raised") }
+                        .tag(AppTab.privacy)
+                }
             }
             .tint(Tok.heading)
         }
@@ -181,7 +184,7 @@ struct LockView: View {
             Tok.ground.ignoresSafeArea()
             VStack(spacing: 16) {
                 Wordmark()
-                H2("RememberMe is locked")
+                H2("What AI Knows is locked")
                 if failed { MetaText("That didn't work. Try again.", color: Tok.danger) }
                 Button("Unlock") { Task { await unlock() } }
                     .buttonStyle(.primary)
@@ -201,7 +204,7 @@ struct LockView: View {
             return
         }
         do {
-            if try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock RememberMe") {
+            if try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock What AI Knows") {
                 model.isLocked = false
                 failed = false
             }
@@ -219,6 +222,8 @@ struct SheetContent: View {
         case .profile: ProfileSheet().rmcSheet()
         case .data: YourDataSheet().rmcSheet()
         case .resultsCard: ResultsCardSheet().rmcSheet()
+        case .reveal(let ai): RevealSheet(aiKey: ai).rmcSheet()
+        case .settingsCheck(let ai): SettingsCheckSheet(aiKey: ai).rmcSheet()
         case .detail(let id): FactDetailSheet(factId: id).rmcSheet(startLarge: false)
         case .forget(let ai, let ids): ForgetSheet(initialAI: ai, preselected: ids).rmcSheet()
         case .request(let seed): RequestComposeSheet(seed: seed).rmcSheet()

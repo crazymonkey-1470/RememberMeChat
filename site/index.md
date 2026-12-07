@@ -1,6 +1,6 @@
 # What do your AIs know about you?
 
-RememberMeChat is a free iPhone app that shows what the AI assistants you use say they remember about you. Copy one prompt into each assistant, paste its reply back, and see everything in one map: which AI knows what, and which facts it guessed rather than heard from you. Then check each fact, ask an AI to forget, and use your privacy rights.
+What AI Knows is a free iPhone app that shows what the AI assistants you use say they remember about you. Copy one prompt into each assistant, paste its reply back, and see everything in one map: which AI knows what, and which facts it guessed rather than heard from you. Then check each fact, ask an AI to forget, and use your privacy rights.
 
 Everything stays on your iPhone. The app has no account, no servers and no internet code.
 

@@ -8,6 +8,8 @@ public struct PreparedImport: Sendable, Equatable {
     public var pickedLabel: String
     public var reply: CleanReply
     public var rawText: String
+    /// How the paste reached the app.
+    public var origin: ImportOrigin = .asked
 
     /// True when the reply names a different AI from the one picked on screen.
     public var mismatch: Bool { aiKey != pickedKey }
@@ -143,6 +145,11 @@ extension Vault {
         imports.last { $0.aiKey == aiKey }
     }
 
+    /// The AI's latest import that reached the app this way.
+    public func latestImport(for aiKey: String, origin: ImportOrigin) -> ImportRecord? {
+        imports.last { $0.aiKey == aiKey && $0.origin == origin }
+    }
+
     /// The label to show for an AI: its latest import's label, or the registry's.
     public func label(for aiKey: String, registry: ServiceRegistry = .shared) -> String {
         if registry.isKnown(aiKey) { return registry.label(for: aiKey) }
@@ -153,8 +160,9 @@ extension Vault {
         registry.company(for: aiKey, label: label(for: aiKey, registry: registry))
     }
 
-    public func importPlan(for aiKey: String) -> ImportPlan {
-        guard let latest = latestImport(for: aiKey) else { return .new }
+    /// Replies and settings pastes are planned apart: pasting an AI's settings never replaces its reply.
+    public func importPlan(for aiKey: String, origin: ImportOrigin = .asked) -> ImportPlan {
+        guard let latest = latestImport(for: aiKey, origin: origin) else { return .new }
         return latest.complete ? .replace : .continuePart
     }
 
@@ -162,12 +170,13 @@ extension Vault {
     @discardableResult
     public mutating func apply(_ prepared: PreparedImport, now: Date, importId: String? = nil) -> ImportResult {
         let key = prepared.aiKey
-        let plan = importPlan(for: key)
+        let origin = prepared.origin
+        let plan = importPlan(for: key, origin: origin)
         let reply = prepared.reply
         let recordId: String
         switch plan {
         case .continuePart:
-            let index = imports.lastIndex { $0.aiKey == key }!
+            let index = imports.lastIndex { $0.aiKey == key && $0.origin == origin }!
             imports[index].rawText += "\n\n" + prepared.rawText
             for access in reply.memoryAccess where !imports[index].memoryAccess.contains(access) {
                 imports[index].memoryAccess.append(access)
@@ -177,8 +186,9 @@ extension Vault {
         case .replace, .new:
             recordId = importId ?? Vault.newId(prefix: "i_")
             let record = ImportRecord(id: recordId, aiKey: key, aiLabel: prepared.aiLabel, importedAt: now,
-                                      memoryAccess: reply.memoryAccess, complete: reply.complete, rawText: prepared.rawText)
-            if plan == .replace, let index = imports.lastIndex(where: { $0.aiKey == key }) {
+                                      memoryAccess: reply.memoryAccess, complete: reply.complete, rawText: prepared.rawText,
+                                      origin: origin)
+            if plan == .replace, let index = imports.lastIndex(where: { $0.aiKey == key && $0.origin == origin }) {
                 let oldId = imports[index].id
                 imports[index] = record
                 for id in facts.keys { facts[id]!.sources.removeAll { $0.importId == oldId } }
@@ -193,9 +203,16 @@ extension Vault {
             guard !factKey.isEmpty else { continue }
             let id = Normalize.factId(forKey: factKey)
             let source = FactSource(importId: recordId, aiKey: key, basis: clean.basis, source: clean.source, originalText: clean.text)
+            // A settings screen words things its own way: a line that says the same as a fact this AI
+            // already reported joins that fact, so it isn't counted twice or as "not shown in settings".
+            if origin == .settings, facts[id]?.key != factKey,
+               let match = closestReported(to: clean.text, by: key, excluding: recordId) {
+                if !facts[match.id]!.sources.contains(where: { $0.importId == recordId }) { facts[match.id]!.sources.append(source) }
+                continue
+            }
             if var fact = facts[id], fact.key == factKey {
                 if !fact.sources.contains(where: { $0.importId == recordId }) { fact.sources.append(source) }
-                if fact.deleted && grades[factKey]?.value != .no { fact.deleted = false }
+                if fact.deleted && !isWrong(factKey) { fact.deleted = false }
                 fact.keptByYou = false
                 facts[id] = fact
             } else if facts[id] == nil {
@@ -207,7 +224,8 @@ extension Vault {
         }
 
         if plan == .replace { pruneOrphans() }
-        if reply.complete { updateForgetStatuses(aiKey: key, importId: recordId) }
+        // Only a reply to the prompt re-checks a forget request; the settings screen is a different view.
+        if reply.complete && origin == .asked { updateForgetStatuses(aiKey: key, importId: recordId) }
         updatedAt = now
         return ImportResult(importId: recordId, aiKey: key, aiLabel: label(for: key), factCount: reply.facts.count,
                             newFacts: newFacts, complete: reply.complete, skippedSecrets: reply.skippedSecrets,
@@ -226,7 +244,7 @@ extension Vault {
     /// Facts left with no sources stay (as "Kept by you") when graded yes or edited; the rest are removed.
     mutating func pruneOrphans() {
         for (id, fact) in facts where fact.sources.isEmpty {
-            if grades[fact.key]?.value == .yes || fact.edited {
+            if isRight(fact.key) || fact.edited {
                 facts[id]!.keptByYou = true
             } else {
                 facts.removeValue(forKey: id)
@@ -254,13 +272,32 @@ extension Vault {
     // MARK: Display state and visibility
 
     public func displayState(of fact: Fact) -> DisplayState {
-        if let grade = grades[fact.key] { return grade.value == .no ? .rejected : .confirmed }
+        if let grade = grades[fact.key] { return grade.value.isWrong ? .rejected : .confirmed }
         return fact.allInferred ? .guessed : .told
     }
 
     /// Not deleted and not rejected.
     public func isVisible(_ fact: Fact) -> Bool {
-        !fact.deleted && grades[fact.key]?.value != .no
+        !fact.deleted && !isWrong(fact.key)
+    }
+
+    /// Graded wrong or out of date.
+    public func isWrong(_ factKey: String) -> Bool { grades[factKey]?.value.isWrong ?? false }
+
+    /// Graded right, or right but never told.
+    public func isRight(_ factKey: String) -> Bool { grades[factKey]?.value.isRight ?? false }
+
+    /// The fact this AI already reported (outside `importId`) that best says the same as `text`, if any.
+    func closestReported(to text: String, by aiKey: String, excluding importId: String) -> Fact? {
+        var best: (fact: Fact, score: Double)?
+        for fact in facts.values where !fact.deleted
+            && fact.sources.contains(where: { $0.aiKey == aiKey && $0.importId != importId }) {
+            let score = FactMatch.score(text, fact.text)
+            if score >= FactMatch.threshold, score > (best?.score ?? 0) || (score == best?.score && fact.order < best!.fact.order) {
+                best = (fact, score)
+            }
+        }
+        return best?.fact
     }
 
     /// Visible facts in import order.

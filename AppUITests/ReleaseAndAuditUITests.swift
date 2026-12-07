@@ -162,7 +162,7 @@ final class AccessibilityAuditTests: XCTestCase {
     @MainActor
     func testYourData() throws {
         let app = launch(["-RMCSample", "YES", "-RMCScreen", "data"])
-        let line = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "RememberMe has no internet code")).firstMatch
+        let line = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "What AI Knows has no internet code")).firstMatch
         XCTAssertTrue(line.waitForExistence(timeout: 10))
         try audit(app, "your data", tabScreen: false)
     }

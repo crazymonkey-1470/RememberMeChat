@@ -57,7 +57,47 @@ public struct Grade: Codable, Sendable, Equatable {
     public init(value: GradeValue, at: Date) { self.value = value; self.at = at }
 }
 
-public enum GradeValue: String, Codable, Sendable { case yes, no }
+/// The person's answer for a fact. The raw values of `yes` and `no` predate the other two, so old vaults read as before.
+public enum GradeValue: String, Codable, Sendable, CaseIterable {
+    /// "Right"
+    case yes
+    /// "Wrong"
+    case no
+    /// "Out of date": it was true once.
+    case outdated
+    /// "Right, but I never told it"
+    case notTold
+
+    /// Right, or right but never told.
+    public var isRight: Bool { self == .yes || self == .notTold }
+    /// Wrong, or out of date. Hidden from the map like a wrong fact.
+    public var isWrong: Bool { self == .no || self == .outdated }
+
+    /// The button and the answer as shown: "Right", "Wrong", "Out of date", "Right, but I never told it".
+    public var label: String {
+        switch self {
+        case .yes: return "Right"
+        case .no: return "Wrong"
+        case .outdated: return "Out of date"
+        case .notTold: return "Right, but I never told it"
+        }
+    }
+}
+
+/// How a paste reached the app. Shown on each fact as where it was seen.
+public enum ImportOrigin: String, Codable, Sendable, CaseIterable {
+    /// A reply to the app's prompt: "Reported when asked".
+    case asked
+    /// Copied from the AI's own memory settings screen: "Shown in settings".
+    case settings
+
+    public var label: String {
+        switch self {
+        case .asked: return "Reported when asked"
+        case .settings: return "Shown in settings"
+        }
+    }
+}
 
 public struct ImportRecord: Codable, Sendable, Equatable, Identifiable {
     public var id: String
@@ -67,10 +107,27 @@ public struct ImportRecord: Codable, Sendable, Equatable, Identifiable {
     public var memoryAccess: [SourceKind]
     public var complete: Bool
     public var rawText: String   // kept so an import can be audited or redone
+    /// Vaults saved before this field existed read as `.asked`.
+    public var origin: ImportOrigin
 
-    public init(id: String, aiKey: String, aiLabel: String, importedAt: Date, memoryAccess: [SourceKind], complete: Bool, rawText: String) {
+    public init(id: String, aiKey: String, aiLabel: String, importedAt: Date, memoryAccess: [SourceKind], complete: Bool,
+                rawText: String, origin: ImportOrigin = .asked) {
         self.id = id; self.aiKey = aiKey; self.aiLabel = aiLabel; self.importedAt = importedAt
-        self.memoryAccess = memoryAccess; self.complete = complete; self.rawText = rawText
+        self.memoryAccess = memoryAccess; self.complete = complete; self.rawText = rawText; self.origin = origin
+    }
+
+    enum CodingKeys: String, CodingKey { case id, aiKey, aiLabel, importedAt, memoryAccess, complete, rawText, origin }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        aiKey = try c.decode(String.self, forKey: .aiKey)
+        aiLabel = try c.decode(String.self, forKey: .aiLabel)
+        importedAt = try c.decode(Date.self, forKey: .importedAt)
+        memoryAccess = try c.decode([SourceKind].self, forKey: .memoryAccess)
+        complete = try c.decode(Bool.self, forKey: .complete)
+        rawText = try c.decode(String.self, forKey: .rawText)
+        origin = try c.decodeIfPresent(ImportOrigin.self, forKey: .origin) ?? .asked
     }
 }
 

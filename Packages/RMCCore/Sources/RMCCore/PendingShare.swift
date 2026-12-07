@@ -1,6 +1,6 @@
 import Foundation
 
-/// A reply shared to RememberMe from another app (phase 2, S1). The share extension saves it in the App
+/// A reply shared to What AI Knows from another app (phase 2, S1). The share extension saves it in the App
 /// Group container; the app takes it the next time it becomes active and opens "Review before adding".
 /// At most one share is pending: a newer one replaces it. Nothing here touches the network.
 ///

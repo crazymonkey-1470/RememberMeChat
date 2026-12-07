@@ -82,7 +82,7 @@ final class SmokeUITests: XCTestCase {
         let button = app.buttons["yourDataButton"]
         XCTAssertTrue(button.waitForExistence(timeout: 10))
         button.tap()
-        XCTAssertTrue(text(app, containing: "RememberMe has no internet code").waitForExistence(timeout: 5))
+        XCTAssertTrue(text(app, containing: "What AI Knows has no internet code").waitForExistence(timeout: 5))
     }
 
     // Phase 2, 6.5: review before adding.
@@ -108,7 +108,22 @@ final class SmokeUITests: XCTestCase {
         let confirm = app.buttons["reviewAdd"]
         XCTAssertEqual(confirm.label, "Add 6 facts")
         confirm.tap()
-        XCTAssertTrue(app.staticTexts["6 facts from 1 AI"].waitForExistence(timeout: 5))
+        // Stage 1: the first result gets its own screen, then grading has four answers and the three numbers.
+        XCTAssertTrue(text(app, containing: "ChatGPT thinks it knows").waitForExistence(timeout: 5))
+        let reveal = app.descendants(matching: .any)["revealCount"]
+        XCTAssertTrue(reveal.exists)
+        XCTAssertTrue(reveal.label.contains("6"), reveal.label)
+        app.buttons["revealGrade"].tap()
+        let notTold = app.buttons["gradeNotTold"]
+        XCTAssertTrue(notTold.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["gradeOutdated"].exists)
+        XCTAssertTrue(text(app, containing: "1 of 6").exists)
+        notTold.tap()
+        XCTAssertTrue(text(app, containing: "2 of 6").waitForExistence(timeout: 5))
+        XCTAssertTrue(text(app, containing: "6 things · 0 wrong").exists)
+        XCTAssertTrue(app.buttons["checkSettings-chatgpt"].exists)
+        // Grading something brings the Privacy tab.
+        XCTAssertTrue(app.tabBars.buttons["Privacy"].exists)
     }
 
     // Phase 2, S1: a reply shared from another app opens Review, as the AI the reply names.
@@ -118,7 +133,11 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["6 facts from Claude"].waitForExistence(timeout: 10))
         XCTAssertFalse(text(app, containing: "This reply says it's from").exists)
         app.buttons["reviewAdd"].tap()
+        XCTAssertTrue(text(app, containing: "Claude thinks it knows").waitForExistence(timeout: 5))
+        app.buttons["Close"].tap()
         XCTAssertTrue(app.staticTexts["6 facts from 1 AI"].waitForExistence(timeout: 5))
+        // Nothing graded yet: no Privacy tab.
+        XCTAssertFalse(app.tabBars.buttons["Privacy"].exists)
     }
 
     // "Open ChatGPT" copies the prompt and opens ChatGPT with it. Not tapped here: it would leave the app.
@@ -132,7 +151,7 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(open.waitForExistence(timeout: 5))
         XCTAssertEqual(open.label, "Open ChatGPT")
         XCTAssertTrue(text(app, containing: "copies the prompt and starts a new chat with it").exists)
-        XCTAssertTrue(text(app, containing: "Share › RememberMe").exists)
+        XCTAssertTrue(text(app, containing: "Share › What AI Knows").exists)
     }
 
     @MainActor

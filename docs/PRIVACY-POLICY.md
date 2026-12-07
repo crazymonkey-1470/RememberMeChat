@@ -1,9 +1,9 @@
-# RememberMeChat privacy policy
+# What AI Knows privacy policy
 
 *Last updated: December 5, 2026*
 
 ## The short version
-RememberMeChat (also called RememberMe in the app) collects nothing. We never see your data.
+What AI Knows collects nothing. We never see your data.
 
 ## What the app collects
 Nothing. There are no accounts, no analytics, no crash reporting, no ads and no tracking. The app has no servers.
@@ -27,7 +27,7 @@ If you ask to be reminded (for example when a request is due), the app schedules
 - In the app: **Your data › Delete everything**.
 - Or delete the app from your iPhone.
 
-Deleting your data in RememberMe doesn't delete anything an AI company keeps. The app can help you ask a company to delete its copy.
+Deleting your data in What AI Knows doesn't delete anything an AI company keeps. The app can help you ask a company to delete its copy.
 
 ## Children
 The app isn't directed at children and collects nothing from anyone.

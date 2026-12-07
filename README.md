@@ -1,10 +1,10 @@
-# RememberMeChat
+# What AI Knows
 
 **See what your AIs know about you.** An iPhone app that turns what your AI assistants say they remember about you into one map, lets you grade it, helps you ask them to forget, and drafts privacy requests to the companies behind them. Your data stays on your iPhone.
 
 ## What it does
 1. **See.** Copy one prompt into ChatGPT, Claude, Gemini, Grok, Copilot or any AI. Paste its reply back. The app shows everything every AI reported in one mind map, with which AI knows what.
-2. **Check.** Swipe through the facts ("That's me" / "Not me"). Each AI gets a score, and you can share a results card.
+2. **Check.** Swipe through the facts: Right, Wrong, Out of date, or "Right, but I never told it". Each AI gets three numbers: how many things it knows, how many are wrong, and how many aren't shown in its own memory settings. Share a numbers-only results card.
 3. **Fix.** Ask an AI to forget wrong or unwanted facts: the app copies a ready-made request and a cleanup checklist for that AI's settings. Import again later to see whether it still reports them.
 4. **Use your rights.** Draft privacy requests (see my data, delete it, stop training on it, stop stating these facts), routed to each company's email or form, with deadlines for New Jersey, California, other US states, the EU, the UK and elsewhere. Track replies, draft appeals and copy complaint summaries.
 5. **Learn.** Dated, sourced, plain-language summaries of what each company keeps, in three layers: the AI's memory, the company's copy of your chats, and trained models.

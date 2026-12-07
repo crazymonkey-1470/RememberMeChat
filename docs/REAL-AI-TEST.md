@@ -10,9 +10,9 @@ Test the master prompt on the real AIs, on **personal** accounts (not work ones)
    - Grok: Settings › Data Controls › Personalize Grok with your conversation history
    - Copilot: Settings › Personalization › Saved memories › Manage
 2. **Start a new chat** in that AI.
-3. In RememberMe: **Add an AI** › pick the AI › **Copy the prompt**. Paste it into the new chat and send.
+3. In What AI Knows: **Add an AI** › pick the AI › **Copy the prompt**. Paste it into the new chat and send.
 4. When the reply finishes, **copy the whole reply** (the AI's own copy button copies all of it; if it stopped early, type `continue` and copy that too).
-5. In RememberMe, **paste it** in step 3 › **Add to my map**.
+5. In What AI Knows, **paste it** in step 3 › **Add to my map**.
 6. **Note the outcome** in the table below: what the Review screen said, how many facts, and how many are wrong.
 
 Outcomes: **ok** (Review with no banner), **partial** ("cut off" or "damaged" banner), **plain list** ("wasn't in the usual format"), **refusal** ("says it doesn't have a memory of you"), **error** (a red message under the paste box; copy its first words).
