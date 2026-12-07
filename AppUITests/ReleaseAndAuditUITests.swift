@@ -189,4 +189,19 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["shareCard"].waitForExistence(timeout: 10))
         try audit(app, "results card", tabScreen: false, scrolls: 1)
     }
+
+    /// Overnight audit, Phase 5: at the largest text size the grade card's tags ("Sensitive", "You told it") sat in
+    /// one row that couldn't wrap, so the card grew wider than the screen and its text was cut off on the left.
+    @MainActor
+    func testGradeCardFitsTheScreenAtTheLargestTextSize() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-RMCResetState", "YES", "-RMCMotion", "NO", "-RMCSample", "YES", "-RMCScreen", "grade",
+                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        let card = app.descendants(matching: .any)["gradeCard"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        let window = app.windows.firstMatch.frame
+        XCTAssertGreaterThanOrEqual(card.frame.minX, window.minX, "card starts off screen: \(card.frame)")
+        XCTAssertLessThanOrEqual(card.frame.maxX, window.maxX, "card ends off screen: \(card.frame)")
+    }
 }

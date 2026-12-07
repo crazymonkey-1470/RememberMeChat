@@ -206,7 +206,15 @@ struct GradeCard: View {
                 tag
             }
             if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) { names; tags }
+                // The tags wrap here: in one row, "Sensitive" and "You told it" made the card wider than the
+                // screen at the largest sizes (overnight audit, Phase 5).
+                VStack(alignment: .leading, spacing: 8) {
+                    names
+                    FlowLayout(spacing: 6) {
+                        if fact.category.isSensitive { Tag(text: "Sensitive", style: .neutral) }
+                        tag
+                    }
+                }
             } else {
                 HStack(spacing: 8) { names; Spacer(); tags }
             }
