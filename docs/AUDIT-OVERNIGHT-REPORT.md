@@ -29,7 +29,7 @@ Run: 2026-12-06 22:48 to 2026-12-07 06:28 (EST), branch `audit/overnight`. Nothi
 | 8 | App Store readiness: fields, names, review notes, screenshots | Lengths OK; file names and review notes fixed |
 | 9 | Website: build, check, links, CSP, screenshots | Builds and passes `--check` |
 | 10 | Accuracy: source links, legal data | 3 moved links followed; 9 legal questions for a lawyer |
-| 11 | Fix, re-run everything, CI | Green: run 47783853051 on `7c48fe9` (every step, 41 binary checks, 8 captioned App Store screenshots). The final push runs CI again. |
+| 11 | Fix, re-run everything, CI | Green: final run 47814624815 on `430ad99` (every step, all tests, 41 binary checks). Run 47783853051 on `7c48fe9` made the 8 captioned App Store screenshots. One run in between (47810496370) failed a contrast check on the results card because the audit started while the sheet was still fading in; fixed in `430ad99` (see DECISIONS). |
 
 ## Final runs (this Mac, 2026-12-07)
 | Run | Result | Log |
