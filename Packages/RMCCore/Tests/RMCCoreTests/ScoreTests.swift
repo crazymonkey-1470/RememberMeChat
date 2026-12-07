@@ -150,7 +150,8 @@ final class BackupTests: XCTestCase {
         let text = String(decoding: data, as: UTF8.self)
         XCTAssertTrue(text.contains("\"rmc_backup\" : 1"))
         XCTAssertTrue(text.contains("\"exportedAt\" : \"2026-12-05T12:00:00Z\""))
-        XCTAssertEqual(Backup.fileName(date: day(), timeZone: utc), "rememberme-backup-2026-12-05.json")
+        XCTAssertEqual(Backup.fileName(date: day(), timeZone: utc), "What AI Knows backup 2026-12-05.json")
+        XCTAssertEqual(Backup.markdownFileName(date: day(), timeZone: utc), "What AI Knows 2026-12-05.md")
         XCTAssertEqual(try Backup.decodeVault(Backup.encodeVault(v)), v)
     }
 

@@ -22,9 +22,14 @@ public enum Backup {
 
     public static func decoder() -> JSONDecoder { JSONDecoder() }
 
-    /// "rememberme-backup-2026-12-05.json"
+    /// "What AI Knows backup 2026-12-05.json" (the name people see in Files)
     public static func fileName(date: Date, timeZone: TimeZone = .current) -> String {
-        "rememberme-backup-\(DateText.ymd(date, timeZone: timeZone)).json"
+        "What AI Knows backup \(DateText.ymd(date, timeZone: timeZone)).json"
+    }
+
+    /// "What AI Knows 2026-12-05.md", the Markdown export.
+    public static func markdownFileName(date: Date, timeZone: TimeZone = .current) -> String {
+        "What AI Knows \(DateText.ymd(date, timeZone: timeZone)).md"
     }
 
     public static func encode(_ vault: Vault, exportedAt: Date) throws -> Data {

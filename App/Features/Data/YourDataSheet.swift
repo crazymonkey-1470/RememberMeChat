@@ -198,7 +198,7 @@ struct YourDataSheet: View {
 
     private var defaultFilename: String {
         switch exportKind {
-        case .markdown: return "WhatAIKnows-\(DateText.ymd(Date())).md"
+        case .markdown: return Backup.markdownFileName(date: Date())
         default: return Backup.fileName(date: Date())
         }
     }
