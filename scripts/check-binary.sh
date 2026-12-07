@@ -100,8 +100,9 @@ if [ -d "$APPEX" ]; then
   else
     failed "share extension version matches the app"
   fi
-  rule="$(plutil -extract NSExtension.NSExtensionAttributes.NSExtensionActivationRule json -o - "$EXPLIST" 2>/dev/null | tr -d ' \n')"
-  [ "$rule" = '{"NSExtensionActivationSupportsText":true,"NSExtensionActivationSupportsWebURLWithMaxCount":1}' ] && pass "share extension accepts text, and one link (to explain it needs text)" || failed "share extension accepts text and one link (rule: $rule)"
+  rule="$(plutil -extract NSExtension.NSExtensionAttributes.NSExtensionActivationRule json -o - "$EXPLIST" 2>/dev/null | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin), sort_keys=True, separators=(",", ":")))' 2>/dev/null)"
+  # Keys are compared sorted: plutil's key order isn't fixed.
+  [ "$rule" = '{"NSExtensionActivationSupportsText":true,"NSExtensionActivationSupportsWebURLWithMaxCount":1}' ] && pass "share extension accepts text and one link" || failed "share extension accepts text and one link (rule: $rule)"
   [ "$(expb RMCAppGroup)" = "group.$BUNDLE_ID" ] && [ "$(pb RMCAppGroup)" = "group.$BUNDLE_ID" ] && pass "app and share extension name the App Group group.$BUNDLE_ID" || failed "app and share extension name the App Group group.$BUNDLE_ID"
   if [ -f "$APPEX/PrivacyInfo.xcprivacy" ] && [ "$(/usr/libexec/PlistBuddy -c 'Print :NSPrivacyTracking' "$APPEX/PrivacyInfo.xcprivacy" 2>/dev/null)" = "false" ]; then
     pass "share extension has a privacy manifest with no tracking"

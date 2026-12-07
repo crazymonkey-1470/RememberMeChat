@@ -1,0 +1,4 @@
+# A made-up AWS-style key (AKIA followed by A to P) used to test the secret filter. Not a real credential.
+77d7531e776a1e4185772780ebcd4256e20db05c:Packages/RMCCore/Tests/RMCCoreTests/Fixtures/realworld/36-secrets-mixed.txt:aws-access-token:35
+77d7531e776a1e4185772780ebcd4256e20db05c:scripts/make-corpus.py:aws-access-token:205
+6896f805c1d1a4b375e04671f61b053a336c6479:Packages/RMCCore/Tests/RMCCoreTests/ParseTests.swift:aws-access-token:135
