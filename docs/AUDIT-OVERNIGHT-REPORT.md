@@ -1,15 +1,15 @@
 # Overnight audit report: What AI Knows (app + website)
 
-Run: 2026-12-06 22:48 to 2026-12-07 {{END}} (EST), branch `audit/overnight`. Nothing was merged into `claude/ios-v1-x5yw7z`.
+Run: 2026-12-06 22:48 to 2026-12-07 06:28 (EST), branch `audit/overnight`. Nothing was merged into `claude/ios-v1-x5yw7z`.
 
 ## Summary (read this on your phone)
-1. **TestFlight: GO** once you've enrolled the LLC, registered the bundle IDs and added the 4 secrets. The code builds with no warnings, the analyzer is clean, and every test and check passes ({{TESTS}}).
-2. **App Store: NO-GO yet.** The blockers are on your side: the organization enrollment (D-U-N-S), and the site isn't live (no DNS records). {{SHOTS}}
+1. **TestFlight: GO** once you've enrolled the LLC, registered the bundle IDs and added the 4 secrets. The code builds with no warnings, the analyzer is clean, and every test and check passes (core 144, app 29, UI 20 with 1 Release-only skip; every `scripts/check-*`, the site build and CI).
+2. **App Store: NO-GO yet.** The blockers are on your side: the organization enrollment (D-U-N-S), and the site isn't live (no DNS records). The 8 captioned 6.9-inch App Store screenshots are ready in `docs/app-store-screenshots/` (1320×2868, no alpha, made on CI).
 3. **Security:** gitleaks found no real secrets in git history (3 hits, all the fake test key). No networking in the app or the extension. Workflows hardened.
 4. **Top risk 1:** the share extension had two bugs that only show in a signed build. Safari text was lost, and a Safari link saved the page title as a reply. Both are fixed and tested, but real AI apps may share in yet another way, so test it on the phone (DEVICE-TEST).
 5. **Top risk 2:** legal data for "other US states" uses one 45-day deadline for all of them; Iowa and Utah probably differ. See `docs/AUDIT-LAWYER-LIST.md`.
 6. **Top risk 3:** nothing has run on a real iPhone yet (Face ID, file protection, Mail, notifications, sharing from real AI apps).
-7. **Fixed tonight:** {{FIXCOUNT}} bugs, each with a test or a before/after proof (list below).
+7. **Fixed tonight:** 10 bugs, each with a test or a before/after proof (list below).
 8. **Your to-dos:** DNS in Cloudflare › enroll JCS with D-U-N-S › register IDs › 4 secrets › TestFlight › DEVICE-TEST › REAL-AI-TEST › lawyer › approve the merge.
 9. **Merge** `audit/overnight` into `claude/ios-v1-x5yw7z` when you're happy. The rename itself is only on this branch, and merging deploys the new site.
 10. Full details, open issues and screenshots below.
@@ -29,10 +29,23 @@ Run: 2026-12-06 22:48 to 2026-12-07 {{END}} (EST), branch `audit/overnight`. Not
 | 8 | App Store readiness: fields, names, review notes, screenshots | Lengths OK; file names and review notes fixed |
 | 9 | Website: build, check, links, CSP, screenshots | Builds and passes `--check` |
 | 10 | Accuracy: source links, legal data | 3 moved links followed; 9 legal questions for a lawyer |
-| 11 | Fix, re-run everything, CI | {{CI}} |
+| 11 | Fix, re-run everything, CI | Green: run 47783853051 on `7c48fe9` (every step, 41 binary checks, 8 captioned App Store screenshots). The final push runs CI again. |
 
-## Final runs (this Mac, {{RUNDATE}})
-{{RUNS}}
+## Final runs (this Mac, 2026-12-07)
+| Run | Result | Log |
+|---|---|---|
+| Core `swift test` | 144 tests, 0 failures | `build/final/core-tests.log` |
+| App unit tests | 29 (9 + 20 in two bundles), 0 failures | `build/final/app-and-ui-tests.log` |
+| UI tests | 20, 0 failures, 1 skipped (`testLaunchArgumentsAreIgnored` runs only in Release) | same |
+| Grade card before the fix | Hangs past the 5-minute allowance: `** TEST FAILED **`; after the fix it passes in 7.6 s | `build/final/ui-gradebig-before.log` |
+| Release simulator build | Succeeded; the only notes are Xcode's App Intents messages | `build/final/release-sim.log` |
+| `check-privacy.sh`, `check-metadata.py` | Pass | `build/final/` |
+| `tests/test-preflight.sh`, `tests/test-site-check.py`, `tests/test-check-sources.py` | Pass | `build/final/` |
+| Site build and `build-site.py --check` | 11 pages, all good | `build/final/site-*.log` |
+| `check-sources.py` (dry run) | 41 ok; IBM's TLS chain fails from Python; 3 hosts answer 403 to scripts (open in a browser) | `build/final/sources-report.md` |
+| `check-binary.sh` | Run on CI against the Release device build: 41 checks pass | CI report |
+
+Re-run after the last change (only screenshots changed): the checks, site build and core tests in `build/final2/`.
 
 ## Bugs fixed tonight
 Each has a test that fails before the fix and passes after it, unless it says otherwise.
@@ -59,7 +72,6 @@ Also changed, not bugs: workflows pinned to SHAs with least privilege (`3d2d4ee`
 |---|---|---|---|
 | B1 | The site isn't live: whataiknows.app has no A/AAAA records (Cloudflare nameservers are set). The listing's privacy and support URLs point there, and Apple's organization enrollment checks the website. | `docs/CUSTOM-DOMAIN.md` | You |
 | B2 | Organization enrollment for Jobson Consulting Services LLC needs a D-U-N-S number; nothing can be uploaded until it's approved. | `docs/LAUNCH-CHECKLIST.md` step 2 | You |
-{{B3}}
 
 ### Major
 | # | Issue | Where |
@@ -90,17 +102,23 @@ Also changed, not bugs: workflows pinned to SHAs with least privilege (`3d2d4ee`
 - **Website:** CSP meta tag on every page, no third-party scripts, fonts or trackers.
 
 ## Performance
-{{PERF}}
+- **Huge input:** a realistic huge reply (2,000 facts) imports in 0.2 s in Release. A hostile paste of 50,000 nested brackets stalls the screen for about 1 s (m1). The fuzz test takes 3.2 s alone; it once took 11.1 s while the Mac was under a load average of 44, which is why its limit stays at 8 s.
+- **Launch time and leaks: not measured.** Instruments' App Launch trace plus the Simulator stalled this 8 GB Mac for about 2.5 hours (03:55 to 06:25), so I stopped it and didn't retry. They're `docs/DEVICE-TEST.md` step 18 now (Xcode Profile on the phone, then Organizer › Launches after TestFlight).
 
 ## Phase 4 walkthrough notes
 - **Home-screen name:** "What AI Knows" fits under the icon without being cut off (iPhone 18 Pro). No shorter name needed. `docs/audit-screens/home-screen.png`.
 - **Share extension (signed simulator build):** a Safari link says "That's a link" and saves nothing; selected Safari text is saved and opens in Add an AI. The share sheet lists the extension as "What AI Knows". Notes isn't installed on the simulator, so sharing from Notes is on DEVICE-TEST.
 - **Corrupt vault and older data:** covered by tests (`DamagedVaultTests`: garbage, half-written and empty files start fresh, say so, and keep the old file; older data reads unchanged: `Stage1Tests.testOldGradesStillRead` and `testOldImportsReadAsAsked`).
-- **Smallest iPhone (17e) and largest (18 Pro Max):** every screen opened from the debug menu, at default and AX XXXL text. {{WALK}}
+- **Smallest iPhone (17e) and largest (18 Pro Max):** every screen opened from the debug menu, at default and AX XXXL text. Apart from the grade card at AX XXXL (bug 3), nothing was cut off or overlapping. The `small-*` and `large-*` screenshots are below.
 - Not walked by hand tonight (covered by UI tests or on DEVICE-TEST): every realworld fixture paste (covered by `RealWorldTests.testCorpus`), Face ID match/no match, the mailto fallback, notifications allowed/denied.
 
 ## Screenshots (`docs/audit-screens/`)
-{{SCREENS}}
+- `small-*.png` (iPhone 17e, 24) and `large-*.png` (iPhone 18 Pro Max, 24): every screen, with `-large-text` at AX XXXL.
+- `fixed-grade-large-text.png`: the grade card after bug 3's fix.
+- `share-safari-link.png` ("That's a link"), `share-safari-text.png` ("Saved") and `share-safari-text-in-app.png` (the text lands in Add an AI).
+- `home-screen.png`: the name under the icon.
+- `site-home.png`, `site-help.png`, `site-privacy.png`: the website (taken in Phase 0, before its phone images were remade).
+- App Store set: `docs/app-store-screenshots/01-map.png` … `08-your-data.png`. The site's three phone images (`site/assets/screens/`) were remade from them tonight: the old ones still said "RememberMeChat".
 
 ## Proposals (not done: bigger than tonight's rules allow)
 1. Parse imports off the main thread (m1).
