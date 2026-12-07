@@ -176,6 +176,18 @@ if git log -1 --pretty=%B | grep -q "\[appstore\]" || [ "${RMC_APPSTORE:-}" = "1
         fi
       done
       [ "$count" -eq 8 ] && record "6.9 inch set has all 8 screens" pass || record "6.9 inch set has all 8 screens (got $count)" FAIL
+      # Captioned set for docs/app-store-screenshots/, made with Pillow in a throwaway venv on the runner.
+      # Copy ci-results latest/appstore-captioned/ into docs/app-store-screenshots/ after checking it.
+      VENV="${RUNNER_TEMP:-/tmp}/rmc-shots-venv"
+      if python3 -m venv "$VENV" > "$OUT/captions.log" 2>&1 && "$VENV/bin/pip" install --quiet pillow >> "$OUT/captions.log" 2>&1; then
+        if "$VENV/bin/python" scripts/make-appstore-shots.py "$OUT/screenshots-6.9" "$OUT/appstore-captioned" >> "$OUT/captions.log" 2>&1; then
+          record "captioned App Store set (appstore-captioned/)" pass
+        else
+          record "captioned App Store set (appstore-captioned/)" FAIL
+        fi
+      else
+        STEPS+=("- captioned App Store set: skipped (Pillow couldn't be installed; see captions.log)")
+      fi
     else
       record "app store screenshots (no Pro Max simulator, and creating one failed)" FAIL
     fi
