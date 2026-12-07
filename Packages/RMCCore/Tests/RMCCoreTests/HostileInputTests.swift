@@ -17,10 +17,12 @@ final class HostileInputTests: XCTestCase {
     private static let fact = #"{"text":"Lives in Portland","category":"home","source":"stated"}"#
 
     func testDeepNestingDoesntCrash() {
+        // 50,000 levels takes about 1 s in a Release build and up to 5 s in a debug build on CI's runner: slow,
+        // never a hang or a crash, and no AI reply is shaped like this. So these get 8 s (DECISIONS, Phase 3).
         for depth in [100, 1_000, 10_000, 50_000] {
-            read(String(repeating: "[", count: depth) + String(repeating: "]", count: depth), "brackets \(depth)")
-            read(String(repeating: "{\"a\":", count: depth) + "1" + String(repeating: "}", count: depth), "objects \(depth)")
-            read(String(repeating: "[", count: depth), "unclosed \(depth)")
+            read(String(repeating: "[", count: depth) + String(repeating: "]", count: depth), "brackets \(depth)", limit: 8)
+            read(String(repeating: "{\"a\":", count: depth) + "1" + String(repeating: "}", count: depth), "objects \(depth)", limit: 8)
+            read(String(repeating: "[", count: depth), "unclosed \(depth)", limit: 8)
         }
     }
 
