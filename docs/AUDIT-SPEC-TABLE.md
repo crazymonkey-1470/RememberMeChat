@@ -57,7 +57,7 @@ Checked 2026-12-06 against `docs/OVERNIGHT-PROMPT.md` (v1), `docs/PHASE2-PROMPT.
 | 42 | "What AI Knows" everywhere a person sees it | Info.plist display names, app strings, store text, site | `check-binary.sh` (display name), `check-metadata.py`; Phase 8 grep |
 | 43 | Bundle IDs `app.whataiknows`, `.share`, `group.app.whataiknows` | `project.yml` `BUNDLE_ID`, entitlements | `check-binary.sh`; Phase 8 |
 | 44 | Publisher, support email, URLs in About | `YourDataSheet.swift` `AppInfo` | `testAboutLinksAndDisclaimer` |
-| 45 | Not affiliated line (5.2.1) | About (`AppInfo.notAffiliated`), review notes | `testAboutLinksAndDisclaimer`; **Gap D: the website never says it** |
+| 45 | Not affiliated line (5.2.1) | About (`AppInfo.notAffiliated`), review notes | `testAboutLinksAndDisclaimer`; the site footer on every page says it |
 | 46 | Website pages, 404, icons, OG/Twitter, robots, sitemap, no JS | `scripts/build-site.py`, `site/` | `--check` (also requires the CSP meta tag on every page), site tests |
 
 ## AUDIT.md gaps, re-checked
@@ -76,5 +76,5 @@ Checked 2026-12-06 against `docs/OVERNIGHT-PROMPT.md` (v1), `docs/PHASE2-PROMPT.
 - **A.** Test the corrupt-vault recovery: "started fresh" message and the old file kept (Phase 3).
 - **B.** Test deadlines in a non-UTC time zone across a DST change, and non-US date text (Phase 3/5).
 - **C.** Run the accessibility audit on the reveal, settings-check and share-card sheets (Phase 7).
-- **D.** Add the not-affiliated line to the website footer (Phase 9).
+- ~~D.~~ Withdrawn: the site footer already says "Not affiliated with or endorsed by any AI company" on every page.
 - ~~E.~~ Withdrawn: every page already has the CSP meta tag, and `--check` requires it.

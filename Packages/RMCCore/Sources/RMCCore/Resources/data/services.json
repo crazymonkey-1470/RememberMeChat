@@ -118,13 +118,13 @@
         "export": "grok.com › Settings › Data Controls › Export Account Data"
       },
       "request": {
-        "channel": "form", "portal": "https://x.ai/privacy-portal",
+        "channel": "form", "portal": "https://spacexsi.com/privacy-portal",
         "steps": "Use the privacy portal. You'll need access to the email address on your account.",
         "caveat": "Grok inside the X app follows X's privacy policy and settings instead."
       },
       "sources": [
-        {"title": "xAI/SpaceXSI: Consumer FAQs", "url": "https://x.ai/legal/faq"},
-        {"title": "xAI/SpaceXSI: Privacy portal", "url": "https://x.ai/privacy-portal"},
+        {"title": "xAI/SpaceXSI: Consumer FAQs", "url": "https://spacexsi.com/legal/faq"},
+        {"title": "xAI/SpaceXSI: Privacy portal", "url": "https://spacexsi.com/privacy-portal"},
         {"title": "X Help: About Grok", "url": "https://help.x.com/using-x/about-grok"},
         {"title": "TechCrunch: xAI adds a memory feature to Grok (2025)", "url": "https://techcrunch.com/2025/04/16/xai-adds-a-memory-feature-to-grok"}
       ]
@@ -132,7 +132,7 @@
     {
       "key": "copilot", "label": "Copilot", "company": "Microsoft", "color": "#6BC7F2",
       "match": ["copilot", "microsoft"],
-      "website": "https://copilot.microsoft.com",
+      "website": "https://copilot.com",
       "gist": "Memory, 18 months, opt-out",
       "memory": "Saved memories are in Settings › Personalization. Turning memory off doesn't delete saved memories; use Delete all memories or delete them one by one. Memories and conversation history are separate, so delete the conversations too.",
       "theirCopy": "Copilot keeps the last 18 months of your conversations in your history unless you delete them.",

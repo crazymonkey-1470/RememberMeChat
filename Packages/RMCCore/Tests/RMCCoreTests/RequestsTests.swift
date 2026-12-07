@@ -146,7 +146,7 @@ final class LetterTests: XCTestCase {
         XCTAssertEqual(RequestText.channel(for: "chatgpt"), .email("dsar@openai.com"))
         XCTAssertEqual(RequestText.channel(for: "claude"), .email("privacy@anthropic.com"))
         XCTAssertEqual(RequestText.channel(for: "gemini"), .form("https://support.google.com/policies/contact/general_privacy_form"))
-        XCTAssertEqual(RequestText.channel(for: "grok"), .form("https://x.ai/privacy-portal"))
+        XCTAssertEqual(RequestText.channel(for: "grok"), .form("https://spacexsi.com/privacy-portal"))
         XCTAssertEqual(RequestText.channel(for: "other:le-chat"), .manual)
     }
 
@@ -226,7 +226,7 @@ final class AppealComplaintTests: XCTestCase {
         """
         XCTAssertEqual(s, expected)
         var form = r
-        form.channel = .form("https://x.ai/privacy-portal")
+        form.channel = .form("https://spacexsi.com/privacy-portal")
         XCTAssertTrue(RequestText.complaintSummary(request: form, vault: sampleVault(), jurisdiction: reg.resolve(id: "other"), timeZone: utc)
             .contains("by the company's form.\nLaw: No specific law."))
     }
