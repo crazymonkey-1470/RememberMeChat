@@ -26,6 +26,12 @@ enum DemoData {
         case "card":
             model.tab = .grade
             model.sheet = .resultsCard
+        case "reveal":
+            model.tab = .map
+            model.sheet = .reveal(aiKey: "chatgpt")
+        case "settings-check":
+            model.tab = .grade
+            model.sheet = .settingsCheck(aiKey: "chatgpt")
         case "profile":
             model.tab = .map
             model.sheet = .profile

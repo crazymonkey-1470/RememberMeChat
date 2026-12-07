@@ -27,8 +27,8 @@ BORDER = (0x23, 0x2B, 0x38)
 SHOTS = [
     ("01-map", "What do your AIs remember?", "One map, from every AI you use"),
     ("02-map-claude", "See what each AI knows", "Filter the map by AI"),
-    ("03-grade", "Check every fact", "Swipe: that's me, or not me"),
-    ("04-results-card", "See which AI knows you best", "Share your results card"),
+    ("03-grade", "Check every fact", "Right, wrong, out of date, or never told it"),
+    ("04-results-card", "Share your numbers", "Not your facts"),
     ("05-facts-chatgpt", "Know what each AI keeps", "Plain-language, dated summaries with sources"),
     ("06-request-preview", "Use your privacy rights", "Draft a request to the company, with the deadline"),
     ("07-rights", "Know your rights", "The privacy law where you live, in plain words"),

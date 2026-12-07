@@ -166,4 +166,27 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertTrue(line.waitForExistence(timeout: 10))
         try audit(app, "your data", tabScreen: false)
     }
+
+    // Overnight audit, Phase 7: the Stage 1 sheets.
+
+    @MainActor
+    func testReveal() throws {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "reveal"])
+        XCTAssertTrue(app.descendants(matching: .any)["revealCount"].waitForExistence(timeout: 10))
+        try audit(app, "reveal", tabScreen: false, scrolls: 1)
+    }
+
+    @MainActor
+    func testSettingsCheck() throws {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "settings-check"])
+        XCTAssertTrue(app.descendants(matching: .any)["settingsEditor"].waitForExistence(timeout: 10))
+        try audit(app, "settings check", tabScreen: false, scrolls: 1)
+    }
+
+    @MainActor
+    func testResultsCard() throws {
+        let app = launch(["-RMCSample", "YES", "-RMCGradeSample", "YES", "-RMCScreen", "card"])
+        XCTAssertTrue(app.descendants(matching: .any)["shareCard"].waitForExistence(timeout: 10))
+        try audit(app, "results card", tabScreen: false, scrolls: 1)
+    }
 }

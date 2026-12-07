@@ -88,7 +88,7 @@ final class LaunchOptionsTests: XCTestCase {
         for name in LaunchOptions.screens {
             XCTAssertEqual(LaunchOptions.parse(["-RMCScreen", name]).screen, name)
         }
-        XCTAssertEqual(LaunchOptions.screens.count, 17)
+        XCTAssertEqual(LaunchOptions.screens.count, 19)
     }
 }
 
