@@ -86,4 +86,23 @@ final class PendingShareTests: XCTestCase {
         XCTAssertEqual(PendingShareStore.source(of: [], contentText: nil), .nothing)
         XCTAssertEqual(PendingShareStore.source(of: [], contentText: ""), .nothing)
     }
+
+    /// Overnight audit, Phase 4: Safari shares selected text as `public.plain-text` that can't be loaded as an
+    /// NSString ("Could not coerce an item to class NSString"), so the extension said "Nothing to save". The
+    /// extension now loads the raw item and reads whichever form it comes in.
+    func testSharedTextIsReadInEveryForm() throws {
+        let reply = "Likes hiking\nLives in Ohio — café"
+        XCTAssertEqual(PendingShareStore.text(fromItem: reply), reply)
+        XCTAssertEqual(PendingShareStore.text(fromItem: NSString(string: reply)), reply)
+        XCTAssertEqual(PendingShareStore.text(fromItem: Data(reply.utf8)), reply)
+        XCTAssertEqual(PendingShareStore.text(fromItem: reply.data(using: .utf16)), reply)
+        XCTAssertEqual(PendingShareStore.text(fromItem: NSAttributedString(string: reply)), reply)
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("rmc-share-\(UUID().uuidString).txt")
+        defer { try? FileManager.default.removeItem(at: file) }
+        try Data(reply.utf8).write(to: file)
+        XCTAssertEqual(PendingShareStore.text(fromItem: file), reply)
+        XCTAssertNil(PendingShareStore.text(fromItem: nil))
+        XCTAssertNil(PendingShareStore.text(fromItem: 42))
+        XCTAssertNil(PendingShareStore.text(fromItem: URL(string: "https://example.com/")!), "a web link is never fetched")
+    }
 }

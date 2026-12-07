@@ -105,6 +105,29 @@ extension PendingShareStore {
         return hasLink ? .linkOnly : .nothing
     }
 
+    /// The text in a loaded share item, whichever form the sharing app gave it: a string, attributed text,
+    /// UTF-8 or UTF-16 bytes, or a text file it handed over. A web link is never fetched.
+    public static func text(fromItem item: Any?) -> String? {
+        switch item {
+        case let string as String:
+            return string
+        case let attributed as NSAttributedString:
+            return attributed.string
+        case let data as Data:
+            return text(from: data)
+        case let url as URL where url.isFileURL:
+            return (try? Data(contentsOf: url)).flatMap(text(from:))
+        default:
+            return nil
+        }
+    }
+
+    private static func text(from data: Data) -> String? {
+        if let utf8 = String(data: data, encoding: .utf8) { return utf8 }
+        let hasBOM = data.starts(with: [0xFF, 0xFE]) || data.starts(with: [0xFE, 0xFF])
+        return hasBOM ? String(data: data, encoding: .utf16) : nil
+    }
+
     /// What the extension says when it gets a link.
     public static let linkTitle = "That's a link"
     public static let linkMessage = "What AI Knows needs the reply's words, not a link to the chat. In the AI app, press and hold the reply, copy its text, then paste it in What AI Knows. Its share-link button can make the chat public."

@@ -65,8 +65,9 @@ final class ShareViewController: UIViewController {
         case .linkOnly: done(Self.linkOnly); return
         case .nothing: done(nil); return
         }
-        _ = provider.loadObject(ofClass: NSString.self) { object, _ in
-            let text = (object as? NSString).map { String($0) }
+        // loadItem, not loadObject(NSString): Safari's selected text can't be coerced to NSString.
+        provider.loadItem(forTypeIdentifier: UTType.plainText.identifier, options: nil) { item, error in
+            let text = PendingShareStore.text(fromItem: item) ?? contentText
             Task { @MainActor in done(text) }
         }
     }
