@@ -1,9 +1,9 @@
 # Check the privacy claims yourself
 
-WhatAIKnows says it collects nothing and has no internet code. You don't have to take that on trust.
+What AI Knows says it collects nothing and has no internet code. You don't have to take that on trust.
 
 ## On your iPhone
-Turn on **Settings › Privacy & Security › App Privacy Report**, use WhatAIKnows for a few days, then open the report. WhatAIKnows should show no network activity.
+Turn on **Settings › Privacy & Security › App Privacy Report**, use What AI Knows for a few days, then open the report. What AI Knows should show no network activity.
 
 In the app, **Your data › Troubleshooting** shows whether your data file is encrypted while your iPhone is locked.
 

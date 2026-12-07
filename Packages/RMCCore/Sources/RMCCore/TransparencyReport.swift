@@ -23,7 +23,7 @@ public struct TransparencyReportData: Sendable, Equatable {
     public var requestsOverdue: Int
     public var companyLines: [CompanyLine]
 
-    public static let footer = "WhatAIKnows · Free for iPhone · See what your AIs remember"
+    public static let footer = "What AI Knows · Free for iPhone · See what your AIs remember"
 
     /// "{k} AIs checked · {f} facts · {w} wrong"
     public var headline: String {

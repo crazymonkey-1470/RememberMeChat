@@ -48,7 +48,7 @@ public struct ProfileOptions: Sendable, Equatable {
 extension Vault {
     /// The "Copy my profile" text (section 7).
     public func profileText(options: ProfileOptions = ProfileOptions(), date: Date, timeZone: TimeZone = .current) -> String {
-        var lines = ["About me (from my WhatAIKnows profile, updated \(DateText.ymd(date, timeZone: timeZone))). Use it to tailor your answers, and ask me if something seems out of date."]
+        var lines = ["About me (from my What AI Knows profile, updated \(DateText.ymd(date, timeZone: timeZone))). Use it to tailor your answers, and ask me if something seems out of date."]
         let included = visibleFacts.filter { fact in
             if !options.includeGuesses && displayState(of: fact) == .guessed { return false }
             if !options.includeSensitive && fact.category.isSensitive { return false }
@@ -70,7 +70,7 @@ extension Vault {
 
     /// The Markdown export: one `##` section per category; rejected and deleted facts are left out.
     public func markdownExport(date: Date, timeZone: TimeZone = .current, registry: ServiceRegistry = .shared) -> String {
-        var out = ["# What my AIs know about me", "", "Exported from WhatAIKnows on \(DateText.ymd(date, timeZone: timeZone)).", ""]
+        var out = ["# What my AIs know about me", "", "Exported from What AI Knows on \(DateText.ymd(date, timeZone: timeZone)).", ""]
         let visible = visibleFacts
         for category in Category.allCases {
             let items = visible.filter { $0.category == category }

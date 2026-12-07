@@ -82,7 +82,7 @@ final class SmokeUITests: XCTestCase {
         let button = app.buttons["yourDataButton"]
         XCTAssertTrue(button.waitForExistence(timeout: 10))
         button.tap()
-        XCTAssertTrue(text(app, containing: "WhatAIKnows has no internet code").waitForExistence(timeout: 5))
+        XCTAssertTrue(text(app, containing: "What AI Knows has no internet code").waitForExistence(timeout: 5))
     }
 
     // Phase 2, 6.5: review before adding.
@@ -151,7 +151,7 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(open.waitForExistence(timeout: 5))
         XCTAssertEqual(open.label, "Open ChatGPT")
         XCTAssertTrue(text(app, containing: "copies the prompt and starts a new chat with it").exists)
-        XCTAssertTrue(text(app, containing: "Share › WhatAIKnows").exists)
+        XCTAssertTrue(text(app, containing: "Share › What AI Knows").exists)
     }
 
     @MainActor

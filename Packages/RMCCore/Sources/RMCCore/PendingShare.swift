@@ -1,6 +1,6 @@
 import Foundation
 
-/// A reply shared to WhatAIKnows from another app (phase 2, S1). The share extension saves it in the App
+/// A reply shared to What AI Knows from another app (phase 2, S1). The share extension saves it in the App
 /// Group container; the app takes it the next time it becomes active and opens "Review before adding".
 /// At most one share is pending: a newer one replaces it. Nothing here touches the network.
 ///
@@ -78,6 +78,6 @@ extension PendingShareStore {
 
     /// What the extension says when it gets a link.
     public static let linkTitle = "That's a link"
-    public static let linkMessage = "WhatAIKnows needs the reply's words, not a link to the chat. In the AI app, press and hold the reply, copy its text, then paste it in WhatAIKnows. Its share-link button can make the chat public."
+    public static let linkMessage = "What AI Knows needs the reply's words, not a link to the chat. In the AI app, press and hold the reply, copy its text, then paste it in What AI Knows. Its share-link button can make the chat public."
 }
 

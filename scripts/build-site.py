@@ -129,7 +129,7 @@ def page(path, title, description, body):
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap"><a class="brand" href="{up}">WhatAIKnows</a><nav aria-label="Site"><ul>{nav}</ul></nav></div></header>
+<header><div class="wrap"><a class="brand" href="{up}">What AI Knows</a><nav aria-label="Site"><ul>{nav}</ul></nav></div></header>
 <main id="main"><div class="wrap">
 {body}
 </div></main>
@@ -176,7 +176,7 @@ def ai_page(service, checked):
 {links_list([(s['title'], s['url']) for s in service['sources']])}
 <p class="muted">Summaries of {esc(company)}'s own pages, checked {esc(checked)}. Things change; the sources are what count.</p>
 <p><a class="button" href="{esc(issue)}">Report an outdated fact</a></p>"""
-    return page(f"ai/{key}/", f"{label}: what it keeps about you · WhatAIKnows",
+    return page(f"ai/{key}/", f"{label}: what it keeps about you · What AI Knows",
                 f"What {label} keeps about you, what deleting does, and how to ask {company} for your data.", body)
 
 
@@ -212,7 +212,7 @@ def rights_page(jurisdictions):
             parts.append("<h3>Sources</h3>" + links_list([(u, u) for u in j["sources"]]))
         parts.append("</div>")
     parts.append("<p>This isn't legal advice.</p>")
-    return page("rights/", "Your privacy rights · WhatAIKnows",
+    return page("rights/", "Your privacy rights · What AI Knows",
                 "Plain-language privacy rights by place: what you can ask an AI company for, deadlines, appeals and complaints.",
                 "\n".join(parts))
 
@@ -238,22 +238,22 @@ def build(out):
     layers += "\n<p class=\"muted\">Sources:</p>" + links_list([(s["title"], s["url"]) for s in services["general"]["sources"]])
     service_list = links_list([(f"{s['label']} ({s['company']}): {s['gist']}", f"ai/{s['key']}/") for s in known])
     home = markdown(read(os.path.join(SITE, "index.md"))).replace("{{layers}}", layers).replace("{{services}}", service_list)
-    write("", page("", "WhatAIKnows: what your AIs know about you",
+    write("", page("", "What AI Knows: what your AIs know about you",
                    "A free iPhone app that shows what your AI assistants say they remember about you, and what each AI company keeps.",
                    home))
     for s in known:
         write(f"ai/{s['key']}", ai_page(s, checked))
     write("rights", rights_page(jurisdictions))
     privacy = read(os.path.join(ROOT, "docs", "PRIVACY-POLICY.md"))
-    write("privacy", page("privacy/", "Privacy policy · WhatAIKnows",
-                          "WhatAIKnows collects nothing: no account, no analytics, no servers and no internet code.",
+    write("privacy", page("privacy/", "Privacy policy · What AI Knows",
+                          "What AI Knows collects nothing: no account, no analytics, no servers and no internet code.",
                           markdown(privacy)))
     memory_links = ", ".join(f"[{s['label']}](../ai/{s['key']}/)" for s in known)
-    write("support", page("support/", "Help · WhatAIKnows",
-                          "How to import what an AI remembers into WhatAIKnows, what to do when it doesn't work, and how to report a problem.",
+    write("support", page("support/", "Help · What AI Knows",
+                          "How to import what an AI remembers into What AI Knows, what to do when it doesn't work, and how to report a problem.",
                           markdown(read(os.path.join(SITE, "support.md")).replace("{{memory_links}}", memory_links))))
-    write("verify", page("verify/", "Verify the privacy claims · WhatAIKnows",
-                         "How to check for yourself that WhatAIKnows has no internet code and collects nothing.",
+    write("verify", page("verify/", "Verify the privacy claims · What AI Knows",
+                         "How to check for yourself that What AI Knows has no internet code and collects nothing.",
                          markdown(read(os.path.join(SITE, "verify.md")))))
     return out
 
@@ -352,7 +352,7 @@ def check(out):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build the WhatAIKnows site.")
+    parser = argparse.ArgumentParser(description="Build the What AI Knows site.")
     parser.add_argument("--out", default=os.path.join(ROOT, "build", "site"))
     parser.add_argument("--check", action="store_true", help="build into a temporary folder and verify it")
     args = parser.parse_args()

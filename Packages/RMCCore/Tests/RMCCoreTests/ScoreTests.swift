@@ -92,7 +92,7 @@ final class ScoreTests: XCTestCase {
 final class ProfileTests: XCTestCase {
     func testSampleProfile() {
         let expected = """
-        About me (from my WhatAIKnows profile, updated 2026-12-05). Use it to tailor your answers, and ask me if something seems out of date.
+        About me (from my What AI Knows profile, updated 2026-12-05). Use it to tailor your answers, and ask me if something seems out of date.
         Work: Manages a small team.
         Skills: Learning Spanish.
         Goals: Training for a half marathon; Wants to launch a side project.
@@ -169,6 +169,6 @@ final class BackupTests: XCTestCase {
         var broken = good
         var vault2 = broken["vault"] as! [String: Any]; vault2.removeValue(forKey: "facts"); broken["vault"] = vault2
         XCTAssertThrowsError(try Backup.decode(data(broken)))
-        XCTAssertEqual(BackupError().errorDescription, "That file isn't a WhatAIKnows backup.")
+        XCTAssertEqual(BackupError().errorDescription, "That file isn't a What AI Knows backup.")
     }
 }

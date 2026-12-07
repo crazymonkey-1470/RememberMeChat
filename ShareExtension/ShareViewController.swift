@@ -1,8 +1,8 @@
 import UIKit
 import UniformTypeIdentifiers
 
-/// The share extension (phase 2, S1): in any AI app, share a reply to WhatAIKnows. It saves the text in the
-/// App Group container and says "Open WhatAIKnows to review". Nothing is imported until the person reviews it
+/// The share extension (phase 2, S1): in any AI app, share a reply to What AI Knows. It saves the text in the
+/// App Group container and says "Open What AI Knows to review". Nothing is imported until the person reviews it
 /// in the app. No network code, and the text never leaves the device.
 final class ShareViewController: UIViewController {
     private let titleLabel = UILabel()
@@ -77,16 +77,16 @@ final class ShareViewController: UIViewController {
             return
         }
         guard let text, let store = PendingShareStore.appGroup() else {
-            show("Nothing to save", "WhatAIKnows couldn't read text from what you shared. Copy the reply and paste it in WhatAIKnows instead.")
+            show("Nothing to save", "What AI Knows couldn't read text from what you shared. Copy the reply and paste it in What AI Knows instead.")
             return
         }
         do {
             try store.save(text)
-            show("Saved", "Open WhatAIKnows to review")
+            show("Saved", "Open What AI Knows to review")
         } catch PendingShareStore.SaveError.tooLong {
-            show("Too long to share", "Copy the reply and paste it in WhatAIKnows instead.")
+            show("Too long to share", "Copy the reply and paste it in What AI Knows instead.")
         } catch {
-            show("Nothing to save", "WhatAIKnows couldn't save what you shared. Copy the reply and paste it in WhatAIKnows instead.")
+            show("Nothing to save", "What AI Knows couldn't save what you shared. Copy the reply and paste it in What AI Knows instead.")
         }
     }
 

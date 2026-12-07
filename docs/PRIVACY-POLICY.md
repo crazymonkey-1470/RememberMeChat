@@ -1,9 +1,9 @@
-# WhatAIKnows privacy policy
+# What AI Knows privacy policy
 
 *Last updated: December 6, 2026*
 
 ## The short version
-WhatAIKnows collects nothing. We never see your data.
+What AI Knows collects nothing. We never see your data.
 
 ## What the app collects
 Nothing. There are no accounts, no analytics, no crash reporting, no ads and no tracking. The app has no servers.
@@ -21,7 +21,7 @@ Your iPhone or iCloud backup includes this file unless you turn off **Your data 
 The app copies text to the clipboard when you ask it to. Text about you (for example your profile or a request) stays on this device and is cleared after 5 minutes. The prompt, which is the same for everyone, is copied normally so you can paste it on another device.
 
 ## Sharing into the app
-If you share a reply to WhatAIKnows from another app (**Share › WhatAIKnows**), the text is saved in a folder only WhatAIKnows can read, on this iPhone, until you open the app and review it. Nothing is added until you tap **Add**. If you share a link instead of text, it isn't opened or saved.
+If you share a reply to What AI Knows from another app (**Share › What AI Knows**), the text is saved in a folder only What AI Knows can read, on this iPhone, until you open the app and review it. Nothing is added until you tap **Add**. If you share a link instead of text, it isn't opened or saved.
 
 ## Sharing results
 **Share my results** makes a picture of your numbers (for example how many things an AI says it knows and how many are wrong) and hands it to the iPhone share sheet, with a short caption. You choose where it goes. It contains no facts about you unless you turn on **Add a funny wrong guess** and pick one. Once you share it, that copy is outside the app.
@@ -33,7 +33,7 @@ If you ask to be reminded (for example when a request is due), the app schedules
 - In the app: **Your data › Delete everything**.
 - Or delete the app from your iPhone.
 
-Deleting your data in WhatAIKnows doesn't delete anything an AI company keeps. The app can help you ask a company to delete its copy.
+Deleting your data in What AI Knows doesn't delete anything an AI company keeps. The app can help you ask a company to delete its copy.
 
 ## Children
 The app isn't directed at children and collects nothing from anyone.
@@ -42,7 +42,7 @@ The app isn't directed at children and collects nothing from anyone.
 If this policy changes, the new version will be posted in the repo with a new date.
 
 ## Who we are
-WhatAIKnows is made by Jobson Consulting Services LLC ("we" in this policy). Website: https://whataiknows.app
+What AI Knows is made by Jobson Consulting Services LLC ("we" in this policy). Website: https://whataiknows.app
 
 ## Contact
 Email support@whataiknows.app. You can also open an issue on the GitHub repo (https://github.com/crazymonkey-1470/RememberMeChat/issues), but issues are public, so don't include anything about yourself.

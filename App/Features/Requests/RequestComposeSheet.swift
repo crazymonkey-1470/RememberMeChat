@@ -361,7 +361,7 @@ struct RequestComposeSheet: View {
                 Task { @MainActor in
                     let ok = await Reminders.schedule(id: "due-\(id)", title: "\(company)'s answer is due",
                                                       body: "Your privacy request to \(company) is due today.", at: at)
-                    reminderNote = ok ? "Reminder set for 9:00 on \(DateText.short(due))." : "Reminders are off for WhatAIKnows. Turn them on in Settings."
+                    reminderNote = ok ? "Reminder set for 9:00 on \(DateText.short(due))." : "Reminders are off for What AI Knows. Turn them on in Settings."
                 }
             }
             .buttonStyle(.secondary)

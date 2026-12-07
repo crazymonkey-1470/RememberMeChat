@@ -1,4 +1,4 @@
-# WhatAIKnows
+# What AI Knows
 
 **See what your AIs know about you.** An iPhone app that turns what your AI assistants say they remember about you into one map, lets you grade it, helps you ask them to forget, and drafts privacy requests to the companies behind them. Your data stays on your iPhone.
 

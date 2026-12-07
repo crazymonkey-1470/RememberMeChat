@@ -141,6 +141,6 @@ final class Stage1Tests: XCTestCase {
         let card = ResultsCardData.make(from: v)
         let text = ([card.headline] + card.lines + card.rows.map(\.line) + [card.shareMessage]).joined(separator: " ")
         for fact in v.facts.values { XCTAssertFalse(text.contains(fact.text)) }
-        XCTAssertTrue(card.shareMessage.hasSuffix("What does yours know? WhatAIKnows is free on iPhone, and it never sends your data anywhere."))
+        XCTAssertTrue(card.shareMessage.hasSuffix("What does yours know? What AI Knows is free on iPhone, and it never sends your data anywhere."))
     }
 }

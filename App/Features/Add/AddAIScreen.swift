@@ -125,7 +125,7 @@ struct AddAIScreen: View {
                         .buttonStyle(.primary)
                         .disabled(reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityIdentifier("addToMap")
-                    MetaText("Or in \(aiLabel), select the reply's text › Share › WhatAIKnows. Not its share-link button: that makes the chat public.")
+                    MetaText("Or in \(aiLabel), select the reply's text › Share › What AI Knows. Not its share-link button: that makes the chat public.")
                     DisclosureGroup(isExpanded: $showTrouble) {
                         VStack(alignment: .leading, spacing: 8) {
                             ForEach(troubleLines, id: \.self) { MetaText($0) }
@@ -239,7 +239,7 @@ struct AddAIScreen: View {
         return [
             memory.isEmpty ? "Make sure memory is on in its settings." : "Make sure memory is on: \(memory)",
             "Start a new chat and paste the prompt exactly as copied.",
-            "If \(aiLabel) says it can't, ask it in plain words what it remembers about you, and paste that reply. WhatAIKnows can read a plain list too.",
+            "If \(aiLabel) says it can't, ask it in plain words what it remembers about you, and paste that reply. What AI Knows can read a plain list too.",
         ]
     }
 
