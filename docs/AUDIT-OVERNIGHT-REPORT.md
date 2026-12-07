@@ -25,7 +25,7 @@ Run: 2026-12-06 22:48 to 2026-12-07 06:28 (EST), branch `audit/overnight`. Nothi
 | 4 | Every screen on the smallest (iPhone 17e) and largest (18 Pro Max) iPhones; share extension; home-screen name | 2 share-extension bugs fixed; screenshots below |
 | 5 | Edge cases: largest text sizes, travel, empty and huge input | 1 layout bug fixed (grade card at AX XXXL) |
 | 6 | Security: gitleaks, networking, logs, lock, file protection, workflows | Clean; workflows hardened |
-| 7 | Accessibility audit (now incl. Stage 1 sheets), launch time, leaks | 3 fixes; see Performance |
+| 7 | Accessibility audit (now incl. Stage 1 sheets), launch time, leaks | 3 fixes; no leaks; launch time only roughly (see Performance) |
 | 8 | App Store readiness: fields, names, review notes, screenshots | Lengths OK; file names and review notes fixed |
 | 9 | Website: build, check, links, CSP, screenshots | Builds and passes `--check` |
 | 10 | Accuracy: source links, legal data | 3 moved links followed; 9 legal questions for a lawyer |
@@ -103,7 +103,8 @@ Also changed, not bugs: workflows pinned to SHAs with least privilege (`3d2d4ee`
 
 ## Performance
 - **Huge input:** a realistic huge reply (2,000 facts) imports in 0.2 s in Release. A hostile paste of 50,000 nested brackets stalls the screen for about 1 s (m1). The fuzz test takes 3.2 s alone; it once took 11.1 s while the Mac was under a load average of 44, which is why its limit stays at 8 s.
-- **Launch time and leaks: not measured.** Instruments' App Launch trace plus the Simulator stalled this 8 GB Mac for about 2.5 hours (03:55 to 06:25), so I stopped it and didn't retry. They're `docs/DEVICE-TEST.md` step 18 now (Xcode Profile on the phone, then Organizer › Launches after TestFlight).
+- **Leaks: none.** `leaks` on the Release simulator app (iPhone 18 Pro, sample person on the map, 07:34): "0 leaks for 0 total leaked bytes", physical footprint 10.3 MB.
+- **Launch time: only a rough number.** Instruments' App Launch trace stalled this 8 GB Mac from about 03:55 to 06:25, so I stopped it. Timing `simctl launch` instead gave 60 s, 25 s and 9.6 s for three launches, but the Mac's load average was 21 to 26 then, and that time includes the simctl tool itself, so it says nothing about the app. Measure it on the phone: `docs/DEVICE-TEST.md` step 18 (Xcode Profile › App Launch, then Organizer › Launches after TestFlight).
 
 ## Phase 4 walkthrough notes
 - **Home-screen name:** "What AI Knows" fits under the icon without being cut off (iPhone 18 Pro). No shorter name needed. `docs/audit-screens/home-screen.png`.
