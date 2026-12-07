@@ -95,7 +95,9 @@ final class AccessibilityAuditTests: XCTestCase {
     private func audit(_ app: XCUIApplication, _ screen: String, tabScreen: Bool = true, scrolls: Int = 2) throws {
         var found: [String] = []
         for pass in 0...scrolls {
-            if pass > 0 { scrollDown(app) }
+            // Let a sheet finish sliding and fading in first: a half-faded button fails the contrast check
+            // (CI run 47810496370 flagged "Share my results" and "Close" on the results card that way).
+            if pass > 0 { scrollDown(app) } else { Thread.sleep(forTimeInterval: 1) }
             let clear = clearArea(app, tabScreen: tabScreen, scrolled: pass > 0)
             let checks: XCUIAccessibilityAuditType = pass == 0 ? .all : XCUIAccessibilityAuditType.all.subtracting(Self.pixelChecks)
             try app.performAccessibilityAudit(for: checks) { issue in
