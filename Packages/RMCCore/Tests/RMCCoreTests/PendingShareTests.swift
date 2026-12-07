@@ -67,4 +67,23 @@ final class PendingShareTests: XCTestCase {
         XCTAssertFalse(PendingShareStore.isOnlyALink("{\"rmc\":\"0.1\"}"))
         XCTAssertFalse(PendingShareStore.isOnlyALink(""))
     }
+
+    /// Overnight audit, Phase 4: Safari (iOS 26 simulator) shares a page as one `public.url` attachment with the
+    /// page title as the content text, so the extension saved "Example Domain" as a reply. A link with a
+    /// one-line title is still only a link.
+    func testSafariPageWithATitleIsOnlyALink() {
+        typealias A = PendingShareStore.Attachment
+        let link = A(isText: false, isLink: true)
+        XCTAssertEqual(PendingShareStore.source(of: [link], contentText: "Example Domain"), .linkOnly)
+        XCTAssertEqual(PendingShareStore.source(of: [link], contentText: nil), .linkOnly)
+        let page = A(isText: true, isLink: true)
+        XCTAssertEqual(PendingShareStore.source(of: [page], contentText: nil), .linkOnly)
+        // Real text still wins over a link next to it, whatever the order.
+        XCTAssertEqual(PendingShareStore.source(of: [page, A(isText: true, isLink: false)], contentText: nil), .attachment(1))
+        XCTAssertEqual(PendingShareStore.source(of: [link], contentText: "Likes hiking\nLives in Ohio"), .contentText("Likes hiking\nLives in Ohio"))
+        XCTAssertEqual(PendingShareStore.source(of: [], contentText: "The reply"), .contentText("The reply"))
+        XCTAssertEqual(PendingShareStore.source(of: [A(isText: true, isLink: false)], contentText: nil), .attachment(0))
+        XCTAssertEqual(PendingShareStore.source(of: [], contentText: nil), .nothing)
+        XCTAssertEqual(PendingShareStore.source(of: [], contentText: ""), .nothing)
+    }
 }

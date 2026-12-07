@@ -53,14 +53,17 @@ final class ShareViewController: UIViewController {
     private func loadSharedText(_ done: @escaping @MainActor @Sendable (String?) -> Void) {
         let items = extensionContext?.inputItems.compactMap { $0 as? NSExtensionItem } ?? []
         let providers = items.flatMap { $0.attachments ?? [] }
-        guard let provider = providers.first(where: { $0.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) }) else {
-            let text = items.compactMap { $0.attributedContentText?.string }.first { !$0.isEmpty }
-            if text == nil, providers.contains(where: { $0.hasItemConformingToTypeIdentifier(UTType.url.identifier) }) {
-                done(Self.linkOnly)
-            } else {
-                done(text)
-            }
-            return
+        let attachments = providers.map {
+            PendingShareStore.Attachment(isText: $0.hasItemConformingToTypeIdentifier(UTType.plainText.identifier),
+                                         isLink: $0.hasItemConformingToTypeIdentifier(UTType.url.identifier))
+        }
+        let contentText = items.compactMap { $0.attributedContentText?.string }.first { !$0.isEmpty }
+        let provider: NSItemProvider
+        switch PendingShareStore.source(of: attachments, contentText: contentText) {
+        case .attachment(let index): provider = providers[index]
+        case .contentText(let text): done(text); return
+        case .linkOnly: done(Self.linkOnly); return
+        case .nothing: done(nil); return
         }
         _ = provider.loadObject(ofClass: NSString.self) { object, _ in
             let text = (object as? NSString).map { String($0) }

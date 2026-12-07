@@ -76,6 +76,35 @@ extension PendingShareStore {
         return lower.hasPrefix("http://") || lower.hasPrefix("https://") || lower.hasPrefix("www.")
     }
 
+    /// One shared attachment, as the share sheet describes it.
+    public struct Attachment: Sendable, Equatable {
+        public var isText: Bool
+        public var isLink: Bool
+        public init(isText: Bool, isLink: Bool) { self.isText = isText; self.isLink = isLink }
+    }
+
+    /// Where the extension should read the shared reply from.
+    public enum Source: Sendable, Equatable {
+        /// The attachment at this index holds the text.
+        case attachment(Int)
+        /// The share's own content text.
+        case contentText(String)
+        /// Only a link was shared.
+        case linkOnly
+        case nothing
+    }
+
+    /// Picks the shared text. A link counts as a link even when it comes with a line of text: Safari shares a
+    /// page as a link attachment with the page title as the content text. A reply runs over several lines, so
+    /// content text with a line break is still read.
+    public static func source(of attachments: [Attachment], contentText: String?) -> Source {
+        if let index = attachments.firstIndex(where: { $0.isText && !$0.isLink }) { return .attachment(index) }
+        let hasLink = attachments.contains(where: \.isLink)
+        let text = contentText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !text.isEmpty, !hasLink || text.contains(where: \.isNewline) { return .contentText(contentText ?? text) }
+        return hasLink ? .linkOnly : .nothing
+    }
+
     /// What the extension says when it gets a link.
     public static let linkTitle = "That's a link"
     public static let linkMessage = "What AI Knows needs the reply's words, not a link to the chat. In the AI app, press and hold the reply, copy its text, then paste it in What AI Knows. Its share-link button can make the chat public."
