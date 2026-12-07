@@ -1,6 +1,6 @@
 # What AI Knows privacy policy
 
-*Last updated: December 6, 2026*
+*Effective date: December 6, 2026. Operator: Jobson Consulting Services LLC. Contact: support@whataiknows.app*
 
 ## The short version
 What AI Knows collects nothing. We never see your data.

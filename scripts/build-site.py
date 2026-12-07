@@ -25,9 +25,21 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 DATA = os.path.join(ROOT, "Packages", "RMCCore", "Sources", "RMCCore", "Resources", "data")
 SITE = os.path.join(ROOT, "site")
 REPO_URL = "https://github.com/crazymonkey-1470/RememberMeChat"
+BASE_URL = "https://whataiknows.app"
+FONTS = os.path.join(ROOT, "App", "Resources", "Fonts")
+OPERATOR = "Jobson Consulting Services LLC"
+SUPPORT_EMAIL = "support@whataiknows.app"
+OG_IMAGE = "assets/og-image.png"
+OG_ALT = "What AI Knows: see what your AIs remember about you. whataiknows.app"
+# The app's own words, for the rain behind the home page header (never anything from a film).
+RAIN_WORDS = ["likes", "lives_in", "remembered", "forgot", "0x3f", "stated", "inferred", "works_at", "0x7a",
+              "prefers", "asked", "0x1c", "saved_memory", "past_chats", "not_me", "0xe2", "knows", "guessed"]
+SCREENS = [("01-map.png", "The map: everything your AIs reported, colored by which AI knows it"),
+           ("03-grade.png", "Grading: swipe each fact right or wrong"),
+           ("04-results-card.png", "A results card with numbers only, ready to share")]
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'none'; "
        "base-uri 'none'; form-action 'none'")
-FOOTER = ("This site uses no trackers, cookies or analytics. It's hosted on GitHub Pages, which keeps its own "
+FOOTER = ("This site uses no trackers, cookies, analytics or JavaScript. It's hosted on GitHub Pages, which keeps its own "
           "server logs.")
 def copyright_line():
     """The holder and year from LICENSE, so the site matches it."""
@@ -84,6 +96,9 @@ def markdown(text):
         number = re.match(r"^\s*\d+\.\s+(.*)$", line)
         if not line.strip():
             flush()
+        elif line.startswith("// "):
+            flush()
+            blocks.append(f'<p class="hud" aria-hidden="true">{esc(line)}</p>')
         elif line.strip().startswith("{{") and line.strip().endswith("}}"):
             flush()
             blocks.append(line.strip())
@@ -109,13 +124,18 @@ def markdown(text):
     return "\n".join(blocks)
 
 
-def page(path, title, description, body):
-    """A full page. `path` is the page's folder relative to the site root ("" for the home page)."""
-    depth = path.count("/")
-    up = "../" * depth
+def page(path, title, description, body, kind="theme", hero=""):
+    """A full page. `path` is the page's folder relative to the site root ("" for the home page).
+    `kind` is "theme" (scanlines) or "read" (Privacy, Your rights, Help: calm, larger text). The 404 page
+    (path "404") is served at any address, so its links start at the site root."""
+    if path == "404":
+        up, canonical = "/", f"{BASE_URL}/404.html"
+    else:
+        up, canonical = "../" * path.count("/"), f"{BASE_URL}/{path}"
     current = ' aria-current="page"'
     nav = "".join(f'<li><a href="{up}{href}"{current if href == path else ""}>{esc(name)}</a></li>'
                   for href, name in NAV)
+    og = f"{BASE_URL}/{OG_IMAGE}"
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -125,18 +145,76 @@ def page(path, title, description, body):
 <meta name="referrer" content="no-referrer">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
+<link rel="canonical" href="{canonical}">
+<meta name="theme-color" content="#05080c">
+<link rel="icon" type="image/png" sizes="32x32" href="{up}assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="{up}assets/icon-192.png">
+<link rel="apple-touch-icon" href="{up}assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="What AI Knows">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(description)}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:image" content="{og}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(OG_ALT)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(description)}">
+<meta name="twitter:image" content="{og}">
+<meta name="twitter:image:alt" content="{esc(OG_ALT)}">
 <link rel="stylesheet" href="{up}style.css">
 </head>
-<body>
+<body class="{kind}">
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="{up}">What AI Knows</a><nav aria-label="Site"><ul>{nav}</ul></nav></div></header>
-<main id="main"><div class="wrap">
+{hero}<main id="main"><div class="wrap">
 {body}
 </div></main>
-<footer><div class="wrap"><p>{esc(FOOTER)}</p><p>Not affiliated with or endorsed by any AI company. Product names are used only to say which assistant a fact is about.</p><p>{esc(copyright_line())} <a href="{REPO_URL}">Source code</a></p></div></footer>
+<footer><div class="wrap"><p>What AI Knows is made by {esc(OPERATOR)}. Contact: <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></p><p>{esc(FOOTER)}</p><p>Not affiliated with or endorsed by any AI company. Product names are used only to say which assistant a fact is about.</p><p>{esc(copyright_line())} <a href="{REPO_URL}">Source code</a></p></div></footer>
 </body>
 </html>
 """
+
+
+def rain():
+    """Columns of the app's own words, repeated twice so the CSS loop is seamless. Fixed, so builds match."""
+    cols, n = [], len(RAIN_WORDS)
+    for c in range(22):
+        words = [RAIN_WORDS[(c * 7 + i * 5) % n] for i in range(6)]
+        text = " ".join(words)
+        cols.append(f"<span>{esc(text)} {esc(text)}</span>")
+    return '<div class="rain" aria-hidden="true">' + "".join(cols) + "</div>"
+
+
+def hero():
+    return f"""<section class="hero" aria-labelledby="hero-title">
+{rain()}<div class="grid" aria-hidden="true"></div>
+<div class="wrap">
+<p class="hud" aria-hidden="true">// what your AIs remember</p>
+<h1 class="glitch" id="hero-title" data-text="What AI Knows">What AI Knows</h1>
+<p class="lede"><span class="cursor">See what your AI assistants say they remember about you, check it, and clean it up.</span></p>
+<p class="soon">Coming soon to the App Store</p>
+</div>
+</section>
+"""
+
+
+STEPS = [("Copy the prompt", "Pick ChatGPT, Claude, Gemini or another assistant, and copy one prompt into a new chat."),
+         ("Paste the reply", "Copy what it sends back and paste it into What AI Knows."),
+         ("See what it knows", "Every fact on one map, which AI knows it, and which ones it guessed. Then check each one.")]
+
+
+def home_blocks():
+    steps = '<ol class="steps">' + "".join(
+        f'<li class="step"><b>0{i}</b><strong>{esc(t)}.</strong> {esc(d)}</li>' for i, (t, d) in enumerate(STEPS, 1)) + "</ol>"
+    promise = ('<div class="card promise"><p><strong>Nothing leaves your phone.</strong> The app has no account, no servers '
+               'and no internet code, so what your AIs know about you stays on your iPhone. You don\'t have to take our '
+               'word for it: <a href="verify/">here\'s how to check</a>.</p></div>')
+    screens = '<div class="screens">' + "".join(
+        f'<img src="assets/screens/{esc(f)}" alt="{esc(alt)}" width="415" height="900" loading="lazy">' for f, alt in SCREENS) + "</div>"
+    return {"{{steps}}": steps, "{{promise}}": promise, "{{screens}}": screens}
 
 
 def links_list(links):
@@ -214,7 +292,7 @@ def rights_page(jurisdictions):
     parts.append("<p>This isn't legal advice.</p>")
     return page("rights/", "Your privacy rights · What AI Knows",
                 "Plain-language privacy rights by place: what you can ask an AI company for, deadlines, appeals and complaints.",
-                "\n".join(parts))
+                "\n".join(parts), kind="read")
 
 
 def build(out):
@@ -226,6 +304,10 @@ def build(out):
         shutil.rmtree(out)
     os.makedirs(out)
     shutil.copy(os.path.join(SITE, "style.css"), os.path.join(out, "style.css"))
+    shutil.copytree(os.path.join(SITE, "assets"), os.path.join(out, "assets"))
+    os.makedirs(os.path.join(out, "fonts"))
+    for name in ("SpaceGrotesk-Medium.ttf", "Inter-Regular.ttf", "Inter-Medium.ttf", "OFL.txt"):
+        shutil.copy(os.path.join(FONTS, name), os.path.join(out, "fonts", name))
 
     def write(path, content):
         folder = os.path.join(out, path)
@@ -238,23 +320,38 @@ def build(out):
     layers += "\n<p class=\"muted\">Sources:</p>" + links_list([(s["title"], s["url"]) for s in services["general"]["sources"]])
     service_list = links_list([(f"{s['label']} ({s['company']}): {s['gist']}", f"ai/{s['key']}/") for s in known])
     home = markdown(read(os.path.join(SITE, "index.md"))).replace("{{layers}}", layers).replace("{{services}}", service_list)
+    for key, value in home_blocks().items():
+        home = home.replace(key, value)
     write("", page("", "What AI Knows: what your AIs know about you",
                    "A free iPhone app that shows what your AI assistants say they remember about you, and what each AI company keeps.",
-                   home))
+                   home, hero=hero()))
     for s in known:
         write(f"ai/{s['key']}", ai_page(s, checked))
     write("rights", rights_page(jurisdictions))
     privacy = read(os.path.join(ROOT, "docs", "PRIVACY-POLICY.md"))
     write("privacy", page("privacy/", "Privacy policy · What AI Knows",
                           "What AI Knows collects nothing: no account, no analytics, no servers and no internet code.",
-                          markdown(privacy)))
+                          markdown(privacy), kind="read"))
     memory_links = ", ".join(f"[{s['label']}](../ai/{s['key']}/)" for s in known)
     write("support", page("support/", "Help · What AI Knows",
                           "How to import what an AI remembers into What AI Knows, what to do when it doesn't work, and how to report a problem.",
-                          markdown(read(os.path.join(SITE, "support.md")).replace("{{memory_links}}", memory_links))))
+                          markdown(read(os.path.join(SITE, "support.md")).replace("{{memory_links}}", memory_links)), kind="read"))
     write("verify", page("verify/", "Verify the privacy claims · What AI Knows",
                          "How to check for yourself that What AI Knows has no internet code and collects nothing.",
                          markdown(read(os.path.join(SITE, "verify.md")))))
+    with open(os.path.join(out, "404.html"), "w", encoding="utf-8") as f:
+        f.write(page("404", "Page not found · What AI Knows", "This page doesn't exist. Try the home page or Help.",
+                     '<p class="hud" aria-hidden="true">// 404 not found</p><h1>Nothing remembered here</h1>'
+                     '<p>This page doesn\'t exist, or it moved.</p><p><a class="button" href="/">Go to the home page</a></p>'
+                     '<p><a href="/support/">Help</a> · <a href="/privacy/">Privacy policy</a></p>'))
+    pages = ["", "rights/", "verify/", "support/", "privacy/"] + [f"ai/{s['key']}/" for s in known]
+    with open(os.path.join(out, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}/sitemap.xml\n")
+    with open(os.path.join(out, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+        for p in pages:
+            f.write(f"  <url><loc>{BASE_URL}/{p}</loc></url>\n")
+        f.write("</urlset>\n")
     return out
 
 
@@ -265,6 +362,7 @@ class PageScan(HTMLParser):
         self.title = ""
         self.in_title = False
         self.description = self.csp = False
+        self.canonical, self.meta = "", {}
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -278,12 +376,20 @@ class PageScan(HTMLParser):
             self.csp = True
         if tag == "a" and a.get("href"):
             self.links.append(a["href"])
-        if tag == "link":
+        if tag == "meta" and (a.get("property") or a.get("name")):
+            self.meta[a.get("property") or a.get("name")] = a.get("content") or ""
+        if tag == "link" and a.get("rel") == "canonical":
+            self.canonical = a.get("href") or ""
+        elif tag == "link":
             href = a.get("href") or ""
             if urlsplit(href).scheme or href.startswith("//"):
                 self.problems.append(f"loads {href} from elsewhere")
             else:
                 self.links.append(href)
+        if tag == "img" and a.get("src") and not urlsplit(a["src"]).scheme:
+            self.links.append(a["src"])
+            if not (a.get("alt") or "").strip():
+                self.problems.append(f"<img {a['src']}> has no alt text")
         for attr in ("src", "srcset", "poster", "data"):
             value = a.get(attr)
             if value and (urlsplit(value).scheme not in ("", "data") or value.startswith("//")):
@@ -324,6 +430,15 @@ def check(out):
                     problems.append(f"{rel}: no description meta tag")
                 if not scan.csp:
                     problems.append(f"{rel}: no CSP meta tag")
+                want = f"{BASE_URL}/404.html" if rel == "404.html" else f"{BASE_URL}/" + rel[: -len("index.html")]
+                if scan.canonical != want:
+                    problems.append(f"{rel}: canonical is {scan.canonical or 'missing'}, not {want}")
+                for key in ("og:title", "og:description", "og:image", "og:url", "twitter:card", "twitter:image", "theme-color"):
+                    if not scan.meta.get(key):
+                        problems.append(f"{rel}: no {key}")
+                image = scan.meta.get("og:image", "")
+                if image and not (image.startswith(BASE_URL + "/") and os.path.isfile(os.path.join(out, image[len(BASE_URL) + 1:]))):
+                    problems.append(f"{rel}: og:image {image} isn't a file on this site")
                 problems += [f"{rel}: {p}" for p in scan.problems]
                 for href in scan.links:
                     parts = urlsplit(href)
@@ -331,15 +446,22 @@ def check(out):
                         if parts.scheme == "http":
                             problems.append(f"{rel}: insecure link {href}")
                         continue
-                    if parts.scheme or href.startswith("/"):
+                    if rel == "404.html" and href.startswith("/") and not href.startswith("//"):
+                        target = os.path.normpath(os.path.join(out, parts.path.lstrip("/")))
+                    elif parts.scheme or href.startswith("/"):
                         problems.append(f"{rel}: link {href} isn't relative")
                         continue
-                    target = os.path.normpath(os.path.join(os.path.dirname(path), parts.path))
+                    else:
+                        target = os.path.normpath(os.path.join(os.path.dirname(path), parts.path))
                     if os.path.isdir(target):
                         target = os.path.join(target, "index.html")
                     if not os.path.isfile(target) or not os.path.abspath(target).startswith(os.path.abspath(out)):
                         problems.append(f"{rel}: broken link {href}")
-    expected = {"index.html", "rights/index.html", "privacy/index.html", "support/index.html", "verify/index.html"}
+    for extra in ("robots.txt", "sitemap.xml", "fonts/SpaceGrotesk-Medium.ttf", "fonts/Inter-Regular.ttf",
+                  "assets/apple-touch-icon.png", "assets/favicon-32.png", OG_IMAGE):
+        if not os.path.isfile(os.path.join(out, extra)):
+            problems.append(f"missing {extra}")
+    expected = {"index.html", "404.html", "rights/index.html", "privacy/index.html", "support/index.html", "verify/index.html"}
     for s in load("services.json")["services"]:
         if s["key"] != "other":
             expected.add(f"ai/{s['key']}/index.html")

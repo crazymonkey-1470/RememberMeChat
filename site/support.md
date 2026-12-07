@@ -1,5 +1,25 @@
 # Help
 
+## Questions people ask
+
+### Does What AI Knows send my data anywhere?
+No. The app has no account, no servers and no internet code. What you paste stays on your iPhone. [Here's how to check](../verify/).
+
+### Does it read my chats or log in to my AI accounts?
+No. You copy one prompt into your AI yourself and paste its reply back. The app never signs in to anything.
+
+### Is everything it shows really stored by the AI company?
+Not exactly. It shows what each AI **reports when asked**. AI replies can include guesses, and a company may hold more than its AI reports (chat logs, account data). That's why you grade each fact.
+
+### Can it delete what an AI knows about me?
+It can't delete anything itself. It gives you the exact steps for each AI's settings, a ready-made request to forget, and letters for your privacy rights, then checks the next time you import whether the AI still reports it.
+
+### What's on the card I share?
+Numbers only, unless you choose to add one wrong guess. Nothing true about you goes on it by default.
+
+### How much does it cost?
+It's free, with no ads and no tracking.
+
 ## How to import from an AI
 1. In What AI Knows, tap **Add an AI** and pick the AI.
 2. Tap **Open** and the AI's name (for example **Open ChatGPT**). It copies the prompt and opens the AI. For ChatGPT and Claude, the new chat starts with the prompt in it; otherwise start a new chat and paste it. Send it. (Or tap **Copy the prompt** and paste it anywhere.)
