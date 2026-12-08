@@ -1,0 +1,316 @@
+{
+  "checkedAt": "2026-12-08 02:57",
+  "results": {
+    "https://arxiv.org/abs/2505.23270": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://arxiv.org/abs/2505.23270",
+      "hash": "50a0c46a341033ea1646b656159497bf82a7b0c3e0ca470dc45cf8057176393c",
+      "status": "ok"
+    },
+    "https://chatgpt.com": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://chatgpt.com",
+      "hash": "9e52d8d08d8a99139c2a10636b6fee1178cb1f55c11065c4213a03f1f7cc2532",
+      "status": "ok"
+    },
+    "https://claude.ai": {
+      "changed": false,
+      "code": 403,
+      "finalUrl": "https://claude.ai",
+      "status": "couldn't check"
+    },
+    "https://copilot.microsoft.com": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://copilot.com/",
+      "hash": "fa48e19a2afcf0a0fff73af3ac90a610f077f57971bfbabd0f38abc7575df1fa",
+      "status": "moved"
+    },
+    "https://cppa.ca.gov/webapplications/complaint": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://cppa.ca.gov/webapplications/complaint",
+      "hash": "e72cbf601d1a731eb5749556f5af61f3a2465020042aa117e064e0c09afbb2da",
+      "status": "ok"
+    },
+    "https://edpb.europa.eu/about-edpb/about-edpb/members_en": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://www.edpb.europa.eu/about-edpb/our-members_en",
+      "hash": "10b990044ff289d66f69d47850a0b877bfd3bc909d3eacb6ad671fd4146fc550",
+      "status": "ok"
+    },
+    "https://eur-lex.europa.eu/eli/reg/2016/679/oj": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+      "hash": "538502c691ffac08cc61c28b3d135bead662ad2def0c0719d2184273188bf77f",
+      "status": "ok"
+    },
+    "https://gemini.google.com": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://gemini.google.com",
+      "hash": "89f733124aa5193e946a0b31ba83a11f9837d75b6ed3f7ce1acfd1155695a325",
+      "status": "ok"
+    },
+    "https://grok.com": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://grok.com",
+      "hash": "8cbd6d8e1025a92021eca3c32718b026324fc00ac6007e0e0482bd7c63e23b02",
+      "status": "ok"
+    },
+    "https://help.openai.com/en/articles/20001057-right-to-be-forgotten-and-personal-data-removal-from-chatgpt": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://help.openai.com/en/articles/20001057-right-to-be-forgotten-and-personal-data-removal-from-chatgpt",
+      "hash": "44afe155225cc8af16f9f791512df44d4879db42064aacb68c7861c3dd0e5dd5",
+      "status": "ok"
+    },
+    "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "hash": "62f04087aaa8c2c08f9eba6d3c0aa72e802c72a85ca0976239ee7a291d38a158",
+      "status": "ok"
+    },
+    "https://help.openai.com/en/articles/7260999-how-can-i-export-my-data-from-chatgpt": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data",
+      "hash": "0760941ab36e777b3213dcc5fe8f48f04e131a7f4e1882aa486e1fa5e4beed6f",
+      "status": "ok"
+    },
+    "https://help.openai.com/en/articles/8590148-memory-faq": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://help.openai.com/en/articles/8590148-memory-in-chatgpt",
+      "hash": "dea4954b3ecc13d7d2e14983859c2743c6c7c62ebfa2a9e9fee9a7c7cdd08aab",
+      "status": "ok"
+    },
+    "https://help.x.com/using-x/about-grok": {
+      "changed": false,
+      "code": 403,
+      "finalUrl": "https://help.x.com/using-x/about-grok",
+      "status": "couldn't check"
+    },
+    "https://ico.org.uk/make-a-complaint/data-protection-complaints/": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://ico.org.uk/make-a-complaint/data-protection-complaints/",
+      "hash": "2a5aa89bb26c5745993f709c51013dc78ef29c9bc75bbc581faec33dbf029696",
+      "status": "ok"
+    },
+    "https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-personalization-memory": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://learn.microsoft.com/en-us/copilot/manage/copilot-personalization-memory",
+      "hash": "2d9f2c671c1652a9a366fbb037f3fea07b56cd140d4ee18e5e6aadc79df541c9",
+      "status": "ok"
+    },
+    "https://njconsumeraffairs.gov/ocp/Pages/NJ-Data-Privacy-Law-FAQ.aspx": {
+      "changed": false,
+      "code": 404,
+      "finalUrl": "https://dca.njoag.gov/ocp/Pages/NJ-Data-Privacy-Law-FAQ.aspx",
+      "status": "broken"
+    },
+    "https://njconsumeraffairs.nj.gov/file-a-complaint/": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://njconsumeraffairs.nj.gov/file-a-complaint/",
+      "hash": "f3ac221ef446b9f77d71c56f648b1e5fe1e2062669b947369ec2402804107737",
+      "status": "ok"
+    },
+    "https://noyb.eu/en/chatgpt-provides-false-information-about-people-and-openai-cant-correct-it": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://noyb.eu/en/chatgpt-provides-false-information-about-people-and-openai-cant-correct-it",
+      "hash": "d1084dba16c4e50deacc15cf9c60eb441c43e80859a4240c515b1ddc0dbcf871",
+      "status": "ok"
+    },
+    "https://oag.ca.gov/privacy/ccpa": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://oag.ca.gov/privacy/ccpa",
+      "hash": "e239cd71ed790c1f1196ecbfc856c1c65f0fb2ecfff03e6238b72ecaf6519b29",
+      "status": "ok"
+    },
+    "https://openai.com/index/response-to-nyt-data-demands/": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://openai.com/index/response-to-nyt-data-demands/",
+      "hash": "531a5899a0769bd6322e26eac99ce3bed9bacb7e175cc23c276793f9f1da8863",
+      "status": "ok"
+    },
+    "https://openai.com/policies/privacy-policy/california-privacy-rights-reporting/": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://openai.com/policies/privacy-policy/california-privacy-rights-reporting/",
+      "hash": "b0c5ac1b19ea20cfc3da9a2b74eaea9968f80e02455e1d0969a370644c4d6db2",
+      "status": "ok"
+    },
+    "https://privacy.ca.gov/complaints/": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://privacy.ca.gov/submit-a-complaint/ccpa-complaints/",
+      "hash": "495706d080ce005dd4fa204083e4d6053b1c3e06cf54e4fb2f60db946722c1ef",
+      "status": "ok"
+    },
+    "https://privacy.claude.com": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://privacy.claude.com/en/",
+      "hash": "22055c694223150186e738545a5a32b08eea6452d6f96e214169daf7dec178df",
+      "status": "ok"
+    },
+    "https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data",
+      "hash": "5abf3a6afd52ee2be8655bed5241f568d863036c0714da02406e48d2d4d8d90f",
+      "status": "ok"
+    },
+    "https://privacy.claude.com/en/articles/12109829": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
+      "hash": "d61d26f47bc474b5ea50ee02f175709a7236ca9c4ac834d6c180450cea9e9254",
+      "status": "ok"
+    },
+    "https://privacy.claude.com/en/articles/15865314-privacy-rights-requests-relating-to-anthropic-s-training-data": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://privacy.claude.com/en/articles/15865314-privacy-rights-requests-relating-to-anthropic-s-training-data",
+      "hash": "f030d1589daf23fe5165f8de9a35023c9f91eafc12f06c6c2d1efad61d1cb4ad",
+      "status": "ok"
+    },
+    "https://privacy.openai.com": {
+      "changed": false,
+      "code": 403,
+      "finalUrl": "https://privacy.openai.com",
+      "status": "couldn't check"
+    },
+    "https://reportfraud.ftc.gov": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://reportfraud.ftc.gov",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "ok"
+    },
+    "https://support.claude.com/en/articles/11817273": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context",
+      "hash": "57356282e649b97b1eb3bfced27c23e5dcd3d91abb1d7c4417402e7d225adf58",
+      "status": "ok"
+    },
+    "https://support.claude.com/en/articles/9450526": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://support.claude.com/en/articles/9450526-export-your-claude-data",
+      "hash": "cc917f4a83bee1da18b996feda5d7cf569e6ae3241cfe81bda056e8de3d68dee",
+      "status": "ok"
+    },
+    "https://support.google.com/gemini/answer/13594961": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://support.google.com/gemini/answer/13594961",
+      "hash": "3f64b94ab04d53315f157cd64e0cf04f7fb7b8aa8e2b6ad2d5d922cca1ac155c",
+      "status": "ok"
+    },
+    "https://support.google.com/gemini/answer/16413516": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://support.google.com/gemini/answer/16413516",
+      "hash": "8150b926f0ab0f0ee09c89cbed21e428e077c137d8fee0ce253e636c132661db",
+      "status": "ok"
+    },
+    "https://support.google.com/gemini/answer/16598469": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://support.google.com/gemini/answer/16598469",
+      "hash": "f55439d561624cb79501a2b0987f74e1370c6dc154568f5ee50546423392ead8",
+      "status": "ok"
+    },
+    "https://support.google.com/gemini/answer/16920332": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://support.google.com/gemini/answer/16920332",
+      "hash": "6fbb040c77ffeb2432ab066ec50f0e9bf1a1286f1c05fc71495fc654efd2924b",
+      "status": "ok"
+    },
+    "https://support.google.com/policies/contact/general_privacy_form": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://support.google.com/policies/contact/general_privacy_form",
+      "hash": "4c3d7f63f2e1abd43dab3cbaea917fb586942dc5588fcc25b99804925bf6f818",
+      "status": "ok"
+    },
+    "https://support.microsoft.com/microsoft-copilot/conversation-history-in-microsoft-copilot": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://support.microsoft.com/en-us/microsoft-copilot/conversation-history-in-microsoft-copilot",
+      "hash": "56d41f4cb2bd9e48ec335503d677b6593d98107a23fc5171a0206b067c95e507",
+      "status": "ok"
+    },
+    "https://support.microsoft.com/microsoft-copilot/microsoft-copilot-privacy-controls": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://support.microsoft.com/en-us/microsoft-copilot/microsoft-copilot-privacy-controls",
+      "hash": "b9f1a9436f6008bbd0bb6c97b1b83f854aef56e90fd0933f4c85e20aa14b3b43",
+      "status": "ok"
+    },
+    "https://techcrunch.com/2025/04/16/xai-adds-a-memory-feature-to-grok": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://techcrunch.com/2025/04/16/xai-adds-a-memory-feature-to-grok/",
+      "hash": "c0a2c16484c4e9ae2cbbe68ac0b7f815a8cb55df83886c1f0a44be677082de46",
+      "status": "ok"
+    },
+    "https://www.anthropic.com/legal/privacy": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://www.anthropic.com/legal/privacy",
+      "hash": "6876cdcd1f81052fabe92f5ef1fc9395aebb3b8572d653aceb70898b33315235",
+      "status": "ok"
+    },
+    "https://www.microsoft.com/privacy/privacy-support-requests": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://www.microsoft.com/en-us/privacy/privacy-support-requests",
+      "hash": "1e690437cd8cecda975de26d0a9f7bee4af8e81347ad6efe3d8f2571ff91026b",
+      "status": "ok"
+    },
+    "https://www.multistate.us/insider/2026/10/28/twenty-four-states-now-have-comprehensive-consumer-privacy-laws": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://www.multistate.us/insider/2026/10/28/twenty-four-states-now-have-comprehensive-consumer-privacy-laws",
+      "hash": "3bb31e67631477ea353f9b4f5aa79a94d7b74195e925df89962b429fd1353965",
+      "status": "ok"
+    },
+    "https://www.research.ibm.com/blog/llm-unlearning": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://research.ibm.com/blog/llm-unlearning",
+      "hash": "3ac08a68f852a22c4411a31be1527d908defc6d8e57c39a12991ad194d88d75f",
+      "status": "ok"
+    },
+    "https://x.ai/legal/faq": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://spacexsi.com/legal/faq",
+      "hash": "a9198754c0d50f6844f5aa7a8d0fb004ac47391799fb3071e4c65a2b191ffe2d",
+      "status": "moved"
+    },
+    "https://x.ai/privacy-portal": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://spacexsi.com/privacy-portal",
+      "hash": "9936f589649e04231a816da11bb58c5a0d30592c18e8a63954290c7fee5fa7b9",
+      "status": "moved"
+    }
+  }
+}
