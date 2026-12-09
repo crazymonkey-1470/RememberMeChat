@@ -174,7 +174,8 @@ final class RealWorldTests: XCTestCase {
         }
     }
 
-    func checkInvariants(_ paste: String, _ label: String) {
+    /// Static, so other test classes can use it without making a test case (which Linux's XCTest can't do).
+    static func checkInvariants(_ paste: String, _ label: String) {
         guard let p = Importer.read(paste, pickedKey: "chatgpt", pickedLabel: "ChatGPT").prepared else { return }
         var keys = Set<String>()
         for f in p.reply.facts {
@@ -203,7 +204,7 @@ final class RealWorldTests: XCTestCase {
 
         func run(_ paste: String, _ label: String) {
             let t0 = Date()
-            checkInvariants(paste, label)
+            Self.checkInvariants(paste, label)
             let took = Date().timeIntervalSince(t0)
             slowest = max(slowest, took)
             XCTAssertLessThan(took, 0.25, "\(label) took \(took) s")

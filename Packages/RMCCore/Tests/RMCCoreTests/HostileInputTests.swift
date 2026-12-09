@@ -4,11 +4,9 @@ import XCTest
 /// Overnight audit, Phase 3: shapes the mutation fuzz in RealWorldTests rarely reaches.
 /// Every input must come back (no crash, no hang) within 4 s, even in a debug build on a slow Mac,, and any facts must pass the usual invariants.
 final class HostileInputTests: XCTestCase {
-    private let helper = RealWorldTests()
-
     private func read(_ paste: String, _ label: String, limit: TimeInterval = 4) {
         let t0 = Date()
-        helper.checkInvariants(paste, label)
+        RealWorldTests.checkInvariants(paste, label)
         let took = Date().timeIntervalSince(t0)
         if took > 0.3 { print("SLOW \(label): \(String(format: "%.2f", took)) s") }
         XCTAssertLessThan(took, limit, "\(label) took \(String(format: "%.2f", took)) s")
