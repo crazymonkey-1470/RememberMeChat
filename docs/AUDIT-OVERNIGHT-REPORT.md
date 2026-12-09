@@ -2,6 +2,23 @@
 
 Run: 2026-12-06 22:48 to 2026-12-07 06:28 (EST), branch `audit/overnight`. Nothing was merged into `claude/ios-v1-x5yw7z`.
 
+## Update, 2026-12-09: merged, then fix/trust
+
+`audit/overnight` was fast-forwarded into `claude/ios-v1-x5yw7z` (the identity is final), then the ten trust fixes on `fix/trust` (each with a test that failed before it; details in DECISIONS.md, entries dated 2026-12-09):
+
+- **2a** The pasted reply is never saved; old vaults and backups drop it when read, and the file is rewritten at once.
+- **2b** A new reply in parts replaces the old one only when its last part arrives.
+- **2c** Every count is of distinct facts; "out of date" is counted apart from "wrong".
+- **2d** Forget requests are checked against everything in a reply (unticked facts too, never saved), on every complete reply, with a new "came back" status.
+- **2e** Delete everything removes every file the app wrote (unreadable copies and the pending share too), checks, and says what's left.
+- **2f** New requests ask only for access unless started from a delete action; "Finish and send" reopens the same draft.
+- **2g** Pastes over 3,864,760 bytes (ten times the largest real reply) are refused before reading; replies and settings pastes are read off the main thread.
+- **2h** A "Privacy policy" link on the first screen.
+- **2i** Debug builds use `app.whataiknows.dev`, `.dev.share` and `group.app.whataiknows.dev`; the team ID comes from the gitignored `Config/Local.xcconfig`; DEVICE-TEST starts with a free Personal Team install.
+- **2j** Iowa (90 days, +45 once, appeal) and Utah (45, +45, no appeal) have their own entries; New Jersey cites P.L.2023 c.266 and P.L.2025 c.367.
+
+Tests now: core 156 (was 144), app 37, UI 22.
+
 ## Summary (read this on your phone)
 1. **TestFlight: GO** once you've enrolled the LLC, registered the bundle IDs and added the 4 secrets. The code builds with no warnings, the analyzer is clean, and every test and check passes (core 144, app 29, UI 20 with 1 Release-only skip; every `scripts/check-*`, the site build and CI).
 2. **App Store: NO-GO yet.** The blockers are on your side: the organization enrollment (D-U-N-S), and the site isn't live (no DNS records). The 8 captioned 6.9-inch App Store screenshots are ready in `docs/app-store-screenshots/` (1320×2868, no alpha, made on CI).
@@ -76,19 +93,22 @@ Also changed, not bugs: workflows pinned to SHAs with least privilege (`3d2d4ee`
 ### Major
 | # | Issue | Where |
 |---|---|---|
-| M1 | "Another US state" uses 45 days (+45) and an appeal for all 18 states. Iowa probably allows 90 days, and Utah probably has no appeal, so the app may call an Iowa request overdue too early and offer Utah an appeal letter. Needs a lawyer; nothing changed. | `Packages/RMCCore/Sources/RMCCore/Resources/data/jurisdictions.json:27-33` |
+| M1 | **Fixed Dec 9 (2j)** for Iowa and Utah, from Andrew's check of the statutes. Still for the lawyer: Iowa's 60-day appeal answer, both states' rights lists and complaint bodies, and the other 16 states (AUDIT-LAWYER-LIST items 1-4). | `Packages/RMCCore/Sources/RMCCore/Resources/data/jurisdictions.json` |
+| M4 | Issue #4 (Weekly source check) is still open: the new New Jersey, Iowa and Utah links haven't been loaded by the workflow yet. Claude Code couldn't start it (HTTP 403) or reach those sites. Run **Source check** from the Actions tab; close #4 when nothing is broken. Its other items (Copilot and Grok links that moved) weren't part of fix/trust. | `.github/workflows/facts-check.yml`, issue #4 |
 | M2 | Nothing has run on a real iPhone: Face ID lock, file protection, Mail, notifications, and sharing from real AI apps (ChatGPT, Claude, Gemini) and Notes. Tonight's two share bugs show the simulator with an unsigned build hides real behavior. | `docs/DEVICE-TEST.md`, `docs/REAL-AI-TEST.md` |
 | M3 | Real AI replies have never been imported (AUDIT.md gap 6). | `docs/REAL-AI-TEST.md` |
 
 ### Minor
 | # | Issue | Where |
 |---|---|---|
-| m1 | The reply is parsed on the main thread when Import is tapped. A hostile paste (50,000 nested brackets) stalls the screen for about 1 s in Release; a realistic huge reply (2,000 facts) takes 0.2 s. Proposal: parse in a background task. | `App/Features/Add/AddAIScreen.swift:206` |
+| m1 | **Fixed Dec 9 (2g):** replies and settings pastes are read in a background task, after a size check. The Tidy duplicates reply is still parsed on the main thread (size-checked; a short list of IDs). | `App/Features/Add/AddAIScreen.swift`, `App/Features/Data/TidyDuplicates.swift` |
 | m2 | A request's due date shows in the phone's current time zone, so after flying from New York to Auckland it reads a day later. Same moment, no wrong deadline; pinned by `DeadlineTimeZoneTests.testTravellingDoesntCrashOrGoNegative`. | `Packages/RMCCore/Sources/RMCCore/Profile.swift:3` (`DateText`) |
 | m3 | Share card PNGs are rendered on every redraw (AUDIT.md gap 9); the new labelled card preview renders too. Proposal: cache the image per card. | `App/Features/Share/ShareCards.swift:214`, `:253` |
 | m4 | Tidy, then re-import, can bring back a merged wording (gap 7). | `Packages/RMCCore/Sources/RMCCore/Merge.swift` |
 | m5 | Map pills stop growing at xxLarge text (gap 8, a v1 decision). | `App/Features/Map/MapHero.swift:13` |
 | m6 | With no device passcode, the Face ID lock toggle can be turned on but locks nothing; Troubleshooting says "Lock: No passcode" (gap 10). | `App/Features/Shared/RootView.swift:202` |
+| m8 | Whether a free Personal Team can sign the App Groups capability wasn't confirmed (Apple's capability table didn't load as text). DEVICE-TEST says what to do if Xcode refuses. | `docs/DEVICE-TEST.md` |
+| m9 | `rename/whataiknows-publisher` and `fix/first-run-fits-screen` are fully merged but not deleted: this session's proxy refused the branch deletes. Delete them on GitHub › Branches. | GitHub |
 | m7 | The local Debug build is unsigned, so its share extension has no App Group and always says "Nothing to save". Not a user bug, but it hid bugs 1 and 2. Build with `CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES` to test sharing in the simulator. | `project.yml` (developer note) |
 
 ## Security findings
@@ -122,9 +142,9 @@ Also changed, not bugs: workflows pinned to SHAs with least privilege (`3d2d4ee`
 - App Store set: `docs/app-store-screenshots/01-map.png` … `08-your-data.png`. The site's three phone images (`site/assets/screens/`) were remade from them tonight: the old ones still said "RememberMeChat".
 
 ## Proposals (not done: bigger than tonight's rules allow)
-1. Parse imports off the main thread (m1).
+1. ~~Parse imports off the main thread (m1).~~ Done Dec 9 (2g).
 2. Cache rendered share cards (m3).
-3. Give Iowa, Utah and any other differing state their own entries once a lawyer confirms (M1).
+3. ~~Give Iowa, Utah and any other differing state their own entries (M1).~~ Iowa and Utah done Dec 9 (2j); other states wait for the lawyer.
 4. Add a one-line developer note or a `make sim-signed` script for testing the share extension locally (m7).
 
 ## Your to-do list
@@ -132,8 +152,9 @@ Also changed, not bugs: workflows pinned to SHAs with least privilege (`3d2d4ee`
 2. **Enroll** Jobson Consulting Services LLC as an organization (D-U-N-S first).
 3. **Register** `app.whataiknows`, `app.whataiknows.share` and `group.app.whataiknows`; create the app record.
 4. **Add the 4 secrets** (ASC key ID, issuer ID, .p8, team ID).
-5. **Merge** `audit/overnight` into `claude/ios-v1-x5yw7z` (deploys the site).
+5. ~~**Merge** `audit/overnight` into `claude/ios-v1-x5yw7z`.~~ Done Dec 9, with `fix/trust`. Before TestFlight, you can install a Debug build with a free Personal Team (top of `docs/DEVICE-TEST.md`).
 6. **TestFlight**, then `docs/DEVICE-TEST.md` (include sharing from Notes and from each AI app) and `docs/REAL-AI-TEST.md`.
-7. **Lawyer:** `docs/AUDIT-LAWYER-LIST.md` (9 items) and the request letters.
+7. **Lawyer:** `docs/AUDIT-LAWYER-LIST.md` (9 items; 2-4 updated Dec 9 for Iowa, Utah and New Jersey) and the request letters.
+7a. **Source check:** run it from the Actions tab and close issue #4 when nothing is broken (M4).
 8. **Listing:** paste fields, add the screenshots, answer the questionnaires, submit (`docs/LAUNCH-CHECKLIST.md` steps 13-16).
 
