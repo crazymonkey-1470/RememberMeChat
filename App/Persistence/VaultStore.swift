@@ -9,6 +9,9 @@ protocol VaultStore: AnyObject {
     func save(_ vault: Vault, includeInBackups: Bool) throws
     func delete() throws
     var exists: Bool { get }
+    /// Deletes everything this store wrote (its file and any unreadable copies set aside), then looks again.
+    /// Returns the names of any files still there.
+    func wipe() -> [String]
 }
 
 /// A JSON file in Application Support/RememberMeChat, written atomically with complete file protection.
@@ -52,6 +55,17 @@ final class FileVaultStore: VaultStore {
         if exists { try FileManager.default.removeItem(at: url) }
     }
 
+    func wipe() -> [String] {
+        let fm = FileManager.default
+        let name = url.lastPathComponent
+        let mine = { (item: URL) -> Bool in
+            item.lastPathComponent == name || (item.lastPathComponent.hasPrefix("unreadable-") && item.lastPathComponent.hasSuffix("-" + name))
+        }
+        let listed = { ((try? fm.contentsOfDirectory(at: self.url.deletingLastPathComponent(), includingPropertiesForKeys: nil)) ?? []).filter(mine) }
+        for item in listed() { try? fm.removeItem(at: item) }
+        return listed().map(\.lastPathComponent).sorted()
+    }
+
     /// Moves an unreadable file aside so it's never overwritten, and returns where it went.
     func quarantine() -> URL? {
         let aside = url.deletingLastPathComponent().appendingPathComponent("unreadable-\(Int(Date().timeIntervalSince1970))-\(url.lastPathComponent)")
@@ -68,4 +82,5 @@ final class InMemoryVaultStore: VaultStore {
     func load() throws -> Vault? { stored }
     func save(_ vault: Vault, includeInBackups: Bool) throws { stored = vault }
     func delete() throws { stored = nil }
+    func wipe() -> [String] { stored = nil; return [] }
 }

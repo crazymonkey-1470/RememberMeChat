@@ -35,4 +35,62 @@ final class TrustAppTests: XCTestCase {
         XCTAssertEqual(model.vault.forgetStatus(factKey: cat.key, aiKey: "gemini"), .stillReported)
         XCTAssertFalse(String(decoding: try Backup.encodeVault(model.vault), as: UTF8.self).contains("untickedKeys"))
     }
+
+    // MARK: 2e Delete everything
+
+    private func tempDir() throws -> URL {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("rmc-wipe-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    private func fileModel(_ dir: URL) -> AppModel {
+        AppModel(launch: LaunchOptions(), realStore: FileVaultStore(fileName: "vault.json", directory: dir),
+                 sampleStore: FileVaultStore(fileName: "sample.json", directory: dir))
+    }
+
+    private func files(_ dir: URL) throws -> [String] {
+        try FileManager.default.contentsOfDirectory(atPath: dir.path).sorted()
+    }
+
+    /// Before the fix the unreadable copy set aside at launch stayed behind.
+    func testDeleteEverythingRemovesEveryFileTheAppWrote() throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try Data("not a vault".utf8).write(to: dir.appendingPathComponent("vault.json"))
+        let model = fileModel(dir)
+        XCTAssertNotNil(model.loadProblem)
+        model.restore(SamplePerson.vault(now: Date()))
+        model.loadSample()
+        try model.shareStore?.save(reply("ChatGPT", ["Likes green tea"]))
+        XCTAssertEqual(try files(dir).count, 3, "vault.json, sample.json and the unreadable copy")
+
+        model.deleteEverything()
+        XCTAssertEqual(try files(dir), [])
+        XCTAssertEqual(model.shareStore?.hasPending, false)
+        XCTAssertNil(model.deleteProblem)
+        XCTAssertNil(model.loadProblem)
+        XCTAssertTrue(model.vault.facts.isEmpty)
+    }
+
+    func testDeleteEverythingSaysWhatItCouldntDelete() throws {
+        let dir = try tempDir()
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: dir.path)
+            try? FileManager.default.removeItem(at: dir)
+        }
+        let model = fileModel(dir)
+        model.restore(SamplePerson.vault(now: Date()))
+        XCTAssertEqual(try files(dir), ["vault.json"])
+        // A folder that can't be changed: the file can't be removed.
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: dir.path)
+
+        XCTAssertFalse(model.deleteEverything())
+        XCTAssertEqual(model.deleteProblem,
+                       "These files are still on this iPhone: vault.json. Try again. If they stay, deleting the app removes them.")
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: dir.path)
+        XCTAssertTrue(model.deleteEverything())
+        XCTAssertNil(model.deleteProblem)
+        XCTAssertEqual(try files(dir), [])
+    }
 }

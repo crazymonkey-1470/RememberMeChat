@@ -60,6 +60,7 @@ struct YourDataSheet: View {
     @State private var pendingRestore: Vault?
     @State private var confirmRestore = false
     @State private var confirmDelete = false
+    @State private var deleteFailed = false
     @State private var message: String?
 
     var body: some View {
@@ -187,12 +188,16 @@ struct YourDataSheet: View {
         }
         .alert("Delete everything?", isPresented: $confirmDelete) {
             Button("Delete everything", role: .destructive) {
-                model.deleteEverything()
-                dismiss()
+                if model.deleteEverything() { dismiss() } else { deleteFailed = true }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("This removes your map, grades and requests from this iPhone. It doesn't delete anything an AI company keeps.")
+        }
+        .alert("Not everything was deleted", isPresented: $deleteFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(model.deleteProblem ?? "")
         }
     }
 

@@ -81,6 +81,8 @@ final class AppModel {
     var toast: Toast?
     var saveFailed = false
     var loadProblem: String?
+    /// Set when "Delete everything" found files still there afterwards; names them.
+    var deleteProblem: String?
     var isLocked = false
     var isCovered = false
     var gradeUndoStack: [GradeUndo] = []
@@ -351,16 +353,30 @@ final class AppModel {
         saveNow()
     }
 
-    func deleteEverything() {
-        try? realStore.delete()
-        try? sampleStore.delete()
-        shareStore?.clear()
+    /// Deletes every file the app writes, in its own container and the App Group's: the map, the sample, any
+    /// unreadable copies kept aside and a pending share. Then it looks again. Returns false, with `deleteProblem` set,
+    /// when anything is still there.
+    @discardableResult
+    func deleteEverything() -> Bool {
+        // A save waiting to run would write the old map back.
+        saveTask?.cancel()
+        saveTask = nil
+        var left = realStore.wipe() + sampleStore.wipe()
+        if let shareStore {
+            shareStore.clear()
+            if shareStore.hasPending { left.append(shareStore.fileURL.lastPathComponent) }
+        }
         sharedReply = nil
+        untickedInEarlierParts = [:]
         isSample = false
         vault = Vault(now: Date())
         gradeUndoStack = []
+        loadProblem = nil
         Reminders.cancelAll()
         resetNavigation()
+        deleteProblem = left.isEmpty ? nil
+            : "These files are still on this iPhone: \(left.joined(separator: ", ")). Try again. If they stay, deleting the app removes them."
+        return left.isEmpty
     }
 
     // MARK: Forget
