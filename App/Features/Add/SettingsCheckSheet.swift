@@ -140,7 +140,7 @@ struct SettingsCheckSheet: View {
         Task {
             // Read off the main thread; a paste over the limit is refused before it's read.
             let result = await Task.detached(priority: .userInitiated) { () -> Result<PreparedImport, ParseError> in
-                do { return .success(try SettingsPaste.prepare(text, aiKey: key, aiLabel: label)) } catch { return .failure(error) }
+                do throws(ParseError) { return .success(try SettingsPaste.prepare(text, aiKey: key, aiLabel: label)) } catch { return .failure(error) }
             }.value
             reading = false
             switch result {
