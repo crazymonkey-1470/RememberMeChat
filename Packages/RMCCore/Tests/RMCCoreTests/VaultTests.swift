@@ -16,6 +16,11 @@ final class VaultTests: XCTestCase {
         XCTAssertNotNil(v.fact(text: "Enjoys cooking on weekends"))
         XCTAssertEqual(v.summaryLine(), "13 facts from 3 AIs · 4 known by more than one")
         XCTAssertEqual(v.summaryLine(filter: "claude"), "Claude knows 6 of 13 facts")
+        // The map's tiles show the same numbers as the line VoiceOver reads.
+        XCTAssertEqual(v.summaryStats(), [SummaryStat(value: 13, label: "facts"), SummaryStat(value: 3, label: "AIs"),
+                                          SummaryStat(value: 4, label: "known by more than one")])
+        XCTAssertEqual(v.summaryStats(filter: "claude"), [SummaryStat(value: 6, label: "known by Claude"),
+                                                          SummaryStat(value: 13, label: "facts in all")])
         XCTAssertEqual(v.importedAIs, ["chatgpt", "claude", "gemini"])
         XCTAssertEqual(v.aiNames(of: v.fact(text: "Training for a half marathon")!), "ChatGPT · Claude")
         // The first-imported text is shown.

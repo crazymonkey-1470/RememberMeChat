@@ -79,7 +79,7 @@ struct FactDetailSheet: View {
 
         // Sources
         VStack(alignment: .leading, spacing: 10) {
-            SectionLabel("Sources")
+            SectionLabel("Sources", icon: "link")
             if fact.sources.isEmpty {
                 MetaText("No AI reports this anymore. It's kept because you confirmed or edited it.")
             }
@@ -135,7 +135,7 @@ struct FactDetailSheet: View {
         let keys = model.vault.aiKeys(of: fact)
         if !keys.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                SectionLabel("Ask them to forget it")
+                SectionLabel("Ask them to forget it", icon: "eye.slash")
                 ForEach(keys, id: \.self) { key in
                     let label = model.vault.label(for: key)
                     VStack(alignment: .leading, spacing: 8) {

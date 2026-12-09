@@ -76,18 +76,18 @@ struct YourDataSheet: View {
 
                     // Backup
                     VStack(alignment: .leading, spacing: 10) {
-                        SectionLabel("Backup")
-                        Button("Export backup") { export(.backup) }
+                        SectionLabel("Backup", icon: "externaldrive")
+                        Button { export(.backup) } label: { IconLabel("Export backup", systemImage: "square.and.arrow.up") }
                             .buttonStyle(.primary)
                             .accessibilityIdentifier("exportBackup")
                         MetaText(model.vault.settings.lastBackupAt.map { "Last backup: \(DateText.long($0))" } ?? "Never backed up")
-                        Button("Restore from backup") { showImporter = true }
+                        Button { showImporter = true } label: { IconLabel("Restore from backup", systemImage: "arrow.counterclockwise") }
                             .buttonStyle(.secondary)
                             .accessibilityIdentifier("restoreBackup")
                         if let error = model.restoreError {
                             MetaText(error, color: Tok.danger)
                         }
-                        Button("Export as Markdown") { export(.markdown) }
+                        Button { export(.markdown) } label: { IconLabel("Export as Markdown", systemImage: "doc.text") }
                             .buttonStyle(.secondary)
                         if let message { MetaText(message) }
                     }
@@ -95,7 +95,7 @@ struct YourDataSheet: View {
 
                     // Settings
                     VStack(alignment: .leading, spacing: 4) {
-                        SectionLabel("Settings")
+                        SectionLabel("Settings", icon: "gearshape")
                         Toggle("Motion", isOn: Binding(
                             get: { model.vault.settings.motion && !reduceMotion },
                             set: { value in model.mutate { $0.settings.motion = value } }))
@@ -127,14 +127,14 @@ struct YourDataSheet: View {
 
                     TidyDuplicatesSection()
 
-                    Button("Delete everything", role: .destructive) { confirmDelete = true }
+                    Button(role: .destructive) { confirmDelete = true } label: { IconLabel("Delete everything", systemImage: "trash") }
                         .buttonStyle(.secondary)
                         .foregroundStyle(Tok.danger)
                         .accessibilityIdentifier("deleteEverything")
 
                     // About
                     VStack(alignment: .leading, spacing: 8) {
-                        SectionLabel("About")
+                        SectionLabel("About", icon: "info.circle")
                         MetaText("What AI Knows \(AppInfo.version) · \(AppInfo.copyright)")
                         // The link style puts the 44 pt frame on the label, so the whole row is tappable.
                         Link("Open source under the MIT license", destination: AppInfo.repoURL)
@@ -146,6 +146,7 @@ struct YourDataSheet: View {
                         MetaText("Questions? \(AppInfo.supportEmail)")
                         MetaText("\(AppInfo.notAffiliated) Not legal advice.")
                     }
+                    .card()
 
                     TroubleshootingSection()
                         .id("troubleshooting")

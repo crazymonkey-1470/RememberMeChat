@@ -49,7 +49,7 @@ struct RequestDetailView: View {
 
         // Timeline
         VStack(alignment: .leading, spacing: 10) {
-            SectionLabel("Timeline")
+            SectionLabel("Timeline", icon: "clock")
             ForEach(Array(request.events.enumerated()), id: \.offset) { _, event in
                 HStack(alignment: .top, spacing: 10) {
                     Circle().fill(Tok.muted).frame(width: 6, height: 6).padding(.top, 6)
@@ -134,7 +134,7 @@ struct RequestDetailView: View {
 
             // Complaint
             VStack(alignment: .leading, spacing: 8) {
-                SectionLabel("File a complaint")
+                SectionLabel("File a complaint", icon: "megaphone")
                 if let name = jurisdiction.rules.complaint.name {
                     if let link = jurisdiction.rules.complaint.url, let url = URL(string: link) {
                         Link(destination: url) {
@@ -166,7 +166,7 @@ struct RequestDetailView: View {
             // Receipt
             let receipt = RequestReceipt.make(request: request, vault: model.vault, now: now)
             VStack(alignment: .leading, spacing: 10) {
-                SectionLabel("Share my result")
+                SectionLabel("Share my result", icon: "square.and.arrow.up")
                 CardPreview(scale: 0.6, card: ReceiptCardView(receipt: receipt))
                 ShareCardButton(title: "Share my result", subject: receipt.headline, card: ReceiptCardView(receipt: receipt))
             }
@@ -174,7 +174,7 @@ struct RequestDetailView: View {
 
         // Notes
         VStack(alignment: .leading, spacing: 8) {
-            SectionLabel("Notes")
+            SectionLabel("Notes", icon: "note.text")
             TextField("", text: $notes, prompt: Text("Add a note").foregroundStyle(Tok.muted), axis: .vertical)
                 .font(Typo.body)
                 .foregroundStyle(Tok.text)

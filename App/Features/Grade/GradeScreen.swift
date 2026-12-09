@@ -43,7 +43,8 @@ struct GradeScreen: View {
                 RoundedRectangle(cornerRadius: 20).fill(Tok.surface).overlay(RoundedRectangle(cornerRadius: 20).stroke(Tok.border))
                     .padding(.horizontal, 12).offset(y: 10).opacity(0.6)
             }
-            GradeCard(fact: fact, vault: model.vault, counter: "\(index) of \(total) · swipe or tap")
+            GradeCard(fact: fact, vault: model.vault, counter: "\(index) of \(total) · swipe or tap",
+                      progress: total > 0 ? Double(index) / Double(total) : nil)
                 .offset(x: offset)
                 .rotationEffect(.degrees(Double(offset / 18)))
                 .gesture(
@@ -179,6 +180,7 @@ struct GradeScreen: View {
                     .padding(.vertical, 8)
                 }
             }
+            .card()
             .padding(.top, 8)
         }
     }
@@ -188,6 +190,8 @@ struct GradeCard: View {
     var fact: Fact
     var vault: Vault
     var counter: String
+    /// How far through the deck this card is, shown as a bar above the counter.
+    var progress: Double?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -224,12 +228,15 @@ struct GradeCard: View {
                 .lineSpacing(22 * 0.3)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
-            Text(counter)
-                .font(Typo.meta)
-                .foregroundStyle(Tok.muted)
+            VStack(alignment: .leading, spacing: 8) {
+                if let progress { ProgressBar(fraction: progress) }
+                Text(counter)
+                    .font(Typo.meta)
+                    .foregroundStyle(Tok.muted)
+            }
         }
         .padding(20)
-        .background(RoundedRectangle(cornerRadius: 20).fill(Tok.surface))
+        .background(RoundedRectangle(cornerRadius: 20).fill(Tok.raised))
         .overlay(RoundedRectangle(cornerRadius: 20).stroke(Tok.border, lineWidth: 1))
     }
 }

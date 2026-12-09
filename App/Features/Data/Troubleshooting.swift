@@ -115,7 +115,7 @@ struct TroubleshootingSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionLabel("Troubleshooting")
+            SectionLabel("Troubleshooting", icon: "wrench.and.screwdriver")
             MetaText("Version \(AppInfo.version)")
             if let info {
                 MetaText("Encrypted when your iPhone is locked: \(info.encryption.answer)")

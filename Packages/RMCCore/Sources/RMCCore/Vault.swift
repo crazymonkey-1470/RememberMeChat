@@ -1,6 +1,13 @@
 import Foundation
 
 /// A cleaned reply resolved to an AI, ready to apply to a vault.
+/// One number on the map's summary tiles.
+public struct SummaryStat: Sendable, Equatable {
+    public var value: Int
+    public var label: String
+    public init(value: Int, label: String) { self.value = value; self.label = label }
+}
+
 public struct PreparedImport: Sendable, Equatable {
     public var aiKey: String
     public var aiLabel: String
@@ -358,6 +365,25 @@ extension Vault {
         let shared = visible.filter { Set($0.sources.map(\.aiKey)).count > 1 }.count
         let first = "\(n) \(n == 1 ? "fact" : "facts") from \(k) \(k == 1 ? "AI" : "AIs")"
         return k > 1 ? "\(first) · \(shared) known by more than one" : first
+    }
+
+    /// The summary line's numbers, for the map's stat tiles: facts, AIs and facts known by more than one AI, or, with
+    /// a filter, how many that AI knows out of all of them. VoiceOver still reads `summaryLine`.
+    public func summaryStats(filter aiKey: String? = nil, registry: ServiceRegistry = .shared) -> [SummaryStat] {
+        let visible = visibleFacts
+        let n = visible.count
+        if let aiKey {
+            let m = visible.filter { $0.isReported(by: aiKey) }.count
+            return [SummaryStat(value: m, label: "known by \(label(for: aiKey, registry: registry))"),
+                    SummaryStat(value: n, label: n == 1 ? "fact in all" : "facts in all")]
+        }
+        let k = importedAIs.count
+        var stats = [SummaryStat(value: n, label: n == 1 ? "fact" : "facts"), SummaryStat(value: k, label: k == 1 ? "AI" : "AIs")]
+        if k > 1 {
+            let shared = visible.filter { Set($0.sources.map(\.aiKey)).count > 1 }.count
+            stats.append(SummaryStat(value: shared, label: "known by more than one"))
+        }
+        return stats
     }
 
     // MARK: Grades and edits

@@ -33,12 +33,24 @@ struct PrivacyScreen: View {
 
 /// Requests waiting, sent and overdue, for the tab summary.
 enum RequestCounts {
-    static func summary(_ requests: [PrivacyRequest], now: Date) -> String? {
+    static func counts(_ requests: [PrivacyRequest], now: Date) -> (sent: Int, waiting: Int, overdue: Int)? {
         let sent = requests.filter { $0.sentAt != nil }
         guard !sent.isEmpty else { return nil }
         let overdue = sent.filter { RequestStatus.of($0, now: now).isOverdue }.count
         let waiting = sent.filter { $0.answeredAt == nil && !RequestStatus.of($0, now: now).isOverdue }.count
-        return "\(sent.count) \(sent.count == 1 ? "request" : "requests") sent · \(waiting) waiting · \(overdue) overdue"
+        return (sent.count, waiting, overdue)
+    }
+
+    static func summary(_ requests: [PrivacyRequest], now: Date) -> String? {
+        guard let c = counts(requests, now: now) else { return nil }
+        return "\(c.sent) \(c.sent == 1 ? "request" : "requests") sent · \(c.waiting) waiting · \(c.overdue) overdue"
+    }
+
+    /// The counts as tiles; an overdue count above zero is red.
+    static func stats(_ requests: [PrivacyRequest], now: Date) -> [Stat]? {
+        guard let c = counts(requests, now: now) else { return nil }
+        return [Stat(value: "\(c.sent)", label: "sent"), Stat(value: "\(c.waiting)", label: "waiting"),
+                Stat(value: "\(c.overdue)", label: "overdue", tint: c.overdue > 0 ? Tok.danger : Tok.heading)]
     }
 }
 
@@ -48,14 +60,20 @@ struct PrivacyHome: View {
     var body: some View {
         let now = Date()
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
                     Wordmark()
                     H1("Your data rights").accessibilityIdentifier("privacyTitle")
-                    MetaText(RequestCounts.summary(model.vault.privacyRequests, now: now) ?? "Ask companies what they keep, and to delete it.")
+                    if RequestCounts.counts(model.vault.privacyRequests, now: now) == nil {
+                        MetaText("Ask companies what they keep, and to delete it.")
+                    }
+                }
+                if let stats = RequestCounts.stats(model.vault.privacyRequests, now: now),
+                   let summary = RequestCounts.summary(model.vault.privacyRequests, now: now) {
+                    StatRow(stats: stats, summary: summary)
                 }
 
-                section("What each AI keeps") {
+                CardSection("What each AI keeps", icon: "brain") {
                     ForEach(model.registry.known) { info in
                         NavigationLink(value: PrivacyRoute.service(info.key)) {
                             HStack(spacing: 10) {
@@ -68,7 +86,7 @@ struct PrivacyHome: View {
                     }
                 }
 
-                section("Your requests") {
+                CardSection("Your requests", icon: "envelope") {
                     let requests = model.vault.privacyRequests.sorted { ($0.sentAt ?? $0.createdAt) > ($1.sentAt ?? $1.createdAt) }
                     if requests.isEmpty {
                         MetaText("No requests yet.").padding(.vertical, 6)
@@ -92,7 +110,7 @@ struct PrivacyHome: View {
                     .accessibilityIdentifier("newRequest")
                 }
 
-                section("Forget list") {
+                CardSection("Forget list", icon: "eye.slash") {
                     let entries = model.vault.forgetList()
                     NavigationLink(value: PrivacyRoute.forgetList) {
                         NavRow(title: entries.isEmpty ? "Nothing asked yet" : "\(entries.count) \(entries.count == 1 ? "thing" : "things") you asked an AI to forget",
@@ -101,7 +119,7 @@ struct PrivacyHome: View {
                     .buttonStyle(.plain)
                 }
 
-                section("Know your rights") {
+                CardSection("Know your rights", icon: "building.columns") {
                     NavigationLink(value: PrivacyRoute.rights) {
                         NavRow(title: currentPlace ?? "Choose where you live")
                     }
@@ -109,7 +127,7 @@ struct PrivacyHome: View {
                     .accessibilityIdentifier("rightsRow")
                 }
 
-                section("Share") {
+                CardSection("Share", icon: "square.and.arrow.up") {
                     NavigationLink(value: PrivacyRoute.report) {
                         NavRow(title: "My transparency report")
                     }
@@ -133,25 +151,19 @@ struct PrivacyHome: View {
         if id == "us-state", let state = model.vault.settings.stateName { return state }
         return j.label
     }
-
-    @ViewBuilder
-    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            H2(title).padding(.bottom, 6)
-            content()
-        }
-    }
 }
 
 struct RequestRow: View {
     @Environment(AppModel.self) private var model
     var request: PrivacyRequest
     var now: Date
+    /// The first row of a card has no line above it.
+    var first = false
 
     var body: some View {
         let status = RequestStatus.of(request, now: now)
         VStack(spacing: 0) {
-            RowDivider()
+            if !first { RowDivider() }
             HStack(alignment: .top, spacing: 10) {
                 Circle().fill(Tok.ai(request.aiKey)).frame(width: 8, height: 8).padding(.top, 6)
                 VStack(alignment: .leading, spacing: 3) {
@@ -162,16 +174,33 @@ struct RequestRow: View {
                 Spacer(minLength: 8)
                 Text(status.text())
                     .font(Typo.metaMedium)
-                    .foregroundStyle(status.isOverdue ? Tok.guessText : Tok.text)
+                    .foregroundStyle(status.isOverdue ? Tok.danger : Tok.text)
                     .multilineTextAlignment(.trailing)
                     .fixedSize(horizontal: false, vertical: true)
                     .layoutPriority(1)
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .medium)).foregroundStyle(Tok.muted).padding(.top, 2)
             }
-            .padding(.vertical, 10)
+            .padding(.top, 10)
+            .padding(.bottom, deadline(status) == nil ? 10 : 8)
+            // How much of the company's time to answer has gone; full and red once it's overdue.
+            if let fraction = deadline(status) {
+                ProgressBar(fraction: fraction, tint: status.isOverdue ? Tok.danger : Tok.heading)
+                    .padding(.leading, 18)
+                    .padding(.bottom, 12)
+            }
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private func deadline(_ status: RequestStatus) -> Double? {
+        switch status {
+        case .overdue: return 1
+        case .due(let due):
+            guard let sent = request.sentAt, due > sent else { return nil }
+            return now.timeIntervalSince(sent) / due.timeIntervalSince(sent)
+        default: return nil
+        }
     }
 }
 
@@ -185,10 +214,15 @@ struct RequestsListView: View {
                 H1("Your requests").padding(.bottom, 12)
                 let requests = model.vault.privacyRequests.sorted { ($0.sentAt ?? $0.createdAt) > ($1.sentAt ?? $1.createdAt) }
                 if requests.isEmpty { MetaText("No requests yet.") }
-                ForEach(requests) { request in
-                    NavigationLink(value: PrivacyRoute.request(request.id)) { RequestRow(request: request, now: now) }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("requestRow")
+                if !requests.isEmpty {
+                    VStack(spacing: 0) {
+                        ForEach(Array(requests.enumerated()), id: \.element.id) { index, request in
+                            NavigationLink(value: PrivacyRoute.request(request.id)) { RequestRow(request: request, now: now, first: index == 0) }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("requestRow")
+                        }
+                    }
+                    .card(padding: 14)
                 }
                 Button("New request") {
                     model.sheet = .request(RequestSeed(aiKey: model.vault.importedAIs.first ?? "chatgpt"))
@@ -220,12 +254,12 @@ struct ServiceFactsView: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("serviceTitle")
 
-                block("Its memory", info.memory)
-                block("Its copy of your chats", info.theirCopy)
-                block("Trained models", info.models)
+                block("Its memory", icon: "memorychip", info.memory)
+                block("Its copy of your chats", icon: "bubble.left.and.bubble.right", info.theirCopy)
+                block("Trained models", icon: "cpu", info.models)
 
                 VStack(alignment: .leading, spacing: 10) {
-                    SectionLabel("Controls")
+                    SectionLabel("Controls", icon: "slider.horizontal.3")
                     control("Memory", info.controls.memory)
                     control("Chats", info.controls.chats)
                     control("Training", info.controls.training)
@@ -238,7 +272,7 @@ struct ServiceFactsView: View {
                 .card()
 
                 VStack(alignment: .leading, spacing: 10) {
-                    SectionLabel("How to ask \(info.company)")
+                    SectionLabel("How to ask \(info.company)", icon: "envelope")
                     switch RequestText.channel(for: key) {
                     case .email(let address): control("Email", address)
                     case .form(let portal): control("Form", portal)
@@ -254,7 +288,7 @@ struct ServiceFactsView: View {
                 .card()
 
                 VStack(alignment: .leading, spacing: 4) {
-                    SectionLabel("Sources")
+                    SectionLabel("Sources", icon: "link")
                     ForEach(info.sources, id: \.self) { source in
                         Button {
                             if let url = URL(string: source.url) { openURL(url) }
@@ -270,6 +304,7 @@ struct ServiceFactsView: View {
                         .buttonStyle(.plain)
                     }
                 }
+                .card()
 
                 MetaText("Summaries of \(info.company)'s published pages, checked \(verified). Menus and policies change, so check the sources.")
                 ShareCardButton(title: "Share this card", subject: "\(info.label) by \(info.company)",
@@ -280,10 +315,9 @@ struct ServiceFactsView: View {
         }
     }
 
-    private func block(_ title: String, _ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            H2(title)
-            BodyText(text)
+    private func block(_ title: String, icon: String, _ text: String) -> some View {
+        CardSection(title, icon: icon) {
+            BodyText(text).padding(.top, 4)
         }
     }
 
@@ -321,31 +355,36 @@ struct ForgetListView: View {
                 if entries.isEmpty {
                     MetaText("Nothing yet. Open a fact and tap \u{201C}Ask … to forget this\u{201D}.")
                 }
-                ForEach(entries) { entry in
-                    Button {
-                        let latest = entry.asks.max { $0.at < $1.at }?.aiKey
-                        model.sheet = .forget(aiKey: latest, factIds: entry.factId.map { [$0] } ?? [])
-                    } label: {
-                        VStack(alignment: .leading, spacing: 0) {
-                            RowDivider()
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(entry.text).font(Typo.row).foregroundStyle(Tok.text).multilineTextAlignment(.leading)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                ForEach(Array(entry.asks.enumerated()), id: \.offset) { _, ask in
-                                    let label = model.vault.label(for: ask.aiKey)
-                                    HStack(spacing: 6) {
-                                        Circle().fill(Tok.ai(ask.aiKey)).frame(width: 6, height: 6)
-                                        MetaText(ForgetText.status(ask.status, ai: label), color: ask.status.isReported ? Tok.guessText : Tok.muted)
+                if !entries.isEmpty {
+                    VStack(spacing: 0) {
+                        ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                            Button {
+                                let latest = entry.asks.max { $0.at < $1.at }?.aiKey
+                                model.sheet = .forget(aiKey: latest, factIds: entry.factId.map { [$0] } ?? [])
+                            } label: {
+                                VStack(alignment: .leading, spacing: 0) {
+                                    if index > 0 { RowDivider() }
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(entry.text).font(Typo.row).foregroundStyle(Tok.text).multilineTextAlignment(.leading)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                        ForEach(Array(entry.asks.enumerated()), id: \.offset) { _, ask in
+                                            let label = model.vault.label(for: ask.aiKey)
+                                            HStack(spacing: 6) {
+                                                Circle().fill(Tok.ai(ask.aiKey)).frame(width: 6, height: 6)
+                                                MetaText(ForgetText.status(ask.status, ai: label), color: ask.status.isReported ? Tok.guessText : Tok.muted)
+                                            }
+                                        }
                                     }
+                                    .padding(.vertical, 10)
                                 }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(Rectangle())
                             }
-                            .padding(.vertical, 10)
+                            .buttonStyle(.plain)
+                            .accessibilityElement(children: .combine)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityElement(children: .combine)
+                    .card(padding: 14)
                 }
             }
             .padding(20)
@@ -407,16 +446,16 @@ struct RightsBullets: View {
         VStack(alignment: .leading, spacing: 16) {
             if let note = resolved.note { MetaText(note, color: Tok.guessText) }
             if let law = resolved.lawName { MetaText(law) }
-            group("What you can ask") { ForEach(rules.rights, id: \.self) { bullet($0) } }
-            group("Deadlines") { bullet(String(rules.deadline.text.prefix(1)).uppercased() + String(rules.deadline.text.dropFirst())) }
-            group("Appeals") {
+            group("What you can ask", icon: "checklist") { ForEach(rules.rights, id: \.self) { bullet($0) } }
+            group("Deadlines", icon: "clock") { bullet(String(rules.deadline.text.prefix(1)).uppercased() + String(rules.deadline.text.dropFirst())) }
+            group("Appeals", icon: "arrow.uturn.backward") {
                 if rules.appeal.available {
                     bullet("If the company says no, you can appeal. It has \(resolved.appealDays) days to answer\(rules.appeal.typical == true ? " in most states" : "").")
                 } else {
                     bullet("There's no formal appeal step. You can complain to the regulator instead.")
                 }
             }
-            group("Where to complain") {
+            group("Where to complain", icon: "megaphone") {
                 if let name = rules.complaint.name {
                     if let link = rules.complaint.url, let url = URL(string: link) {
                         Link(destination: url) {
@@ -439,11 +478,9 @@ struct RightsBullets: View {
         .accessibilityIdentifier("rightsBullets")
     }
 
-    @ViewBuilder
-    private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            H2(title)
-            content()
+    private func group<Content: View>(_ title: String, icon: String, @ViewBuilder content: () -> Content) -> some View {
+        CardSection(title, icon: icon) {
+            VStack(alignment: .leading, spacing: 6) { content() }.padding(.top, 4)
         }
     }
 
@@ -526,7 +563,7 @@ struct TransparencyReportView: View {
                     .accessibilityIdentifier("reportCard")
                 if !data.companyLines.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
-                        SectionLabel("Include")
+                        SectionLabel("Include", icon: "checklist")
                         ForEach(data.companyLines) { line in
                             Toggle(line.line, isOn: Binding(
                                 get: { !excluded.contains(line.id) },

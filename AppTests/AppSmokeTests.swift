@@ -319,8 +319,11 @@ final class ContrastTests: XCTestCase {
         let pairs: [(String, Color, Color, Double)] = [
             ("text on ground", Tok.text, Tok.ground, 16.09),
             ("text on surface", Tok.text, Tok.surface, 14.85),
-            ("muted on ground", Tok.muted, Tok.ground, 7.50),
-            ("muted on surface", Tok.muted, Tok.surface, 6.93),
+            ("muted on ground", Tok.muted, Tok.ground, 8.93),
+            ("muted on surface", Tok.muted, Tok.surface, 8.24),
+            ("text on raised", Tok.text, Tok.raised, 13.75),
+            ("muted on raised", Tok.muted, Tok.raised, 7.63),
+            ("danger on raised", Tok.danger, Tok.raised, 7.09),
             ("guessText on guessBg", Tok.guessText, Tok.guessBg, 8.43),
             ("danger on surface", Tok.danger, Tok.surface, 7.65),
             ("Claude dot on surface", Tok.ai("claude"), Tok.surface, 6.30),
@@ -336,11 +339,15 @@ final class ContrastTests: XCTestCase {
                                                 ("heading/ground", Tok.heading, Tok.ground), ("muted/ground", Tok.muted, Tok.ground),
                                                 ("muted/surface", Tok.muted, Tok.surface), ("guessText/guessBg", Tok.guessText, Tok.guessBg),
                                                 ("guessText/ground", Tok.guessText, Tok.ground), ("danger/surface", Tok.danger, Tok.surface),
+                                                ("text/raised", Tok.text, Tok.raised), ("muted/raised", Tok.muted, Tok.raised),
+                                                ("danger/raised", Tok.danger, Tok.raised), ("guessText/raised", Tok.guessText, Tok.raised),
                                                 ("onHeading/heading", Tok.onHeading, Tok.heading)] {
             XCTAssertGreaterThanOrEqual(ratio(foreground, background), 4.5, name)
         }
         for service in ServiceRegistry.shared.services {
             XCTAssertGreaterThanOrEqual(ratio(Tok.ai(service.key), Tok.surface), 3, service.key)
+            // An AI's color is also the big number on the map's first tile when that AI is picked.
+            XCTAssertGreaterThanOrEqual(ratio(Tok.ai(service.key), Tok.raised), 3, service.key)
         }
     }
 }

@@ -35,23 +35,38 @@ struct FirstRunView: View {
                     .padding(.top, 8)
                     .accessibilityIdentifier("addFirstAI")
                 Button("Try a sample person") { model.loadSample() }
-                    .buttonStyle(.textLink)
-                    .frame(maxWidth: .infinity)
+                    .buttonStyle(.secondary)
                     .accessibilityIdentifier("trySample")
-                Button("Restore from a backup") { model.sheet = .data }
-                    .buttonStyle(.textLink)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityIdentifier("restoreFromFirstRun")
-                // Readable before anything is added (App Review guideline 5.1.1), not only from Your data.
-                Link("Privacy policy", destination: AppInfo.privacyPolicyURL)
-                    .buttonStyle(.textLink)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityIdentifier("privacyPolicyFirstRun")
+                // The less common ways out, quieter, so "Add your first AI" is clearly the next step.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 24) {
+                        restoreLink
+                        privacyLink
+                    }
+                    VStack(spacing: 0) {
+                        restoreLink
+                        privacyLink
+                    }
+                }
+                .frame(maxWidth: .infinity)
             }
             .padding(.horizontal, 20)
             .padding(.top, 20)
             .padding(.bottom, 32)
         }
+    }
+
+    private var restoreLink: some View {
+        Button("Restore from a backup") { model.sheet = .data }
+            .buttonStyle(.quietLink)
+            .accessibilityIdentifier("restoreFromFirstRun")
+    }
+
+    /// Readable before anything is added (App Review guideline 5.1.1), not only from Your data.
+    private var privacyLink: some View {
+        Link("Privacy policy", destination: AppInfo.privacyPolicyURL)
+            .buttonStyle(.quietLink)
+            .accessibilityIdentifier("privacyPolicyFirstRun")
     }
 }
 
@@ -105,34 +120,42 @@ struct MapHeader: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 6) {
-                Wordmark()
-                H1("What your AIs know")
-                Text(model.vault.summaryLine(filter: model.mapFilter))
-                    .font(Typo.meta)
-                    .foregroundStyle(Tok.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("summaryLine")
-            }
-            Spacer(minLength: 0)
-            HStack(spacing: 0) {
-                Button { model.sheet = .profile } label: {
-                    Image(systemName: "person.text.rectangle").font(.system(size: 18)).foregroundStyle(Tok.text)
-                        .frame(width: 44, height: 44)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Wordmark()
+                    H1("What your AIs know")
                 }
-                .accessibilityLabel("Copy my profile")
-                .accessibilityIdentifier("copyProfileButton")
-                Button { model.sheet = .data } label: {
-                    Image(systemName: "gearshape").font(.system(size: 18)).foregroundStyle(Tok.text)
-                        .frame(width: 44, height: 44)
+                Spacer(minLength: 0)
+                HStack(spacing: 0) {
+                    Button { model.sheet = .profile } label: {
+                        Image(systemName: "person.text.rectangle").font(.system(size: 18)).foregroundStyle(Tok.text)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Copy my profile")
+                    .accessibilityIdentifier("copyProfileButton")
+                    Button { model.sheet = .data } label: {
+                        Image(systemName: "gearshape").font(.system(size: 18)).foregroundStyle(Tok.text)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Your data")
+                    .accessibilityIdentifier("yourDataButton")
                 }
-                .accessibilityLabel("Your data")
-                .accessibilityIdentifier("yourDataButton")
             }
+            // The headline numbers as tiles; VoiceOver reads the summary line instead.
+            StatRow(stats: stats, summary: model.vault.summaryLine(filter: model.mapFilter))
+                .accessibilityIdentifier("summaryLine")
         }
         .padding(.horizontal, 20)
         .padding(.top, 20)
+    }
+
+    /// With an AI picked, its number takes the AI's color.
+    private var stats: [Stat] {
+        model.vault.summaryStats(filter: model.mapFilter).enumerated().map { index, stat in
+            Stat(value: "\(stat.value)", label: stat.label,
+                 tint: index == 0 ? model.mapFilter.map(Tok.ai) ?? Tok.heading : Tok.heading)
+        }
     }
 }
 
@@ -217,7 +240,7 @@ struct FactsPanel: View {
             }
         }
         .padding(EdgeInsets(top: 12, leading: 16, bottom: 4, trailing: 16))
-        .background(RoundedRectangle(cornerRadius: 20).fill(Tok.surface))
+        .background(RoundedRectangle(cornerRadius: 20).fill(Tok.raised))
         .overlay(RoundedRectangle(cornerRadius: 20).stroke(Tok.border, lineWidth: 1))
         .padding(.horizontal, 12)
         .padding(.top, 6)

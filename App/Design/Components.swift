@@ -41,6 +41,19 @@ struct TextLinkButtonStyle: ButtonStyle {
     }
 }
 
+/// A small, quiet link for the less important ways out of a screen (the first screen's footer).
+struct QuietLinkButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Typo.meta)
+            .foregroundStyle(Tok.muted.opacity(configuration.isPressed ? 0.6 : 1))
+            .underline(true, color: Tok.border)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+    }
+}
+
+extension ButtonStyle where Self == QuietLinkButtonStyle { static var quietLink: QuietLinkButtonStyle { QuietLinkButtonStyle() } }
 extension ButtonStyle where Self == PrimaryButtonStyle { static var primary: PrimaryButtonStyle { PrimaryButtonStyle() } }
 extension ButtonStyle where Self == SecondaryButtonStyle { static var secondary: SecondaryButtonStyle { SecondaryButtonStyle() } }
 extension ButtonStyle where Self == TextLinkButtonStyle { static var textLink: TextLinkButtonStyle { TextLinkButtonStyle() } }
@@ -175,7 +188,7 @@ struct CardBackground: ViewModifier {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 20).fill(Tok.surface))
+            .background(RoundedRectangle(cornerRadius: 20).fill(Tok.raised))
             .overlay(RoundedRectangle(cornerRadius: 20).stroke(Tok.border, lineWidth: 1))
     }
 }
@@ -223,16 +236,149 @@ struct SheetHeader: View {
     }
 }
 
-/// A section title in muted caps-free text.
+/// A section title in muted caps-free text, with an optional symbol before it.
 struct SectionLabel: View {
     var text: String
-    init(_ text: String) { self.text = text }
+    var icon: String?
+    init(_ text: String, icon: String? = nil) { self.text = text; self.icon = icon }
     var body: some View {
-        Text(text)
-            .font(Typo.metaMedium)
-            .foregroundStyle(Tok.muted)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
+        HStack(spacing: 8) {
+            if let icon {
+                Image(systemName: icon).font(Typo.metaMedium).foregroundStyle(Tok.muted).accessibilityHidden(true)
+            }
+            Text(text)
+                .font(Typo.metaMedium)
+                .foregroundStyle(Tok.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+// MARK: - Cards, numbers and progress
+
+/// A symbol in a small dark circle, before a card's title.
+struct IconBadge: View {
+    var systemName: String
+    var tint: Color = Tok.text
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.system(size: 14, weight: .medium))
+            .foregroundStyle(tint)
+            .frame(width: 32, height: 32)
+            .background(Circle().fill(Tok.ground))
+            .overlay(Circle().stroke(Tok.border, lineWidth: 1))
+            .accessibilityHidden(true)
+    }
+}
+
+/// A card with a symbol and a heading on top, then its rows.
+struct CardSection<Content: View>: View {
+    var title: String
+    var icon: String
+    var trailing: String?
+    var content: Content
+
+    init(_ title: String, icon: String, trailing: String? = nil, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.icon = icon
+        self.trailing = trailing
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 10) {
+                IconBadge(systemName: icon)
+                H2(title)
+                Spacer(minLength: 0)
+                if let trailing { MetaText(trailing) }
+            }
+            .padding(.bottom, 6)
+            content
+        }
+        .card()
+    }
+}
+
+/// A button title with a symbol before it. The symbol is hidden from VoiceOver, so the button reads as its title.
+struct IconLabel: View {
+    var title: String
+    var systemImage: String
+    init(_ title: String, systemImage: String) { self.title = title; self.systemImage = systemImage }
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: systemImage).accessibilityHidden(true)
+            Text(title)
+        }
+    }
+}
+
+/// One number in a stat tile.
+struct Stat: Identifiable {
+    var value: String
+    var label: String
+    var tint: Color = Tok.heading
+    var id: String { label }
+}
+
+/// A headline number with a short label under it.
+struct StatTile: View {
+    var stat: Stat
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(stat.value)
+                .font(Typo.stat)
+                .foregroundStyle(stat.tint)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(stat.label)
+                .font(Typo.meta)
+                .foregroundStyle(Tok.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Tok.raised))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Tok.border, lineWidth: 1))
+    }
+}
+
+/// Stat tiles side by side (stacked at the accessibility text sizes). VoiceOver reads the row as `summary`, one
+/// sentence, rather than tile by tile.
+struct StatRow: View {
+    var stats: [Stat]
+    var summary: String
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        layout {
+            ForEach(stats) { StatTile(stat: $0) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(summary)
+        .accessibilityAddTraits(.isStaticText)
+    }
+}
+
+/// A thin bar for how far along something is (grading, a request's deadline). Hidden from VoiceOver: the text
+/// next to it says the same.
+struct ProgressBar: View {
+    var fraction: Double
+    var tint: Color = Tok.heading
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Tok.border)
+                Capsule().fill(tint).frame(width: max(6, geo.size.width * min(max(fraction, 0), 1)))
+            }
+        }
+        .frame(height: 6)
+        .accessibilityHidden(true)
     }
 }
 

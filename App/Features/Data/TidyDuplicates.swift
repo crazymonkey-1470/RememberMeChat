@@ -16,7 +16,8 @@ struct TidyDuplicatesSection: View {
             Button {
                 withAnimation(.easeOut(duration: 0.2)) { expanded.toggle() }
             } label: {
-                HStack {
+                HStack(spacing: 10) {
+                    Image(systemName: "square.on.square").font(Typo.bodyMedium).foregroundStyle(Tok.muted).accessibilityHidden(true)
                     Text("Tidy up duplicates").font(Typo.bodyMedium).foregroundStyle(Tok.text)
                     Spacer()
                     Image(systemName: expanded ? "chevron.up" : "chevron.down").font(.system(size: 12)).foregroundStyle(Tok.muted)

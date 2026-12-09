@@ -106,7 +106,7 @@ struct SettingsCheckSheet: View {
         MetaText("That doesn't mean they're hidden. The memory screen lists saved memories, and an AI can also use your past chats. A fact worded very differently can end up counted here too.")
         if !missing.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                SectionLabel("Not on its memory screen")
+                SectionLabel("Not on its memory screen", icon: "exclamationmark.circle")
                 ForEach(missing) { fact in
                     Text(fact.text).font(Typo.body).foregroundStyle(Tok.text).fixedSize(horizontal: false, vertical: true)
                 }
