@@ -346,22 +346,25 @@ struct StatTile: View {
     }
 }
 
-/// Stat tiles side by side (stacked at the accessibility text sizes). VoiceOver reads the row as `summary`, one
-/// sentence, rather than tile by tile.
+/// Stat tiles side by side. At the accessibility text sizes three stacked tiles filled the screen, so there the
+/// numbers are one line of text that wraps (`StatLine`). VoiceOver reads `summary`, one sentence, either way.
 struct StatRow: View {
     var stats: [Stat]
     var summary: String
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-        layout {
-            ForEach(stats) { StatTile(stat: $0) }
+        if typeSize.isAccessibilitySize {
+            StatLine(stats: stats, summary: summary)
+        } else {
+            HStack(spacing: 8) {
+                ForEach(stats) { StatTile(stat: $0) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(summary)
+            .accessibilityAddTraits(.isStaticText)
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(summary)
-        .accessibilityAddTraits(.isStaticText)
     }
 }
 
