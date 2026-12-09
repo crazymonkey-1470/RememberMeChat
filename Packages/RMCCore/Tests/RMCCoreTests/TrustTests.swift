@@ -185,4 +185,45 @@ final class TrustTests: XCTestCase {
         XCTAssertEqual(ReplyParser.tooLongMessage(ai: "ChatGPT"),
                        "That paste is too long to be one reply (the limit is about 3.9 MB). Copy only the code block from ChatGPT, not the whole chat, and paste it here.")
     }
+
+    // MARK: 2j Legal data
+
+    func testIowaHasItsOwnDeadlineAndAppeal() throws {
+        let reg = JurisdictionRegistry.shared
+        let iowa = reg.resolve(id: "us-ia")
+        XCTAssertEqual(iowa.id, "us-ia")
+        XCTAssertEqual(iowa.rules.deadline.days, 90)
+        XCTAssertEqual(iowa.rules.deadline.extensionDays, 45)
+        XCTAssertTrue(iowa.appealAvailable)
+        XCTAssertEqual(iowa.place, "Iowa")
+        XCTAssertEqual(iowa.deadlineLine, "The Iowa Consumer Data Protection Act gives you 90 days to respond.")
+        let sent = date("2026-12-05")
+        let due = Deadlines.due(sentAt: sent, jurisdiction: iowa, timeZone: utc)
+        XCTAssertEqual(DateText.ymd(due, timeZone: utc), "2027-03-05")
+        XCTAssertEqual(DateText.ymd(Deadlines.extended(due: due, jurisdiction: iowa, timeZone: utc), timeZone: utc), "2027-04-19")
+        XCTAssertEqual(iowa.rules.sources, ["https://www.legis.iowa.gov/docs/code/715D.3.pdf"])
+        // A setting saved before Iowa had its own entry gets Iowa's rules, not the 45-day default.
+        XCTAssertEqual(reg.resolve(id: "us-state", state: "Iowa").id, "us-ia")
+        XCTAssertFalse(reg.usStates.contains("Iowa"))
+    }
+
+    func testUtahHasItsOwnDeadlineAndNoAppeal() throws {
+        let reg = JurisdictionRegistry.shared
+        let utah = reg.resolve(id: "us-ut")
+        XCTAssertEqual(utah.rules.deadline.days, 45)
+        XCTAssertEqual(utah.rules.deadline.extensionDays, 45)
+        XCTAssertFalse(utah.appealAvailable)
+        XCTAssertEqual(utah.place, "Utah")
+        XCTAssertEqual(utah.rules.sources, ["https://le.utah.gov/xcode/Title13/Chapter61/13-61-S203.html"])
+        XCTAssertEqual(reg.resolve(id: "us-state", state: "Utah").id, "us-ut")
+        XCTAssertFalse(reg.usStates.contains("Utah"))
+        XCTAssertTrue(reg.usStates.contains("Texas"))
+    }
+
+    func testNewJerseyCitesTheStatuteAndItsAmendment() throws {
+        let nj = try XCTUnwrap(JurisdictionRegistry.shared.jurisdiction("us-nj"))
+        XCTAssertEqual(nj.sources, ["https://pub.njleg.gov/bills/2022/PL23/266_.HTM", "https://pub.njleg.gov/Bills/2024/PL25/367_.HTM"])
+        XCTAssertEqual(nj.deadline.days, 45)
+        XCTAssertEqual(nj.deadline.extensionDays, 45)
+    }
 }

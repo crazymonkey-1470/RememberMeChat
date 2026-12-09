@@ -11,7 +11,7 @@
       "complaint": {"name": "New Jersey Division of Consumer Affairs", "url": "https://njconsumeraffairs.nj.gov/file-a-complaint/"},
       "rights": ["See whether a company processes your personal data, and get it", "Correct it", "Delete it", "Get a copy you can take elsewhere", "Opt out of sale, targeted ads and some profiling", "Appeal if a company says no"],
       "notes": "Enforced by the state Attorney General through the Division of Consumer Affairs. You can't sue a company under this law yourself.",
-      "sources": ["https://njconsumeraffairs.gov/ocp/Pages/NJ-Data-Privacy-Law-FAQ.aspx"]
+      "sources": ["https://pub.njleg.gov/bills/2022/PL23/266_.HTM", "https://pub.njleg.gov/Bills/2024/PL25/367_.HTM"]
     },
     {
       "id": "us-ca", "label": "California", "law": "California Consumer Privacy Act", "lawShort": "CCPA",
@@ -24,9 +24,29 @@
       "sources": ["https://oag.ca.gov/privacy/ccpa", "https://privacy.ca.gov/complaints/"]
     },
     {
+      "id": "us-ia", "label": "Iowa", "law": "Iowa Consumer Data Protection Act", "lawShort": "Iowa Consumer Data Protection Act",
+      "citeLine": "Under the Iowa Consumer Data Protection Act", "inEffect": true,
+      "deadline": {"days": 90, "extensionDays": 45, "text": "90 days, or up to 45 more, once, if the company tells you it needs them"},
+      "appeal": {"available": true, "responseDays": 60},
+      "complaint": {"name": "Iowa Attorney General", "url": null},
+      "rights": ["See whether a company processes your personal data, and get it", "Delete the personal data you gave it", "Get a copy you can take elsewhere", "Opt out of its sale", "Appeal if a company says no"],
+      "notes": "Enforced by the Iowa Attorney General. You can't sue a company under this law yourself.",
+      "sources": ["https://www.legis.iowa.gov/docs/code/715D.3.pdf"]
+    },
+    {
+      "id": "us-ut", "label": "Utah", "law": "Utah Consumer Privacy Act", "lawShort": "Utah Consumer Privacy Act",
+      "citeLine": "Under the Utah Consumer Privacy Act", "inEffect": true,
+      "deadline": {"days": 45, "extensionDays": 45, "text": "45 days, or up to 45 more if the company tells you it needs them"},
+      "appeal": {"available": false},
+      "complaint": {"name": "Utah Division of Consumer Protection", "url": null},
+      "rights": ["See whether a company processes your personal data, and get it", "Delete the personal data you gave it", "Get a copy you can take elsewhere", "Opt out of sale and targeted ads"],
+      "notes": "The law gives no appeal. Enforced by the Utah Attorney General. You can't sue a company under this law yourself.",
+      "sources": ["https://le.utah.gov/xcode/Title13/Chapter61/13-61-S203.html"]
+    },
+    {
       "id": "us-state", "label": "Another US state with a privacy law", "law": "{State}'s consumer data privacy law", "lawShort": "{State} privacy law",
       "citeLine": "Under {State}'s consumer data privacy law", "inEffect": true,
-      "states": ["Colorado", "Connecticut", "Delaware", "Florida", "Indiana", "Iowa", "Kentucky", "Maryland", "Minnesota", "Montana", "Nebraska", "New Hampshire", "Oregon", "Rhode Island", "Tennessee", "Texas", "Utah", "Virginia"],
+      "states": ["Colorado", "Connecticut", "Delaware", "Florida", "Indiana", "Kentucky", "Maryland", "Minnesota", "Montana", "Nebraska", "New Hampshire", "Oregon", "Rhode Island", "Tennessee", "Texas", "Virginia"],
       "statesNotYetInEffect": ["Alabama", "Louisiana", "Oklahoma", "Vermont"],
       "deadline": {"days": 45, "extensionDays": 45, "typical": true, "text": "usually 45 days; check your state's law"},
       "appeal": {"available": true, "typical": true, "responseDays": 60},

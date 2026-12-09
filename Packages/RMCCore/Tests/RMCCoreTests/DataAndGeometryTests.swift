@@ -39,7 +39,8 @@ final class DataFileTests: XCTestCase {
     func testJurisdictionsFile() throws {
         let reg = JurisdictionRegistry.shared
         XCTAssertEqual(reg.lastVerified, "2026-12-05")
-        XCTAssertEqual(reg.jurisdictions.map(\.id), ["us-nj", "us-ca", "us-state", "us-none", "eu", "uk", "other"])
+        // Iowa and Utah have their own entries (fix/trust 2j).
+        XCTAssertEqual(reg.jurisdictions.map(\.id), ["us-nj", "us-ca", "us-ia", "us-ut", "us-state", "us-none", "eu", "uk", "other"])
         var all: [(String, String)] = []
         strings(try load("jurisdictions"), into: &all)
         for (path, s) in all { XCTAssertFalse(s.trimmingCharacters(in: .whitespaces).isEmpty, "Empty string at \(path)") }

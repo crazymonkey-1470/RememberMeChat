@@ -74,6 +74,10 @@ public struct JurisdictionRegistry: Sendable {
     /// A state whose law isn't in effect yet behaves like "us-none".
     public func resolve(id: String?, state: String? = nil, country: String? = nil) -> ResolvedJurisdiction {
         let chosen = jurisdiction(id ?? "other") ?? jurisdiction("other")!
+        // A state that has its own entry now (Iowa, Utah) but was saved as "another US state" uses its own rules.
+        if chosen.id == "us-state", let state, let own = jurisdictions.first(where: { $0.id.hasPrefix("us-") && $0.label == state }) {
+            return resolve(id: own.id, country: country)
+        }
         if chosen.id == "us-state", let state, chosen.statesNotYetInEffect?.contains(state) == true {
             return ResolvedJurisdiction(chosen: chosen, rules: jurisdiction("us-none")!, state: state, country: country,
                                         note: "\(state)'s law isn't in effect yet.")
@@ -110,6 +114,8 @@ public struct ResolvedJurisdiction: Sendable, Equatable {
         switch rules.id {
         case "us-nj": return "New Jersey"
         case "us-ca": return "California"
+        case "us-ia": return "Iowa"
+        case "us-ut": return "Utah"
         case "us-state": return state ?? "my state"
         case "eu": return (country?.isEmpty == false ? country! : "the EU")
         case "uk": return "the UK"
@@ -122,6 +128,8 @@ public struct ResolvedJurisdiction: Sendable, Equatable {
         switch rules.id {
         case "us-nj": return "The New Jersey Data Privacy Act gives you 45 days to respond."
         case "us-ca": return "The CCPA gives you 45 days to respond."
+        case "us-ia": return "The Iowa Consumer Data Protection Act gives you 90 days to respond."
+        case "us-ut": return "The Utah Consumer Privacy Act gives you 45 days to respond."
         case "us-state": return "Please respond within the time \(state ?? "my state")'s law requires."
         case "eu": return "The GDPR gives you one month to respond."
         case "uk": return "The UK GDPR gives you one month to respond."

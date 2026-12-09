@@ -193,3 +193,19 @@ No source host for any law could be loaded from this session (`njconsumeraffairs
 | United Kingdom: Right: Have your data erased (Article 17) | https://ico.org.uk/make-a-complaint/data-protection-complaints/ | Not loaded from this session (DNS failure) | couldn't check |
 | United Kingdom: Right: Object to processing based on legitimate interests (Article 21) | https://ico.org.uk/make-a-complaint/data-protection-complaints/ | Not loaded from this session (DNS failure) | couldn't check |
 | United Kingdom: The ICO says you can complain to it if you've had no response after one month. | https://ico.org.uk/make-a-complaint/data-protection-complaints/ | Not loaded from this session (DNS failure) | couldn't check |
+
+## 2026-12-09: New Jersey, Iowa and Utah (fix/trust 2j)
+
+Andrew checked these against the statutes and sent the figures in the Dec 9 brief. This session couldn't load the statutes itself (its proxy refused all three hosts), so "confirmed" below means confirmed by Andrew, from the source named. The weekly **Source check** workflow loads each link. `lastVerified` stays 2026-12-05, since the other entries weren't rechecked.
+
+| Claim | Source | Evidence | Result |
+|---|---|---|---|
+| New Jersey: deadline 45 days, or up to 45 more | https://pub.njleg.gov/bills/2022/PL23/266_.HTM (section 4) | Andrew, Dec 9 | confirmed |
+| New Jersey: the 2026 amendment changes only definitions and exemptions | https://pub.njleg.gov/Bills/2024/PL25/367_.HTM | Andrew, Dec 9 | confirmed |
+| New Jersey: the old FAQ source (njconsumeraffairs.gov/ocp/…/NJ-Data-Privacy-Law-FAQ.aspx) | replaced by the two above | it was a broken link | changed |
+| Iowa: deadline 90 days, extendable once by 45 | https://www.legis.iowa.gov/docs/code/715D.3.pdf | Andrew, Dec 9 | confirmed |
+| Iowa: an appeal is available | https://www.legis.iowa.gov/docs/code/715D.3.pdf | Andrew, Dec 9 | confirmed |
+| Iowa: appeal answered within 60 days; rights; complaints to the Attorney General | https://www.legis.iowa.gov/docs/code/715D.3.pdf | not loaded from this session | couldn't check (AUDIT-LAWYER-LIST item 2) |
+| Utah: deadline 45 days, extendable by 45 | https://le.utah.gov/xcode/Title13/Chapter61/13-61-S203.html | Andrew, Dec 9 | confirmed |
+| Utah: no appeal | https://le.utah.gov/xcode/Title13/Chapter61/13-61-S203.html | Andrew, Dec 9 | confirmed |
+| Utah: rights; complaints to the Division of Consumer Protection | https://le.utah.gov/xcode/Title13/Chapter61/13-61-S203.html | not loaded from this session | couldn't check (AUDIT-LAWYER-LIST item 3) |
