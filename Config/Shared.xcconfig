@@ -1,0 +1,6 @@
+// Settings for every configuration that don't belong in project.yml.
+//
+// DEVELOPMENT_TEAM comes from Local.xcconfig, which is gitignored, so a team ID never lands in the repo and
+// survives `xcodegen generate`. To build for your iPhone: copy Local.xcconfig.example to Local.xcconfig and
+// put your team ID in it (docs/DEVICE-TEST.md, "Install it yourself"). CI and the simulator need nothing here.
+#include? "Local.xcconfig"

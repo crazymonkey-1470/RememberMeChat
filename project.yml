@@ -4,9 +4,18 @@ options:
     iOS: "17.0"
   createIntermediateGroups: true
   generateEmptyDirectories: false
+# Signing for a local build: Config/Shared.xcconfig includes the gitignored Config/Local.xcconfig, which holds
+# DEVELOPMENT_TEAM. The .xcodeproj is regenerated, so a team picked in Xcode would be lost; this file isn't.
+configFiles:
+  Debug: Config/Shared.xcconfig
+  Release: Config/Shared.xcconfig
 settings:
   base:
+    # Release (TestFlight and the App Store). Debug builds use their own IDs, below, so a device build signed
+    # with a personal team never registers the real ones.
     BUNDLE_ID: app.whataiknows
+    # Read by both targets: their entitlements and the RMCAppGroup key in their Info.plists.
+    APP_GROUP_ID: group.$(BUNDLE_ID)
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     MARKETING_VERSION: "1.0"
@@ -15,6 +24,9 @@ settings:
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     DEAD_CODE_STRIPPING: YES
+  configs:
+    Debug:
+      BUNDLE_ID: app.whataiknows.dev
 packages:
   RMCCore:
     path: Packages/RMCCore

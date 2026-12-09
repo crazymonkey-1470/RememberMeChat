@@ -122,4 +122,19 @@ final class TrustAppTests: XCTestCase {
             return XCTFail("a paste over the limit was read")
         }
     }
+
+    // MARK: 2i Debug builds never use the real IDs
+
+    #if DEBUG
+    /// Before the fix Debug used app.whataiknows, so a build signed with a personal team claimed the real ID.
+    /// Release keeps app.whataiknows, app.whataiknows.share and group.app.whataiknows (scripts/check-binary.sh).
+    func testDebugBuildsUseTheirOwnIDs() throws {
+        XCTAssertEqual(Bundle.main.bundleIdentifier, "app.whataiknows.dev")
+        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: PendingShareStore.groupInfoKey) as? String, "group.app.whataiknows.dev")
+        let appex = try XCTUnwrap(Bundle.main.builtInPlugInsURL).appendingPathComponent("RememberMeShare.appex")
+        let share = try XCTUnwrap(Bundle(url: appex))
+        XCTAssertEqual(share.bundleIdentifier, "app.whataiknows.dev.share")
+        XCTAssertEqual(share.object(forInfoDictionaryKey: PendingShareStore.groupInfoKey) as? String, "group.app.whataiknows.dev")
+    }
+    #endif
 }

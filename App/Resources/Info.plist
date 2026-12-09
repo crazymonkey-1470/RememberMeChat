@@ -25,7 +25,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>RMCAppGroup</key>
-	<string>group.$(BUNDLE_ID)</string>
+	<string>$(APP_GROUP_ID)</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Lock What AI Knows with Face ID.</string>
 	<key>UIAppFonts</key>

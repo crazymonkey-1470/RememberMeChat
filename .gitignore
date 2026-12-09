@@ -8,3 +8,4 @@ fixtures/real/
 .DS_Store
 xcuserdata/
 __pycache__/
+Config/Local.xcconfig

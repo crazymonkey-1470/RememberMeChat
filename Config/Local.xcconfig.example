@@ -1,0 +1,4 @@
+// Copy this file to Config/Local.xcconfig (gitignored) and put your team ID below.
+// Find it in Xcode › Settings › Accounts › your Apple Account › the team, or developer.apple.com › Membership.
+// A free Personal Team works for Debug builds on your own iPhone (they use app.whataiknows.dev).
+DEVELOPMENT_TEAM = YOUR_TEAM_ID

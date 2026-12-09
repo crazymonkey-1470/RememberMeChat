@@ -1,4 +1,28 @@
-# Device test (TestFlight, about 20 minutes)
+# Device test
+
+## Install it yourself with a free Personal Team (about 15 minutes, before TestFlight)
+
+This puts a Debug build on your iPhone from your Mac, with no paid membership. It installs as its own app
+(`app.whataiknows.dev`), so it never claims the real IDs (`app.whataiknows`, `.share`, `group.app.whataiknows`) that
+the company account registers for TestFlight. The two can sit side by side; they don't share data.
+
+1. **Mac tools.** Xcode 26 from the App Store, then in Terminal: `brew install xcodegen`.
+2. **Sign in.** Xcode › Settings › Accounts › **+** › Apple Account › sign in. A team named "*Your Name* (Personal Team)" appears.
+3. **A signing certificate.** In the same window, select that team › **Manage Certificates…** › **+** › **Apple Development** › Done.
+4. **Your team ID.** In Terminal: `security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject`. The ten characters after `OU=` are your team ID.
+5. **Put it where the project reads it.** In the repo folder: `cp Config/Local.xcconfig.example Config/Local.xcconfig`, open `Config/Local.xcconfig` and replace `YOUR_TEAM_ID` with your team ID. The file is gitignored, so it never goes to GitHub, and `xcodegen generate` keeps it.
+6. **Make the project.** `xcodegen generate && open RememberMeChat.xcodeproj`.
+7. **Phone ready.** Plug in the iPhone, unlock it and tap **Trust**. On the iPhone: Settings › Privacy & Security › **Developer Mode** › on, and restart when asked.
+8. **Run.** In Xcode, pick your iPhone at the top (next to the RememberMeChat scheme) and press **⌘R**. *Xcode signs both targets with your Personal Team and installs "What AI Knows".*
+9. **Trust yourself.** The first launch says "Untrusted Developer": on the iPhone, Settings › General › **VPN & Device Management** › your Apple Account › **Trust**. Open the app again.
+10. **Then** do steps 2 to 17 below with this build (step 1 is for TestFlight).
+
+What a free team can't do: the app stops opening after 7 days (press ⌘R again to renew), a free team can have 3 apps on
+a phone and 10 App IDs a week, and it can't upload to TestFlight. If Xcode stops at step 8 with "Personal development
+teams … do not support the App Groups capability", send that message to Claude Code: the share extension needs the
+App Group, and Claude Code couldn't confirm from Apple's capability table whether a free team can sign it.
+
+## On TestFlight (about 20 minutes)
 
 Do these in order on your iPhone, with the TestFlight build. Each step says what should happen. If something doesn't, note the step number and what you saw.
 
