@@ -14,7 +14,9 @@ public struct TransparencyReportData: Sendable, Equatable {
 
     public var aisChecked: Int
     public var facts: Int
+    /// Graded wrong; out of date is counted apart, as on the results card.
     public var wrong: Int
+    public var outOfDate: Int = 0
     public var forgetAsked: Int
     public var forgetNotReported: Int
     public var forgetStillReported: Int
@@ -25,9 +27,10 @@ public struct TransparencyReportData: Sendable, Equatable {
 
     public static let footer = "What AI Knows · Free for iPhone · See what your AIs remember"
 
-    /// "{k} AIs checked · {f} facts · {w} wrong"
+    /// "{k} AIs checked · {f} facts · {w} wrong", then " · {o} out of date" when there are any.
     public var headline: String {
-        "\(aisChecked) \(aisChecked == 1 ? "AI" : "AIs") checked · \(facts) \(facts == 1 ? "fact" : "facts") · \(wrong) wrong"
+        let line = "\(aisChecked) \(aisChecked == 1 ? "AI" : "AIs") checked · \(facts) \(facts == 1 ? "fact" : "facts") · \(wrong) wrong"
+        return outOfDate > 0 ? line + " · \(outOfDate) out of date" : line
     }
 
     /// "{n} no longer reported · {m} still reported"
@@ -60,10 +63,11 @@ public struct TransparencyReportData: Sendable, Equatable {
         return TransparencyReportData(
             aisChecked: vault.importedAIs.count,
             facts: vault.visibleFacts.count,
-            wrong: vault.facts.values.filter { !$0.deleted && vault.isWrong($0.key) }.count,
+            wrong: vault.facts.values.filter { !$0.deleted && vault.grades[$0.key]?.value == .no }.count,
+            outOfDate: vault.facts.values.filter { !$0.deleted && vault.grades[$0.key]?.value == .outdated }.count,
             forgetAsked: asks.filter { $0.status == .asked }.count,
             forgetNotReported: asks.filter { $0.status == .notReported }.count,
-            forgetStillReported: asks.filter { $0.status == .stillReported }.count,
+            forgetStillReported: asks.filter(\.status.isReported).count,
             requestsSent: sent.count,
             requestsAnswered: answered,
             requestsOverdue: overdue,

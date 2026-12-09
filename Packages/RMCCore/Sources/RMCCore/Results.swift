@@ -8,33 +8,40 @@ public struct AIResults: Sendable, Equatable, Identifiable {
     /// Facts it reported (not deleted), right or wrong.
     public var knows: Int
     public var graded: Int
-    /// Graded wrong or out of date.
+    /// Graded wrong.
     public var wrong: Int
     /// Graded "Right, but I never told it".
     public var notTold: Int
     /// Reported when asked but not shown on its settings screen. Nil until its settings screen is pasted.
     public var notInSettings: Int?
+    /// Graded "Out of date": counted apart from wrong.
+    public var outOfDate: Int = 0
     public var id: String { aiKey }
 
-    /// "31 things · 4 wrong · 6 not in its settings"
+    /// "31 things · 4 wrong · 2 out of date · 6 not in its settings"
     public var line: String {
         var parts = [Plural.things(knows)]
         if graded > 0 { parts.append("\(wrong) wrong") }
+        if outOfDate > 0 { parts.append("\(outOfDate) out of date") }
         if let notInSettings { parts.append("\(notInSettings) not in its settings") }
         return parts.joined(separator: " · ")
     }
 }
 
-/// The three numbers across every AI.
+/// The numbers across every AI. Every count here is of distinct facts: one fact two AIs reported counts once.
 public struct Results: Sendable, Equatable {
     /// Distinct facts any AI reported (not deleted).
     public var knows: Int
     public var graded: Int
+    /// Graded wrong.
     public var wrong: Int
     public var notTold: Int
-    /// Summed over the AIs whose settings were pasted; nil when none were.
+    /// Distinct facts some AI reported when asked that its pasted settings screen doesn't show; nil when no AI's
+    /// settings were pasted.
     public var notInSettings: Int?
     public var perAI: [AIResults]
+    /// Graded "Out of date": counted apart from wrong.
+    public var outOfDate: Int = 0
 }
 
 public enum Plural {
@@ -67,18 +74,24 @@ extension Vault {
     }
 
     public func results(registry: ServiceRegistry = .shared) -> Results {
+        var missing: Set<String>?
         let perAI = importedAIs.map { ai -> AIResults in
             let list = facts(reportedBy: ai)
             let graded = list.compactMap { grades[$0.key]?.value }
+            var notShown: Int?
+            if checkedSettings(aiKey: ai) {
+                let ids = notInSettings(aiKey: ai).map(\.id)
+                missing = (missing ?? []).union(ids)
+                notShown = ids.count
+            }
             return AIResults(aiKey: ai, label: label(for: ai, registry: registry), knows: list.count, graded: graded.count,
-                             wrong: graded.filter(\.isWrong).count, notTold: graded.filter { $0 == .notTold }.count,
-                             notInSettings: checkedSettings(aiKey: ai) ? notInSettings(aiKey: ai).count : nil)
+                             wrong: graded.filter { $0 == .no }.count, notTold: graded.filter { $0 == .notTold }.count,
+                             notInSettings: notShown, outOfDate: graded.filter { $0 == .outdated }.count)
         }
         let all = facts.values.filter { !$0.deleted && !$0.sources.isEmpty }
         let graded = all.compactMap { grades[$0.key]?.value }
-        let checked = perAI.compactMap(\.notInSettings)
-        return Results(knows: all.count, graded: graded.count, wrong: graded.filter(\.isWrong).count,
-                       notTold: graded.filter { $0 == .notTold }.count,
-                       notInSettings: checked.isEmpty ? nil : checked.reduce(0, +), perAI: perAI)
+        return Results(knows: all.count, graded: graded.count, wrong: graded.filter { $0 == .no }.count,
+                       notTold: graded.filter { $0 == .notTold }.count, notInSettings: missing?.count, perAI: perAI,
+                       outOfDate: graded.filter { $0 == .outdated }.count)
     }
 }

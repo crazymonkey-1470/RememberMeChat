@@ -32,6 +32,6 @@ public enum SettingsPaste {
         let facts = lines(in: paste).map { RawFact(text: $0, basis: "stated", source: "saved_memory") }
         let clean = try Cleanup.clean(ParsedReply(memoryAccess: ["saved_memory"], complete: true, facts: facts, shape: .plainList))
         return PreparedImport(aiKey: aiKey, aiLabel: aiLabel, pickedKey: aiKey, pickedLabel: aiLabel, reply: clean,
-                              rawText: Cleanup.redactSecrets(paste), origin: .settings)
+                              origin: .settings)
     }
 }

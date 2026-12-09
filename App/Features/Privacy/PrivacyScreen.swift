@@ -333,7 +333,7 @@ struct ForgetListView: View {
                                     let label = model.vault.label(for: ask.aiKey)
                                     HStack(spacing: 6) {
                                         Circle().fill(Tok.ai(ask.aiKey)).frame(width: 6, height: 6)
-                                        MetaText(ForgetText.status(ask.status, ai: label), color: ask.status == .stillReported ? Tok.guessText : Tok.muted)
+                                        MetaText(ForgetText.status(ask.status, ai: label), color: ask.status.isReported ? Tok.guessText : Tok.muted)
                                     }
                                 }
                             }

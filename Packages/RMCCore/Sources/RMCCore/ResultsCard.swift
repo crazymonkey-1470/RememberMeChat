@@ -38,7 +38,7 @@ public struct ResultsCardData: Sendable, Equatable {
     public var tail: String
     /// "ChatGPT thinks it knows 47 things about me." or "My AIs think they know 47 things about me."
     public var headline: String { count == 0 ? "What do AIs know about me?" : "\(lead) \(count) \(tail)" }
-    /// Up to three short lines: never told, not in settings, wrong. Lines with nothing to say are left out.
+    /// Up to four short lines: never told, not in settings, wrong, out of date. Lines with nothing to say are left out.
     public var lines: [String]
     /// One row per AI when there's more than one.
     public var rows: [Row]
@@ -68,6 +68,9 @@ public struct ResultsCardData: Sendable, Equatable {
         }
         if results.wrong > 0 {
             lines.append("\(results.wrong) \(results.wrong == 1 ? "is" : "are") wrong.")
+        }
+        if results.outOfDate > 0 {
+            lines.append("\(results.outOfDate) \(results.outOfDate == 1 ? "is" : "are") out of date.")
         }
         return (lead, tail, lines)
     }

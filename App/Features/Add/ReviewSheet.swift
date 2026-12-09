@@ -187,6 +187,8 @@ struct ReviewSheet: View {
             if let c = categories[index] { f.category = c }
             return f
         }
+        // Unticked facts stay off the map but are still in the reply, so the forget check sees them. Never saved.
+        p.untickedKeys = Set(unticked.compactMap { reply.facts.indices.contains($0) ? Normalize.factKey(reply.facts[$0].text) : nil })
         if model.vault.importPlan(for: p.aiKey) == .replace {
             pendingReplace = p
         } else {

@@ -25,7 +25,9 @@ final class Stage1Tests: XCTestCase {
         XCTAssertEqual(v.displayState(of: v.facts[ids[3]]!), .confirmed)
         let r = v.results()
         XCTAssertEqual(r.knows, 4)
-        XCTAssertEqual(r.wrong, 2)
+        // Out of date is counted apart from wrong (fix/trust 2c; this said 2 before).
+        XCTAssertEqual(r.wrong, 1)
+        XCTAssertEqual(r.outOfDate, 1)
         XCTAssertEqual(r.notTold, 1)
         XCTAssertNil(r.notInSettings)
         XCTAssertEqual(GradeValue.notTold.label, "Right, but I never told it")

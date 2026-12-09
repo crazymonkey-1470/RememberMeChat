@@ -53,4 +53,8 @@ public enum Backup {
     public static func encodeVault(_ vault: Vault) throws -> Data { try encoder().encode(vault) }
 
     public static func decodeVault(_ data: Data) throws -> Vault { try decoder().decode(Vault.self, from: data) }
+
+    /// True for a vault or backup saved before fix/trust, when each import kept its whole paste (`rawText`).
+    /// Decoding drops it; the app writes such a vault straight back so it's gone from the disk too.
+    public static func hasStoredPastes(_ data: Data) -> Bool { data.range(of: Data(#""rawText""#.utf8)) != nil }
 }

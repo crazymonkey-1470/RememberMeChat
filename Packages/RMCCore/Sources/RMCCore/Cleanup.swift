@@ -132,23 +132,6 @@ public enum Cleanup {
         return secretPatterns.contains { $0.firstMatch(in: text, range: range) != nil }
     }
 
-    /// The paste as it's kept in the import record: every quoted string, and then every line, that
-    /// looks like it holds a password, key or account number becomes "[removed]", so a skipped
-    /// secret isn't kept in the vault or its backups.
-    public static func redactSecrets(_ text: String) -> String {
-        var s = text
-        if let quoted = try? NSRegularExpression(pattern: #""(?:[^"\\\n]|\\.)*""#) {
-            let ns = s as NSString
-            for match in quoted.matches(in: s, range: NSRange(location: 0, length: ns.length)).reversed() {
-                let literal = ns.substring(with: match.range)
-                if looksSecret(literal) {
-                    s = (s as NSString).replacingCharacters(in: match.range, with: "\"[removed]\"")
-                }
-            }
-        }
-        return s.components(separatedBy: "\n").map { looksSecret($0) ? "[removed]" : $0 }.joined(separator: "\n")
-    }
-
     /// "Skipped 1 item that looked like a password, key or account number." and the plural.
     public static func skippedNotice(_ count: Int) -> String? {
         switch count {

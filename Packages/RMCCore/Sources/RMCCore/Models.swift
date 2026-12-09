@@ -106,17 +106,18 @@ public struct ImportRecord: Codable, Sendable, Equatable, Identifiable {
     public var importedAt: Date
     public var memoryAccess: [SourceKind]
     public var complete: Bool
-    public var rawText: String   // kept so an import can be audited or redone
+    // The paste itself is never kept: Review is the save boundary, so only the facts the person ticked are saved.
+    // Vaults and backups saved before Dec 9 2026 have a `rawText` here; it's dropped when they're read.
     /// Vaults saved before this field existed read as `.asked`.
     public var origin: ImportOrigin
 
     public init(id: String, aiKey: String, aiLabel: String, importedAt: Date, memoryAccess: [SourceKind], complete: Bool,
-                rawText: String, origin: ImportOrigin = .asked) {
+                origin: ImportOrigin = .asked) {
         self.id = id; self.aiKey = aiKey; self.aiLabel = aiLabel; self.importedAt = importedAt
-        self.memoryAccess = memoryAccess; self.complete = complete; self.rawText = rawText; self.origin = origin
+        self.memoryAccess = memoryAccess; self.complete = complete; self.origin = origin
     }
 
-    enum CodingKeys: String, CodingKey { case id, aiKey, aiLabel, importedAt, memoryAccess, complete, rawText, origin }
+    enum CodingKeys: String, CodingKey { case id, aiKey, aiLabel, importedAt, memoryAccess, complete, origin }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -126,7 +127,6 @@ public struct ImportRecord: Codable, Sendable, Equatable, Identifiable {
         importedAt = try c.decode(Date.self, forKey: .importedAt)
         memoryAccess = try c.decode([SourceKind].self, forKey: .memoryAccess)
         complete = try c.decode(Bool.self, forKey: .complete)
-        rawText = try c.decode(String.self, forKey: .rawText)
         origin = try c.decodeIfPresent(ImportOrigin.self, forKey: .origin) ?? .asked
     }
 }
@@ -192,7 +192,14 @@ public struct ForgetAsk: Codable, Sendable, Equatable {
     }
 }
 
-public enum ForgetStatus: String, Codable, Sendable { case asked, notReported, stillReported }
+public enum ForgetStatus: String, Codable, Sendable {
+    case asked, notReported, stillReported
+    /// Not reported in one complete reply, then reported again in a later one.
+    case cameBack
+
+    /// The AI's latest complete reply still has it: still reported, or back again.
+    public var isReported: Bool { self == .stillReported || self == .cameBack }
+}
 
 public struct PrivacyRequest: Codable, Sendable, Equatable, Identifiable {
     public var id: String

@@ -7,7 +7,9 @@ public struct PreparedImport: Sendable, Equatable {
     public var pickedKey: String
     public var pickedLabel: String
     public var reply: CleanReply
-    public var rawText: String
+    /// Keys of the facts the person unticked on Review. Only the forget check reads them (an unticked fact is still
+    /// in the reply); they're never saved.
+    public var untickedKeys: Set<String> = []
     /// How the paste reached the app.
     public var origin: ImportOrigin = .asked
 
@@ -92,7 +94,7 @@ public enum Importer {
         }
         let (key, label) = resolve(clean.aiName, pickedKey: pickedKey, pickedLabel: pickedLabel, registry: registry)
         let prepared = PreparedImport(aiKey: key, aiLabel: label, pickedKey: pickedKey, pickedLabel: pickedLabel,
-                                      reply: clean, rawText: Cleanup.redactSecrets(paste))
+                                      reply: clean)
         switch clean.shape {
         case .json: return .ok(prepared)
         case .salvaged: return .partial(prepared)
@@ -177,7 +179,6 @@ extension Vault {
         switch plan {
         case .continuePart:
             let index = imports.lastIndex { $0.aiKey == key && $0.origin == origin }!
-            imports[index].rawText += "\n\n" + prepared.rawText
             for access in reply.memoryAccess where !imports[index].memoryAccess.contains(access) {
                 imports[index].memoryAccess.append(access)
             }
@@ -185,17 +186,13 @@ extension Vault {
             recordId = imports[index].id
         case .replace, .new:
             recordId = importId ?? Vault.newId(prefix: "i_")
-            let record = ImportRecord(id: recordId, aiKey: key, aiLabel: prepared.aiLabel, importedAt: now,
-                                      memoryAccess: reply.memoryAccess, complete: reply.complete, rawText: prepared.rawText,
-                                      origin: origin)
-            if plan == .replace, let index = imports.lastIndex(where: { $0.aiKey == key && $0.origin == origin }) {
-                let oldId = imports[index].id
-                imports[index] = record
-                for id in facts.keys { facts[id]!.sources.removeAll { $0.importId == oldId } }
-            } else {
-                imports.append(record)
-            }
+            // A replacement in parts sits beside the reply it replaces until its last part arrives: nothing is removed
+            // on part 1.
+            imports.append(ImportRecord(id: recordId, aiKey: key, aiLabel: prepared.aiLabel, importedAt: now,
+                                        memoryAccess: reply.memoryAccess, complete: reply.complete, origin: origin))
         }
+        // A complete reply replaces the one before it now. A reply in parts does that when its last part arrives.
+        var swapped = reply.complete && plan == .replace && swapIn(recordId, aiKey: key, origin: origin)
 
         var newFacts = 0
         for clean in reply.facts {
@@ -223,9 +220,12 @@ extension Vault {
             }
         }
 
-        if plan == .replace { pruneOrphans() }
+        if reply.complete && plan == .continuePart { swapped = swapIn(recordId, aiKey: key, origin: origin) }
+        if swapped { pruneOrphans() }
         // Only a reply to the prompt re-checks a forget request; the settings screen is a different view.
-        if reply.complete && origin == .asked { updateForgetStatuses(aiKey: key, importId: recordId) }
+        if reply.complete && origin == .asked {
+            updateForgetStatuses(aiKey: key, importId: recordId, alsoReported: prepared.untickedKeys)
+        }
         updatedAt = now
         return ImportResult(importId: recordId, aiKey: key, aiLabel: label(for: key), factCount: reply.facts.count,
                             newFacts: newFacts, complete: reply.complete, skippedSecrets: reply.skippedSecrets,
@@ -241,6 +241,19 @@ extension Vault {
         return apply(prepared, now: now)
     }
 
+    /// Puts a complete import in the place of this AI's earlier ones of the same origin, and takes their facts' sources
+    /// away. Returns false when there was nothing to replace.
+    mutating func swapIn(_ importId: String, aiKey: String, origin: ImportOrigin) -> Bool {
+        let older = Set(imports.filter { $0.aiKey == aiKey && $0.origin == origin && $0.id != importId }.map(\.id))
+        guard !older.isEmpty, let current = imports.firstIndex(where: { $0.id == importId }),
+              let first = imports.firstIndex(where: { older.contains($0.id) }) else { return false }
+        let record = imports.remove(at: current)
+        imports.removeAll { older.contains($0.id) }
+        imports.insert(record, at: min(first, imports.count))
+        for id in facts.keys { facts[id]!.sources.removeAll { older.contains($0.importId) } }
+        return true
+    }
+
     /// Facts left with no sources stay (as "Kept by you") when graded yes or edited; the rest are removed.
     mutating func pruneOrphans() {
         for (id, fact) in facts where fact.sources.isEmpty {
@@ -252,14 +265,19 @@ extension Vault {
         }
     }
 
-    /// When an AI's import becomes complete, asks to that AI that are "asked" or "still reported" update.
-    mutating func updateForgetStatuses(aiKey: String, importId: String) {
+    /// When an AI's reply is complete, every forget ask to that AI is checked against everything in the reply: what was
+    /// added and what the person unticked (`alsoReported`). Gone means "not reported"; back after that, "came back".
+    mutating func updateForgetStatuses(aiKey: String, importId: String, alsoReported: Set<String> = []) {
         let present = Set(facts.values.filter { $0.sources.contains { $0.importId == importId } }.map(\.key))
+            .union(alsoReported)
         for (factKey, request) in forgetRequests {
             var changed = request
-            for i in changed.asks.indices where changed.asks[i].aiKey == aiKey
-                && (changed.asks[i].status == .asked || changed.asks[i].status == .stillReported) {
-                changed.asks[i].status = present.contains(factKey) ? .stillReported : .notReported
+            for i in changed.asks.indices where changed.asks[i].aiKey == aiKey {
+                let reported = present.contains(factKey)
+                switch changed.asks[i].status {
+                case .asked, .stillReported: changed.asks[i].status = reported ? .stillReported : .notReported
+                case .notReported, .cameBack: changed.asks[i].status = reported ? .cameBack : .notReported
+                }
             }
             forgetRequests[factKey] = changed
         }
@@ -451,11 +469,11 @@ extension Vault {
         }
     }
 
-    /// Number of facts each AI still reports after being asked to forget them.
+    /// Number of facts each AI still reports (or reports again) after being asked to forget them.
     public func stillReportedCounts() -> [(aiKey: String, count: Int)] {
         var counts: [String: Int] = [:]
         for request in forgetRequests.values {
-            for ask in request.asks where ask.status == .stillReported { counts[ask.aiKey, default: 0] += 1 }
+            for ask in request.asks where ask.status.isReported { counts[ask.aiKey, default: 0] += 1 }
         }
         let order = importedAIs + counts.keys.sorted()
         var seen = Set<String>()
@@ -483,12 +501,13 @@ public struct ForgetListEntry: Sendable, Equatable, Identifiable {
 }
 
 public enum ForgetText {
-    /// "Asked", "No longer reported by {AI}", "Still reported by {AI}".
+    /// "Asked", "No longer reported by {AI}", "Still reported by {AI}", "Came back: reported again by {AI}".
     public static func status(_ status: ForgetStatus, ai: String) -> String {
         switch status {
         case .asked: return "Asked"
         case .notReported: return "No longer reported by \(ai)"
         case .stillReported: return "Still reported by \(ai)"
+        case .cameBack: return "Came back: reported again by \(ai)"
         }
     }
 }

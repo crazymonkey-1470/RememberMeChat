@@ -29,7 +29,12 @@ final class FileVaultStore: VaultStore {
 
     func load() throws -> Vault? {
         guard exists else { return nil }
-        return try Backup.decodeVault(Data(contentsOf: url))
+        let data = try Data(contentsOf: url)
+        let vault = try Backup.decodeVault(data)
+        // A vault saved before fix/trust kept each whole paste. Reading it drops them; writing it back at once takes
+        // them off the disk too. If this write fails, the next save does it.
+        if Backup.hasStoredPastes(data) { try? save(vault, includeInBackups: vault.settings.includeInBackups) }
+        return vault
     }
 
     func save(_ vault: Vault, includeInBackups: Bool) throws {

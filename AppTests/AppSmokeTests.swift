@@ -114,6 +114,26 @@ final class VaultStoreTests: XCTestCase {
         XCTAssertFalse(store.exists)
     }
 
+    /// fix/trust 2a: a vault saved before the fix kept each whole paste. Loading it rewrites the file without them.
+    @MainActor
+    func testLoadingAnOldVaultTakesThePastesOffTheDisk() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: Backup.encodeVault(sample())) as? [String: Any])
+        var imports = try XCTUnwrap(json["imports"] as? [[String: Any]])
+        imports[0]["rawText"] = "Keeps falcons on weekends"
+        json["imports"] = imports
+        let url = dir.appendingPathComponent("vault.json")
+        try JSONSerialization.data(withJSONObject: json).write(to: url)
+
+        let store = FileVaultStore(fileName: "vault.json", directory: dir)
+        XCTAssertEqual(try store.load()?.facts.count, sample().facts.count)
+        let onDisk = String(decoding: try Data(contentsOf: url), as: UTF8.self)
+        XCTAssertFalse(onDisk.contains("falcons"))
+        XCTAssertFalse(onDisk.contains("rawText"))
+    }
+
     @MainActor
     func testFileHasCompleteProtection() throws {
         let dir = tempDir()

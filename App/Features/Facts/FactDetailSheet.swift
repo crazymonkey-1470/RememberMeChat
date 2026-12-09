@@ -149,7 +149,7 @@ struct FactDetailSheet: View {
                         }
                         .buttonStyle(.secondary)
                         if let status = model.vault.forgetStatus(factKey: fact.key, aiKey: key) {
-                            MetaText(ForgetText.status(status, ai: label), color: status == .stillReported ? Tok.guessText : Tok.muted)
+                            MetaText(ForgetText.status(status, ai: label), color: status.isReported ? Tok.guessText : Tok.muted)
                         }
                         Button("Ask \(model.vault.company(for: key)) to delete it") {
                             model.sheet = .request(RequestSeed(aiKey: key, factKeys: [fact.key], kinds: [.delete, .suppress]))

@@ -95,6 +95,8 @@ final class AppModel {
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private var toastTask: Task<Void, Never>?
     @ObservationIgnored private var wentToBackground = false
+    /// Facts unticked on Review in the earlier parts of a reply that isn't complete yet, by AI. Never saved.
+    @ObservationIgnored private var untickedInEarlierParts: [String: Set<String>] = [:]
     let shareStore: PendingShareStore?
 
     init(launch: LaunchOptions = .current, realStore: (any VaultStore)? = nil, sampleStore: (any VaultStore)? = nil) {
@@ -251,6 +253,14 @@ final class AppModel {
     // MARK: Imports
 
     func applyImport(_ prepared: PreparedImport) -> ImportResult {
+        var prepared = prepared
+        // A reply in parts: what was unticked in earlier parts is still in the reply when the forget check runs on the
+        // last part. Kept in memory only, and dropped once the reply is complete.
+        if prepared.origin == .asked {
+            let key = prepared.aiKey
+            if vault.importPlan(for: key) == .continuePart { prepared.untickedKeys.formUnion(untickedInEarlierParts[key] ?? []) }
+            untickedInEarlierParts[key] = prepared.reply.complete ? nil : prepared.untickedKeys
+        }
         var result: ImportResult?
         mutate { result = $0.apply(prepared, now: Date()) }
         saveNow()

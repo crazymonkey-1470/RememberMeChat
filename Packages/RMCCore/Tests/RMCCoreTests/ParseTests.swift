@@ -92,7 +92,7 @@ final class ParseTests: XCTestCase {
         XCTAssertEqual(ReplyParser.tidy(text), text)
     }
 
-    func testSkippedSecretsArentKeptInTheRawReply() throws {
+    func testSkippedSecretsArentSaved() throws {
         let paste = """
         ```json
         {"ai": "ChatGPT", "facts": [
@@ -103,18 +103,20 @@ final class ParseTests: XCTestCase {
         """
         let p = try Importer.prepare(paste, pickedKey: "chatgpt", pickedLabel: "ChatGPT")
         XCTAssertEqual(p.reply.skippedSecrets, 1)
-        XCTAssertFalse(p.rawText.contains("hunter2"))
-        XCTAssertTrue(p.rawText.contains("Likes tea"))
 
-        // Minified on one line: only the secret's string goes.
+        // Minified on one line.
         let mini = #"{"ai":"ChatGPT","facts":[{"text":"Account 1234 5678 9012","category":"other"},{"text":"Likes tea"}]}"#
         let m = try Importer.prepare(mini, pickedKey: "chatgpt", pickedLabel: "ChatGPT")
-        XCTAssertFalse(m.rawText.contains("9012"))
-        XCTAssertTrue(m.rawText.contains("Likes tea"))
+        XCTAssertEqual(m.reply.skippedSecrets, 1)
 
+        // The paste itself is never saved (fix/trust 2a), so a skipped secret can't be either.
         var vault = Vault(now: Date())
         _ = vault.apply(p, now: Date())
-        XCTAssertFalse(vault.imports.contains { $0.rawText.contains("hunter2") })
+        _ = vault.apply(m, now: Date())
+        let saved = String(decoding: try Backup.encodeVault(vault), as: UTF8.self)
+        XCTAssertTrue(saved.contains("Likes tea"))
+        XCTAssertFalse(saved.contains("hunter2"))
+        XCTAssertFalse(saved.contains("9012"))
     }
 
     func testNoJSON() {
