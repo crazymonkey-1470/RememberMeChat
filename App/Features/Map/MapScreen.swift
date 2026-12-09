@@ -75,18 +75,21 @@ struct MapContent: View {
             ScrollView {
                 VStack(spacing: 0) {
                     MapHeader()
-                    AIChipsRow()
                     hero(groups, selected)
+                    MapStats()
+                    AIChipsRow()
                     NudgeBanners()
                     if let selected { FactsPanel(group: selected, scrolls: false) }
                 }
                 .padding(.bottom, 16)
             }
         } else {
+            // The map comes first, right under the title; its numbers and the AI chips sit under it.
             VStack(spacing: 0) {
                 MapHeader()
-                AIChipsRow()
                 hero(groups, selected)
+                MapStats()
+                AIChipsRow()
                 NudgeBanners()
                 if let selected { FactsPanel(group: selected, scrolls: true) }
                 Spacer(minLength: 0)
@@ -114,34 +117,50 @@ struct MapHeader: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 8) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Wordmark()
-                    H1("What your AIs know")
-                }
-                Spacer(minLength: 0)
-                HStack(spacing: 0) {
-                    Button { model.sheet = .profile } label: {
-                        Image(systemName: "person.text.rectangle").font(.system(size: 18)).foregroundStyle(Tok.text)
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("Copy my profile")
-                    .accessibilityIdentifier("copyProfileButton")
-                    Button { model.sheet = .data } label: {
-                        Image(systemName: "gearshape").font(.system(size: 18)).foregroundStyle(Tok.text)
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("Your data")
-                    .accessibilityIdentifier("yourDataButton")
-                }
+        HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
+                Wordmark()
+                H1("What your AIs know")
             }
-            // The headline numbers, big, in one line of text; VoiceOver reads the summary sentence.
-            StatLine(stats: stats, summary: model.vault.summaryLine(filter: model.mapFilter))
-                .accessibilityIdentifier("summaryLine")
+            Spacer(minLength: 0)
+            HStack(spacing: 0) {
+                Button { model.sheet = .profile } label: {
+                    Image(systemName: "person.text.rectangle").font(.system(size: 18)).foregroundStyle(Tok.text)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Copy my profile")
+                .accessibilityIdentifier("copyProfileButton")
+                Button { model.sheet = .data } label: {
+                    Image(systemName: "gearshape").font(.system(size: 18)).foregroundStyle(Tok.text)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Your data")
+                .accessibilityIdentifier("yourDataButton")
+            }
         }
         .padding(.horizontal, 20)
         .padding(.top, 20)
+    }
+}
+
+/// The map's numbers under the map: compact tiles, or one line of text at the accessibility sizes. VoiceOver reads
+/// the summary sentence either way.
+struct MapStats: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let summary = model.vault.summaryLine(filter: model.mapFilter)
+        Group {
+            if typeSize.isAccessibilitySize {
+                StatLine(stats: stats, summary: summary)
+            } else {
+                CompactStatRow(stats: stats, summary: summary)
+            }
+        }
+        .accessibilityIdentifier("summaryLine")
+        .padding(.horizontal, 20)
+        .padding(.top, 4)
     }
 
     /// With an AI picked, its number takes the AI's color.
@@ -172,7 +191,7 @@ struct AIChipsRow: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 1)
         }
-        .padding(.top, 12)
+        .padding(.top, 8)
     }
 }
 

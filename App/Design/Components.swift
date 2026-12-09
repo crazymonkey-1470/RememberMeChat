@@ -365,9 +365,35 @@ struct StatRow: View {
     }
 }
 
-/// The numbers in one line of text, big and bright, with muted labels: "13 facts · 3 AIs · 4 known by more than
-/// one". It wraps like text at large sizes and takes no more room than the sentence it replaced, so the map keeps
-/// its size. VoiceOver reads `summary`.
+/// Compact tiles: the number and its label side by side, one line high, so a row of them takes about as much room
+/// as a line of text (the map's numbers, under the map). VoiceOver reads the row as `summary`.
+struct CompactStatRow: View {
+    var stats: [Stat]
+    var summary: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(stats) { stat in
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(stat.value).font(Typo.statInline).foregroundStyle(stat.tint)
+                    Text(stat.label).font(Typo.meta).foregroundStyle(Tok.muted).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 14).fill(Tok.raised))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Tok.border, lineWidth: 1))
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(summary)
+        .accessibilityAddTraits(.isStaticText)
+    }
+}
+
+/// The numbers in one line of text, big and bright, with muted labels: "13 facts · 3 AIs · 4 in common". It wraps
+/// like text, for the map at the accessibility text sizes. VoiceOver reads `summary`.
 struct StatLine: View {
     var stats: [Stat]
     var summary: String

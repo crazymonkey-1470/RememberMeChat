@@ -367,7 +367,7 @@ extension Vault {
         return k > 1 ? "\(first) · \(shared) known by more than one" : first
     }
 
-    /// The summary line's numbers, for the map's stat tiles: facts, AIs and facts known by more than one AI, or, with
+    /// The summary line's numbers, for the map's stat tiles: facts, AIs and facts in common (known by more than one AI) or, with
     /// a filter, how many that AI knows out of all of them. VoiceOver still reads `summaryLine`.
     public func summaryStats(filter aiKey: String? = nil, registry: ServiceRegistry = .shared) -> [SummaryStat] {
         let visible = visibleFacts
@@ -381,7 +381,7 @@ extension Vault {
         var stats = [SummaryStat(value: n, label: n == 1 ? "fact" : "facts"), SummaryStat(value: k, label: k == 1 ? "AI" : "AIs")]
         if k > 1 {
             let shared = visible.filter { Set($0.sources.map(\.aiKey)).count > 1 }.count
-            stats.append(SummaryStat(value: shared, label: "known by more than one"))
+            stats.append(SummaryStat(value: shared, label: "in common"))
         }
         return stats
     }
