@@ -42,6 +42,11 @@ struct FirstRunView: View {
                     .buttonStyle(.textLink)
                     .frame(maxWidth: .infinity)
                     .accessibilityIdentifier("restoreFromFirstRun")
+                // Readable before anything is added (App Review guideline 5.1.1), not only from Your data.
+                Link("Privacy policy", destination: AppInfo.privacyPolicyURL)
+                    .buttonStyle(.textLink)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("privacyPolicyFirstRun")
             }
             .padding(.horizontal, 20)
             .padding(.top, 20)

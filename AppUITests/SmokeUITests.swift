@@ -30,6 +30,16 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Restore from backup"].waitForExistence(timeout: 5))
     }
 
+    // fix/trust 2h: the privacy policy is one tap from the first screen, before anything is added (guideline 5.1.1).
+    @MainActor
+    func testFirstRunLinksThePrivacyPolicy() {
+        let app = launch()
+        XCTAssertTrue(app.staticTexts["What do your AIs know about you?"].waitForExistence(timeout: 10))
+        let link = app.descendants(matching: .any)["privacyPolicyFirstRun"]
+        XCTAssertTrue(link.exists)
+        XCTAssertEqual(link.label, "Privacy policy")
+    }
+
     // 2 and 3
     @MainActor
     func testSamplePersonAndClaudeFilter() {
