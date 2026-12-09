@@ -149,4 +149,40 @@ final class TrustTests: XCTestCase {
         let key = String(decoding: try JSONEncoder().encode(cat.key), as: UTF8.self)
         for text in try saved(v) { XCTAssertEqual(text.components(separatedBy: key).count - 1, 1, "only as the forget request's key") }
     }
+
+    // MARK: 2g Paste size
+
+    /// The largest reply in the real-world corpus, in bytes.
+    private func largestRealWorldReply() throws -> Int {
+        let base = try XCTUnwrap(Bundle.module.resourceURL)
+        let dir = [base.appendingPathComponent("Fixtures/realworld"), base.appendingPathComponent("realworld")]
+            .first { FileManager.default.fileExists(atPath: $0.path) }
+        let files = try FileManager.default.contentsOfDirectory(at: XCTUnwrap(dir), includingPropertiesForKeys: nil)
+        return try files.filter { $0.pathExtension == "txt" }.map { try Data(contentsOf: $0).count }.max() ?? 0
+    }
+
+    func testAPasteOverTenTimesTheLargestRealReplyIsntRead() throws {
+        let limit = 10 * (try largestRealWorldReply())
+        XCTAssertGreaterThan(limit, 1_000_000)
+        let over = Fixture.text("chatgpt.json") + String(repeating: " ", count: limit)
+        let start = Date()
+        if case .reply = ReplyParser.read(over) { XCTFail("a paste over the limit was read") }
+        if case .ok = Importer.read(over, pickedKey: "chatgpt", pickedLabel: "ChatGPT") { XCTFail("a paste over the limit was imported") }
+        XCTAssertLessThan(Date().timeIntervalSince(start), 1, "refused before reading, so it's quick")
+    }
+
+    func testThePasteLimitIsTenTimesTheLargestRealReplyEverywhereAPasteIsRead() throws {
+        XCTAssertEqual(ReplyParser.maxBytes, 10 * (try largestRealWorldReply()))
+        let over = String(repeating: "Likes green tea\n", count: ReplyParser.maxBytes / 16 + 1)
+        XCTAssertTrue(ReplyParser.isTooLong(over))
+        XCTAssertEqual(ReplyParser.read(over), .failure(.tooLong))
+        XCTAssertThrowsError(try SettingsPaste.prepare(over, aiKey: "chatgpt", aiLabel: "ChatGPT")) { XCTAssertEqual($0 as? ParseError, .tooLong) }
+        XCTAssertThrowsError(try MergeParser.groups(in: over)) { XCTAssertEqual($0 as? MergeError, .tooLong) }
+        // Just under the limit is still read.
+        let under = Fixture.text("chatgpt.json") + String(repeating: " ", count: ReplyParser.maxBytes - 2_000)
+        XCTAssertFalse(ReplyParser.isTooLong(under))
+        if case .failure(let error) = ReplyParser.read(under) { XCTFail("\(error)") }
+        XCTAssertEqual(ReplyParser.tooLongMessage(ai: "ChatGPT"),
+                       "That paste is too long to be one reply (the limit is about 3.9 MB). Copy only the code block from ChatGPT, not the whole chat, and paste it here.")
+    }
 }

@@ -15,6 +15,8 @@ struct AddAIScreen: View {
     @State private var review: ReviewItem?
     @State private var showTrouble = false
     @State private var confirmClearSample = false
+    /// True while a paste is being read off the main thread.
+    @State private var reading = false
     @FocusState private var editorFocused: Bool
 
     private let choices = ["chatgpt", "claude", "gemini", "grok", "copilot", "other"]
@@ -121,9 +123,9 @@ struct AddAIScreen: View {
                             .accessibilityIdentifier("importError")
                     }
                     ForEach(notices, id: \.self) { MetaText($0, color: Tok.guessText) }
-                    Button("Add to my map") { start() }
+                    Button(reading ? "Reading…" : "Add to my map") { start() }
                         .buttonStyle(.primary)
-                        .disabled(reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .disabled(reading || reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityIdentifier("addToMap")
                     MetaText("Or in \(aiLabel), select the reply's text › Share › What AI Knows. Not its share-link button: that makes the chat public.")
                     DisclosureGroup(isExpanded: $showTrouble) {
@@ -203,14 +205,24 @@ struct AddAIScreen: View {
             return
         }
         let identity = pickedIdentity()
-        let outcome = Importer.read(reply, pickedKey: identity.key, pickedLabel: identity.label, registry: model.registry)
-        switch outcome {
-        case .refusal(let key, let label):
-            error = Importer.refusalMessage(aiKey: key, aiLabel: label, registry: model.registry)
-        case .failure(let failure):
-            error = Self.message(for: failure, ai: identity.label)
-        case .ok, .partial, .plainList:
-            review = ReviewItem(outcome)
+        let text = reply
+        let registry = model.registry
+        reading = true
+        Task {
+            // Read off the main thread, so a long paste never freezes the screen. A paste over the limit is refused
+            // before it's read (`ReplyParser.maxBytes`).
+            let outcome = await Task.detached(priority: .userInitiated) {
+                Importer.read(text, pickedKey: identity.key, pickedLabel: identity.label, registry: registry)
+            }.value
+            reading = false
+            switch outcome {
+            case .refusal(let key, let label):
+                error = Importer.refusalMessage(aiKey: key, aiLabel: label, registry: registry)
+            case .failure(let failure):
+                error = Self.message(for: failure, ai: identity.label)
+            case .ok, .partial, .plainList:
+                review = ReviewItem(outcome)
+            }
         }
     }
 
@@ -220,6 +232,7 @@ struct AddAIScreen: View {
         case .zeroFacts: return "\(ai) didn't list anything. Check that memory is on in \(ai)'s settings, or tell it a few things about yourself and try again."
         case .templateOnly: return Importer.templateMessage(aiLabel: ai)
         case .broken: return "Part of the reply is missing or broken. Copy the whole code block again."
+        case .tooLong: return ReplyParser.tooLongMessage(ai: ai)
         }
     }
 
@@ -249,12 +262,17 @@ struct AddAIScreen: View {
         model.sharedReply = nil
         review = nil
         reply = text
-        if let key = Self.namedAI(in: text, registry: model.registry) { picked = key }
-        start()
+        let registry = model.registry
+        reading = true
+        Task {
+            let key = await Task.detached(priority: .userInitiated) { Self.namedAI(in: text, registry: registry) }.value
+            if let key { picked = key }
+            start()
+        }
     }
 
     /// The known AI a reply names in its own "ai" field, if any.
-    static func namedAI(in text: String, registry: ServiceRegistry) -> String? {
+    nonisolated static func namedAI(in text: String, registry: ServiceRegistry) -> String? {
         let name: String?
         switch ReplyParser.read(text) {
         case .reply(let parsed): name = parsed.ai

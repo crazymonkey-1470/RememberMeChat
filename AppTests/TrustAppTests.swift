@@ -111,4 +111,15 @@ final class TrustAppTests: XCTestCase {
         XCTAssertEqual(seed.kinds, [.access, .noTraining])
         XCTAssertTrue(seed.startAtPreview)
     }
+
+    // MARK: 2g Paste size
+
+    func testAPasteOverTheLimitSaysSo() {
+        XCTAssertEqual(AddAIScreen.message(for: .tooLong, ai: "ChatGPT"), ReplyParser.tooLongMessage(ai: "ChatGPT"))
+        let over = String(repeating: "x", count: ReplyParser.maxBytes + 1)
+        XCTAssertNil(AddAIScreen.namedAI(in: over, registry: .shared))
+        guard case .failure(.tooLong) = Importer.read(over, pickedKey: "chatgpt", pickedLabel: "ChatGPT") else {
+            return XCTFail("a paste over the limit was read")
+        }
+    }
 }

@@ -19,6 +19,8 @@ struct SettingsCheckSheet: View {
     @State private var paste = ""
     @State private var error: String?
     @State private var checked = false
+    /// True while the paste is being read off the main thread.
+    @State private var reading = false
     @FocusState private var editorFocused: Bool
 
     var body: some View {
@@ -70,9 +72,9 @@ struct SettingsCheckSheet: View {
                         if let error {
                             Text(error).font(Typo.meta).foregroundStyle(Tok.danger).fixedSize(horizontal: false, vertical: true)
                         }
-                        Button("Compare") { compare(label: label) }
+                        Button(reading ? "Reading…" : "Compare") { compare(label: label) }
                             .buttonStyle(.primary)
-                            .disabled(paste.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            .disabled(reading || paste.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                             .accessibilityIdentifier("compareSettings")
                     }
                 }
@@ -132,12 +134,24 @@ struct SettingsCheckSheet: View {
 
     private func compare(label: String) {
         editorFocused = false
-        do {
-            let prepared = try SettingsPaste.prepare(paste, aiKey: aiKey, aiLabel: label)
-            _ = model.applyImport(prepared)
-            withAnimation { checked = true }
-        } catch {
-            self.error = "That doesn't look like a list of memories. Copy the memories from \(label)'s memory screen and paste them here."
+        error = nil
+        let text = paste, key = aiKey
+        reading = true
+        Task {
+            // Read off the main thread; a paste over the limit is refused before it's read.
+            let result = await Task.detached(priority: .userInitiated) { () -> Result<PreparedImport, ParseError> in
+                do { return .success(try SettingsPaste.prepare(text, aiKey: key, aiLabel: label)) } catch { return .failure(error) }
+            }.value
+            reading = false
+            switch result {
+            case .success(let prepared):
+                _ = model.applyImport(prepared)
+                withAnimation { checked = true }
+            case .failure(.tooLong):
+                self.error = "That paste is too long to be a list of memories (the limit is about 3.9 MB). Copy only the memories from \(label)'s memory screen."
+            case .failure:
+                self.error = "That doesn't look like a list of memories. Copy the memories from \(label)'s memory screen and paste them here."
+            }
         }
     }
 }

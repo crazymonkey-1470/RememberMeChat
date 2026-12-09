@@ -297,6 +297,8 @@ public enum ParseError: Error, Equatable, Sendable {
     case zeroFacts
     /// The AI sent back the blank template instead of facts.
     case templateOnly
+    /// Longer than `ReplyParser.maxBytes`: refused before it's read.
+    case tooLong
 }
 
 /// What reading a paste found, before cleanup.
@@ -310,9 +312,22 @@ public enum ReadResult: Sendable, Equatable {
 // MARK: - Reading a paste (phase 2, section 6.1)
 
 public enum ReplyParser {
+    /// Ten times the largest real reply in the test corpus (Fixtures/realworld/47-huge.txt, 386,476 bytes). A longer
+    /// paste is refused before it's read, so a whole chat or a stray file can't stall the app.
+    public static let maxBytes = 3_864_760
+
+    /// What to say about a paste over the limit.
+    public static func tooLongMessage(ai: String) -> String {
+        "That paste is too long to be one reply (the limit is about 3.9 MB). Copy only the code block from \(ai), not the whole chat, and paste it here."
+    }
+
+    /// True when a paste is over `maxBytes` (counted in UTF-8 bytes, which a Swift string knows without reading it).
+    public static func isTooLong(_ paste: String) -> Bool { paste.utf8.count > maxBytes }
+
     /// Reads a paste: normalize; parse each candidate with escalating repairs and detect its shape;
     /// salvage complete fact objects from a damaged reply; then try a plain list, then a refusal.
     public static func read(_ paste: String) -> ReadResult {
+        guard !isTooLong(paste) else { return .failure(.tooLong) }
         let text = normalize(paste)
         let fenced = fencedBlocks(in: text)
         let spanned = spans(in: text)

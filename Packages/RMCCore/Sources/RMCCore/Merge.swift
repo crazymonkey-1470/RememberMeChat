@@ -4,12 +4,13 @@ import Foundation
 // the same thing; groups merge into the member with the most sources (ties: shortest text, then earliest).
 
 public enum MergeError: Error, Equatable, Sendable {
-    case noJSON, broken
+    case noJSON, broken, tooLong
 
     public var message: String {
         switch self {
         case .noJSON: return "That doesn't look like the reply. Copy the whole code block and paste it here."
         case .broken: return "Part of the reply is missing or broken. Copy the whole code block again."
+        case .tooLong: return ReplyParser.tooLongMessage(ai: "the AI")
         }
     }
 }
@@ -34,6 +35,7 @@ public enum MergeParser {
     /// Reads `{"rmc_merge":"0.1","groups":[["f1","f2"]]}` leniently: fences or chatter around it, curly quotes,
     /// trailing commas, numeric IDs, and IDs written without the "f".
     public static func groups(in text: String) throws(MergeError) -> [[String]] {
+        guard !ReplyParser.isTooLong(text) else { throw .tooLong }
         let candidates = ReplyParser.candidates(in: text)
         if candidates.isEmpty { throw .noJSON }
         for candidate in candidates.reversed() {

@@ -27,8 +27,10 @@ public enum SettingsPaste {
         return out
     }
 
-    /// A settings paste ready to apply as `.settings` for the AI picked. Throws `.zeroFacts` when no line looks like a memory.
+    /// A settings paste ready to apply as `.settings` for the AI picked. Throws `.zeroFacts` when no line looks like a memory,
+    /// and `.tooLong` (before reading it) when it's over `ReplyParser.maxBytes`.
     public static func prepare(_ paste: String, aiKey: String, aiLabel: String) throws(ParseError) -> PreparedImport {
+        guard !ReplyParser.isTooLong(paste) else { throw .tooLong }
         let facts = lines(in: paste).map { RawFact(text: $0, basis: "stated", source: "saved_memory") }
         let clean = try Cleanup.clean(ParsedReply(memoryAccess: ["saved_memory"], complete: true, facts: facts, shape: .plainList))
         return PreparedImport(aiKey: aiKey, aiLabel: aiLabel, pickedKey: aiKey, pickedLabel: aiLabel, reply: clean,
