@@ -55,6 +55,8 @@ enum Typo {
     static let cardFact = Font.custom(grotesk, size: 22, relativeTo: .title3)
     /// Headline numbers in stat tiles.
     static let stat = Font.custom(grotesk, size: 28, relativeTo: .title)
+    /// Numbers inside a line of text (the map's summary).
+    static let statInline = Font.custom(grotesk, size: 22, relativeTo: .title2)
 
     static let body = Font.custom(interRegular, size: 15, relativeTo: .body)
     static let bodyMedium = Font.custom(interMedium, size: 15, relativeTo: .body)

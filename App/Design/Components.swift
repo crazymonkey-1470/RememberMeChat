@@ -365,6 +365,32 @@ struct StatRow: View {
     }
 }
 
+/// The numbers in one line of text, big and bright, with muted labels: "13 facts · 3 AIs · 4 known by more than
+/// one". It wraps like text at large sizes and takes no more room than the sentence it replaced, so the map keeps
+/// its size. VoiceOver reads `summary`.
+struct StatLine: View {
+    var stats: [Stat]
+    var summary: String
+
+    var body: some View {
+        line
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityLabel(summary)
+    }
+
+    private var line: Text {
+        var result = Text(verbatim: "")
+        for (index, stat) in stats.enumerated() {
+            let separator = Text(verbatim: index == 0 ? "" : "  ·  ").font(Typo.meta).foregroundStyle(Tok.muted)
+            let number = Text(verbatim: stat.value).font(Typo.statInline).foregroundStyle(stat.tint)
+            let label = Text(verbatim: " " + stat.label).font(Typo.meta).foregroundStyle(Tok.muted)
+            result = Text("\(result)\(separator)\(number)\(label)")
+        }
+        return result
+    }
+}
+
 /// A thin bar for how far along something is (grading, a request's deadline). Hidden from VoiceOver: the text
 /// next to it says the same.
 struct ProgressBar: View {

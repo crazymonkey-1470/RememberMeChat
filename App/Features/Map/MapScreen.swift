@@ -38,15 +38,9 @@ struct FirstRunView: View {
                     .buttonStyle(.secondary)
                     .accessibilityIdentifier("trySample")
                 // The less common ways out, quieter, so "Add your first AI" is clearly the next step.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 24) {
-                        restoreLink
-                        privacyLink
-                    }
-                    VStack(spacing: 0) {
-                        restoreLink
-                        privacyLink
-                    }
+                VStack(spacing: 0) {
+                    restoreLink
+                    privacyLink
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -120,7 +114,7 @@ struct MapHeader: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 6) {
                     Wordmark()
@@ -142,8 +136,8 @@ struct MapHeader: View {
                     .accessibilityIdentifier("yourDataButton")
                 }
             }
-            // The headline numbers as tiles; VoiceOver reads the summary line instead.
-            StatRow(stats: stats, summary: model.vault.summaryLine(filter: model.mapFilter))
+            // The headline numbers, big, in one line of text; VoiceOver reads the summary sentence.
+            StatLine(stats: stats, summary: model.vault.summaryLine(filter: model.mapFilter))
                 .accessibilityIdentifier("summaryLine")
         }
         .padding(.horizontal, 20)
