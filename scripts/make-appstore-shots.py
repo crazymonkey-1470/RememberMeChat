@@ -79,6 +79,11 @@ def compose(raw_path, caption, sub):
     top = 190 + 2 * 124 + 18 + 2 * 66 + 60  # the same for every slide, whatever the caption's length
 
     shot = Image.open(raw_path).convert("RGB")
+    # A shot taken before the app drew is one flat color under the status bar (CI run 48427635599 published a
+    # blank 01-map that way). Refuse it rather than caption it.
+    app_area = shot.crop((0, shot.height // 10, shot.width, shot.height))
+    if len(app_area.getcolors(4) or [0] * 5) < 4:
+        raise SystemExit(f"error: {raw_path} looks blank (the app hadn't drawn yet); retake it")
     height = SIZE[1] - top - 120
     width = round(shot.width * height / shot.height)
     shot = shot.resize((width, height), Image.LANCZOS)

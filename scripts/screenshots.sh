@@ -23,7 +23,13 @@ shot() { # name, then launch arguments
     echo "error: couldn't launch for $name"; fail=1; return
   fi
   sleep 4
-  if xcrun simctl io "$DEV" screenshot --type=png "$OUT/$name.png" >/dev/null 2>&1; then echo "took $name"; else echo "error: screenshot $name failed"; fail=1; fi
+  if xcrun simctl io "$DEV" screenshot --type=png "$OUT/$name.png" >/dev/null 2>&1; then echo "took $name"; else echo "error: screenshot $name failed"; fail=1; return; fi
+  # A shot taken before the app drew is one flat color and about 80 KB; every real screen is over 200 KB (CI run
+  # 48427635599 got a blank 01-map on a slow runner). Wait and take it once more.
+  if [ "$(stat -f %z "$OUT/$name.png" 2>/dev/null || echo 0)" -lt 150000 ]; then
+    sleep 6
+    xcrun simctl io "$DEV" screenshot --type=png "$OUT/$name.png" >/dev/null 2>&1 && echo "retook $name (the first looked blank)"
+  fi
 }
 if [ "${RMC_SET:-}" = "marketing" ]; then
   # The App Store set (phase 2, P5), in marketing order: sample person only.
