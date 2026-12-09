@@ -171,12 +171,14 @@ struct AddAIScreen: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Text("\(number)").font(Typo.metaMedium).foregroundStyle(Tok.onHeading)
-                    .frame(width: 22, height: 22).background(Circle().fill(Tok.heading))
+                    .frame(width: 24, height: 24).background(Circle().fill(Tok.heading))
                     .accessibilityHidden(true)
                 H2(title)
             }
             content()
         }
+        // Each step on its own card, like the rest of the app's groups (design pass).
+        .card()
     }
 
     private func copyPrompt() {
