@@ -375,13 +375,15 @@ struct CompactStatRow: View {
     var summary: String
 
     var body: some View {
-        HStack(spacing: 8) {
+        // Tight padding so "4 in common" fits on one line in a third of an iPhone 17 Pro's width (with 12 pt it
+        // wrapped and made the whole row taller). On a narrower screen or at larger text a label wraps instead.
+        HStack(spacing: 6) {
             ForEach(stats) { stat in
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(stat.value).font(Typo.statInline).foregroundStyle(stat.tint)
                     Text(stat.label).font(Typo.meta).foregroundStyle(Tok.muted).fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 9)
                 .padding(.vertical, 7)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 14).fill(Tok.raised))

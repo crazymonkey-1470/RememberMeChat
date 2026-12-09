@@ -20,7 +20,7 @@ FONTS = os.path.join(ROOT, "App", "Resources", "Fonts")
 SIZE = (1320, 2868)
 GROUND = (0x0D, 0x11, 0x17)
 HEADING = (0xF2, 0xF5, 0xF9)
-MUTED = (0x9A, 0xA4, 0xB2)
+MUTED = (0xA9, 0xB3, 0xC1)
 BORDER = (0x23, 0x2B, 0x38)
 
 # In App Store order (phase 2, P5): file name, caption, smaller line under it.
