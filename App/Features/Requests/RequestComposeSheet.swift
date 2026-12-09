@@ -87,6 +87,21 @@ struct RequestComposeSheet: View {
             name = settings.name ?? ""
             email = settings.emails[seed.aiKey] ?? ""
         }
+        // A saved draft reopens as it was saved: same id, same words. Nothing is written until the person acts.
+        if let id = seed.draftId, let draft = model.request(id) {
+            requestId = draft.id
+            createdAt = draft.createdAt
+            aiKey = draft.aiKey
+            kinds = draft.kinds
+            factKeys = Set(draft.factKeys)
+            jurisdictionId = draft.jurisdictionId
+            stateName = draft.stateName
+            countryName = draft.countryName
+            subject = draft.subject
+            letterBody = draft.body
+            stage = .preview
+            return
+        }
         factKeys = defaultFacts(for: aiKey).union(seed.factKeys)
         if seed.startAtPreview { goToPreview() }
     }
@@ -205,7 +220,7 @@ struct RequestComposeSheet: View {
 
     private func goToPreview() {
         if factKeys.isEmpty { kinds.remove(.suppress) }
-        if kinds.isEmpty { kinds = [.access, .delete] }
+        if kinds.isEmpty { kinds = [.access] }
         let keys = offeredFacts(for: aiKey).map(\.key).filter { factKeys.contains($0) }
         let letter = RequestText.letter(vault: model.vault, aiKey: aiKey, kinds: kinds, jurisdiction: jurisdiction,
                                         name: name, email: email, factKeys: keys)

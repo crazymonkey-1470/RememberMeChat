@@ -58,6 +58,19 @@ enum DemoData {
             addRequests(model)
             model.tab = .privacy
             model.privacyPath = [.requests]
+        case "request-draft":
+            // A draft the person edited and kept ("Not yet"), open on its detail screen (fix/trust 2f).
+            addRequests(model)
+            let jurisdiction = JurisdictionRegistry.shared.resolve(id: model.vault.settings.jurisdictionId ?? "us-nj")
+            let letter = RequestText.letter(vault: model.vault, aiKey: "chatgpt", kinds: [.access], jurisdiction: jurisdiction,
+                                            name: name, email: email, factKeys: [])
+            let now = Date()
+            model.vault.privacyRequests.append(PrivacyRequest(
+                id: "demo-draft", aiKey: "chatgpt", kinds: [.access], jurisdictionId: jurisdiction.chosen.id,
+                subject: letter.subject, body: letter.body + "\n\nI wrote this line myself.",
+                channel: RequestText.channel(for: "chatgpt"), createdAt: now, events: [RequestEvent(at: now, kind: .drafted)]))
+            model.tab = .privacy
+            model.privacyPath = [.requests, .request("demo-draft")]
         case "rights":
             model.tab = .privacy
             model.privacyPath = [.rights]

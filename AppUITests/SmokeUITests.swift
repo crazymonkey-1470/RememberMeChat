@@ -75,6 +75,26 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(text(app, containing: "dsar@openai.com").waitForExistence(timeout: 5))
     }
 
+    // fix/trust 2f: "Finish and send" reopens the saved draft. Before, it wrote a new letter over the person's edits
+    // and saved it as a second request.
+    @MainActor
+    func testFinishAndSendReopensTheSameDraft() {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "request-draft"])
+        let finish = app.buttons["finishAndSend"]
+        XCTAssertTrue(finish.waitForExistence(timeout: 10))
+        finish.tap()
+        let body = app.textViews["requestBody"]
+        XCTAssertTrue(body.waitForExistence(timeout: 5))
+        XCTAssertTrue((body.value as? String ?? "").contains("I wrote this line myself."), "the edit is kept")
+        app.buttons["Close"].tap()
+        let back = app.navigationBars.buttons.firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        let rows = app.buttons.matching(identifier: "requestRow")
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(rows.count, 4, "three sent requests and the one draft, not a copy of it")
+    }
+
     // 6
     @MainActor
     func testYourDataSaysNoInternetCode() {

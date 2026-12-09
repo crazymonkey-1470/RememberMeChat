@@ -78,6 +78,7 @@ struct PrivacyHome: View {
                             RequestRow(request: request, now: now)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("requestRow")
                     }
                     if requests.count > 4 {
                         NavigationLink(value: PrivacyRoute.requests) { NavRow(title: "All requests", trailing: "\(requests.count)") }
@@ -187,6 +188,7 @@ struct RequestsListView: View {
                 ForEach(requests) { request in
                     NavigationLink(value: PrivacyRoute.request(request.id)) { RequestRow(request: request, now: now) }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("requestRow")
                 }
                 Button("New request") {
                     model.sheet = .request(RequestSeed(aiKey: model.vault.importedAIs.first ?? "chatgpt"))

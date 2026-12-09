@@ -3,12 +3,22 @@ import RMCCore
 
 enum AppTab: Hashable { case map, grade, add, privacy }
 
-/// What a new privacy request starts with.
+/// What a privacy request sheet starts with. A new request only asks to see the data: deleting it is the person's own
+/// choice, unless they started from a delete action (which passes `.delete`). With `draftId`, the sheet reopens that
+/// saved draft as it was, edits and all.
 struct RequestSeed: Equatable, Hashable {
     var aiKey: String
     var factKeys: [String] = []
-    var kinds: Set<RequestKind> = [.access, .delete]
+    var kinds: Set<RequestKind> = [.access]
     var startAtPreview = false
+    var draftId: String?
+}
+
+extension RequestSeed {
+    /// "Finish and send": the same draft, at its preview.
+    init(draft: PrivacyRequest) {
+        self.init(aiKey: draft.aiKey, factKeys: draft.factKeys, kinds: draft.kinds, startAtPreview: true, draftId: draft.id)
+    }
 }
 
 enum ActiveSheet: Identifiable, Equatable {

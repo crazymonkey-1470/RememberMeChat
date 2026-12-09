@@ -66,10 +66,9 @@ struct RequestDetailView: View {
         .card()
 
         if request.sentAt == nil {
-            Button("Finish and send") {
-                model.sheet = .request(RequestSeed(aiKey: request.aiKey, factKeys: request.factKeys, kinds: request.kinds, startAtPreview: true))
-            }
-            .buttonStyle(.primary)
+            Button("Finish and send") { model.sheet = .request(RequestSeed(draft: request)) }
+                .buttonStyle(.primary)
+                .accessibilityIdentifier("finishAndSend")
         } else {
             // They replied
             Button("They replied") { showReplies = true }

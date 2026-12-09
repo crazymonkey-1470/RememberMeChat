@@ -93,4 +93,22 @@ final class TrustAppTests: XCTestCase {
         XCTAssertNil(model.deleteProblem)
         XCTAssertEqual(try files(dir), [])
     }
+
+    // MARK: 2f Requests
+
+    /// Before the fix every new request asked to delete too.
+    func testANewRequestOnlyAsksToDeleteWhenStartedFromADeleteAction() {
+        XCTAssertEqual(RequestSeed(aiKey: "chatgpt").kinds, [.access])
+        XCTAssertFalse(RequestSeed(aiKey: "chatgpt", startAtPreview: true).kinds.contains(.delete))
+    }
+
+    func testFinishAndSendSeedsTheSameDraft() {
+        let draft = PrivacyRequest(id: "draft-1", aiKey: "claude", kinds: [.access, .noTraining], jurisdictionId: "us-nj",
+                                   factKeys: ["likes green tea"], subject: "S", body: "My own words", channel: .manual,
+                                   createdAt: Date())
+        let seed = RequestSeed(draft: draft)
+        XCTAssertEqual(seed.draftId, "draft-1")
+        XCTAssertEqual(seed.kinds, [.access, .noTraining])
+        XCTAssertTrue(seed.startAtPreview)
+    }
 }
