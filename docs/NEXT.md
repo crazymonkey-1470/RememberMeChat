@@ -49,4 +49,4 @@ Ideas and fixes waiting on evidence or on a later version. Nothing here is in th
 
 **Today:** the tabs are Map, Grade, Add an AI and Privacy (Privacy appears after the first result). Profile is a sheet opened from the Map, and settings live in the Your Data sheet behind the gear on the Map.
 **Result:** four tabs: Map, Grade, Add an AI and the new tile tab (name to pick, e.g. "You"). The map gets the room the profile button and gear take now.
-**Touches:** `RootView` tabs, `MapScreen`/`MapHero`, `ProfileSheet` (becomes a page), `PrivacyScreen`, `YourDataSheet`, the UI tests that open these, and App Store screenshots 01 and 05+ (retake).
+**Touches:** `RootView` tabs, `MapScreen`/`MapHero`, `ProfileSheet` (becomes a page), `PrivacyScreen`, `YourDataSheet`, the UI tests that open these, and App Store screenshots 01, 02, 06, 07 and 08 (retake).
