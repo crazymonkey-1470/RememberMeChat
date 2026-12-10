@@ -260,8 +260,7 @@ struct ChangesPage: View {
                     CardSection(vault.label(for: change.aiKey), icon: "arrow.triangle.2.circlepath") {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(change.line).font(Typo.bodyMedium).foregroundStyle(Tok.text)
-                            MetaText(change.previousAt.map { "From \(DateText.long($0)) to \(DateText.long(change.at))" }
-                                     ?? DateText.long(change.at))
+                            MetaText(change.previousAt.map { span(from: $0, to: change.at) } ?? DateText.long(change.at))
                         }
                         .padding(.bottom, 8)
                         let added = change.added.compactMap { vault.fact(withKey: $0) }.filter { !$0.deleted }
@@ -294,5 +293,13 @@ struct ChangesPage: View {
             .padding(20)
             .padding(.bottom, 24)
         }
+    }
+
+    /// "From May 2, 2026 to June 9, 2026", or one date when both replies came the same day (it read
+    /// "From December 10, 2026 to December 10, 2026" before).
+    private func span(from: Date, to: Date) -> String {
+        Calendar.current.isDate(from, inSameDayAs: to)
+            ? "Both replies from \(DateText.long(to))"
+            : "From \(DateText.long(from)) to \(DateText.long(to))"
     }
 }
