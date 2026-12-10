@@ -12,6 +12,7 @@ enum FieldKeys {
     static let source = ["source", "where", "from"]
     static let scope = ["scope", "context"]
     static let since = ["since", "learned", "learnedon", "firstlearned", "datelearned", "when", "date", "firstseen"]
+    static let mentions = ["mentions", "mentioned", "frequency", "howoften", "timesmentioned", "occurrences", "times"]
 
     /// "Memory_Access" and "memory access" both become "memoryaccess".
     static func normalize(_ key: String) -> String {
@@ -48,7 +49,7 @@ enum FieldKeys {
 
 /// The fields of one fact.
 enum FactField: CaseIterable {
-    case text, category, basis, source, scope, since
+    case text, category, basis, source, scope, since, mentions
 
     var keys: [String] {
         switch self {
@@ -58,6 +59,7 @@ enum FactField: CaseIterable {
         case .source: return FieldKeys.source
         case .scope: return FieldKeys.scope
         case .since: return FieldKeys.since
+        case .mentions: return FieldKeys.mentions
         }
     }
 
@@ -69,6 +71,7 @@ enum FactField: CaseIterable {
         case .source: return \.source
         case .scope: return \.scope
         case .since: return \.since
+        case .mentions: return \.mentions
         }
     }
 
@@ -81,6 +84,7 @@ enum FactField: CaseIterable {
         case .source: return FieldValues.source(value) != nil
         case .scope: return FieldValues.scope(value) != nil
         case .since: return LearnedDate.parse(value) != nil
+        case .mentions: return Mentions.parse(value) != nil
         }
     }
 
@@ -97,11 +101,15 @@ enum FieldValues {
     ])
 
     static let sourceTable: [String: SourceKind] = table([
-        .saved_memory: ["saved memory", "memory", "memories", "saved memories", "persistent memory", "long term memory", "bio"],
+        .saved_memory: ["saved memory", "memory", "memories", "saved memories", "persistent memory", "long term memory", "bio",
+                        "memory summary", "summary", "saved info", "saved information", "memory file", "memory md", "memory.md"],
         .custom_instructions: ["custom instructions", "instructions", "profile", "user profile", "personalization"],
         .past_chats: ["past chats", "chat history", "conversation history", "previous conversations", "past conversations",
                       "history", "prior chats", "reference chat history"],
         .this_chat: ["this chat", "current chat", "this conversation", "current conversation", "session"],
+        .connected_apps: ["connected apps", "connected app", "connected accounts", "linked accounts", "linked apps", "apps",
+                          "google apps", "personal intelligence", "search history", "web history", "gmail", "youtube",
+                          "integrations", "connectors", "extensions"],
     ])
 
     static let categoryTable: [String: Category] = table([

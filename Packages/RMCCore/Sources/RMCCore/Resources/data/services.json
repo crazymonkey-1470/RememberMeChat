@@ -21,11 +21,11 @@
       "match": ["chat ?gpt", "openai", "\\bgpt"],
       "website": "https://chatgpt.com",
       "gist": "Memory, 30 days, opt-out",
-      "memory": "You can delete saved memories, or delete and turn off memory. Deleting a chat doesn't delete a memory made from it, and if memory is turned back on, ChatGPT can make new memories from chats still in your history. 'Don't mention this again' hides something but doesn't delete it.",
+      "memory": "You can delete saved memories, or delete and turn off memory. Deleting a chat doesn't delete a memory made from it, and if memory is turned back on, ChatGPT can make new memories from chats still in your history. 'Don't mention this again' hides something but doesn't delete it. The same screen has a memory summary about you: paste it into What AI Knows with Check its settings.",
       "theirCopy": "OpenAI says deleted chats are removed from its systems within 30 days. Logs it was ordered to keep in the New York Times lawsuit, up to September 26, 2025, are still held for that case.",
       "models": "Turning off training covers new conversations only. Temporary Chats aren't used for training and don't use or create memories.",
       "controls": {
-        "memory": "Settings › Personalization › Memory",
+        "memory": "Settings › Memory, or Settings › Personalization › Memory in older versions",
         "chats": "Delete chats from the sidebar, and check archived chats and files",
         "training": "Settings › Data controls › Improve the model for everyone (turn off), or privacy.openai.com › Do not train on my content",
         "privateMode": "Temporary Chat",
@@ -174,7 +174,7 @@
       "request": {
         "channel": "form", "portal": "https://www.meta.com/help/superintelligence/1047255454427887/",
         "steps": "Download or reset your data in Muse under Settings › Data controls. For a formal privacy request, follow the Muse Privacy Policy, which Meta's Muse privacy help page links to.",
-        "caveat": "Muse is a separate app from the Meta AI assistant in Facebook, Instagram and WhatsApp, which has its own settings."
+        "caveat": "Muse is a separate app from the Meta AI assistant in Facebook, Instagram and WhatsApp, which has its own settings. What Meta knows from Facebook and Instagram, like the interests it uses for ads, isn't in Muse's reply: see Accounts Center › Ad preferences, or Download your information."
       },
       "sources": [
         {"title": "Meta Help: How to manage your Muse data", "url": "https://www.meta.com/help/superintelligence/2225571704857152/"},

@@ -9,10 +9,13 @@ public struct CleanFact: Sendable, Equatable {
     public var source: SourceKind
     /// When the AI says it first learned it; nil when it didn't say or couldn't tell.
     public var since: LearnedDate?
+    /// How often it has come up, by the AI's account; nil when it didn't say.
+    public var mentions: Mentions?
 
-    public init(text: String, category: Category, scope: Scope, basis: Basis, source: SourceKind, since: LearnedDate? = nil) {
+    public init(text: String, category: Category, scope: Scope, basis: Basis, source: SourceKind, since: LearnedDate? = nil,
+                mentions: Mentions? = nil) {
         self.text = text; self.category = category; self.scope = scope; self.basis = basis; self.source = source
-        self.since = since
+        self.since = since; self.mentions = mentions
     }
 }
 
@@ -65,7 +68,8 @@ public enum Cleanup {
                 scope: FieldValues.scope(raw.scope) ?? .personal,
                 basis: FieldValues.basis(raw.basis) ?? .inferred,
                 source: FieldValues.source(raw.source) ?? .this_chat,
-                since: LearnedDate.parse(raw.since)))
+                since: LearnedDate.parse(raw.since),
+                mentions: Mentions.parse(raw.mentions)))
         }
         var overCap = 0
         if facts.count > maxFactsPerImport {

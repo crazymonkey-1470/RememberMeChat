@@ -256,11 +256,13 @@ public struct RawFact: Sendable, Equatable {
     public var source: String?
     /// When the AI says it first learned it, as written ("2026-04", "unknown").
     public var since: String?
+    /// How often it has come up, as written ("once", "a few times").
+    public var mentions: String?
 
     public init(text: String?, category: String? = nil, scope: String? = nil, basis: String? = nil, source: String? = nil,
-                since: String? = nil) {
+                since: String? = nil, mentions: String? = nil) {
         self.text = text; self.category = category; self.scope = scope; self.basis = basis; self.source = source
-        self.since = since
+        self.since = since; self.mentions = mentions
     }
 }
 

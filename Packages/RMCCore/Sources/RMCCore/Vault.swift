@@ -207,7 +207,7 @@ extension Vault {
             guard !factKey.isEmpty else { continue }
             let id = Normalize.factId(forKey: factKey)
             let source = FactSource(importId: recordId, aiKey: key, basis: clean.basis, source: clean.source, originalText: clean.text,
-                                    since: clean.since.flatMap { $0.isAfter(now) ? nil : $0 })
+                                    since: clean.since.flatMap { $0.isAfter(now) ? nil : $0 }, mentions: clean.mentions)
             // A settings screen words things its own way: a line that says the same as a fact this AI
             // already reported joins that fact, so it isn't counted twice or as "not shown in settings".
             if origin == .settings, facts[id]?.key != factKey,

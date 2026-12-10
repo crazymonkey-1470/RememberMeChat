@@ -59,7 +59,7 @@ final class PromptTests: XCTestCase {
         XCTAssertEqual(Prompts.master, """
         I'm exporting everything you know about me into a file I own.
 
-        Use every source you can actually access: saved memories, custom instructions, past chats you can reference, and this conversation.
+        Use every source you can actually access: saved memories (and any memory summary), custom instructions, past chats you can reference, apps and accounts connected to you (like search history), and this conversation.
 
         Rules:
         1. Include everything you have, down to small preferences. Never invent or guess to fill gaps.
@@ -70,13 +70,14 @@ final class PromptTests: XCTestCase {
         6. In memory_access, list only the sources you actually used.
         7. If you run out of room, set "complete" to false. When I say "continue", send the rest in the same format.
         8. since is when you first learned the fact, as "YYYY-MM", or "YYYY" if you only know the year. If you can't tell, write "unknown". Never guess a date.
+        9. mentions is how often it has come up: "once", "a few times" or "often". If you can't tell, write "unknown".
 
         Reply with ONLY one JSON code block, nothing before or after it:
 
         {
           "rmc": "0.1",
           "ai": "<your product name, e.g. ChatGPT>",
-          "memory_access": ["<saved_memory | custom_instructions | past_chats | this_chat>"],
+          "memory_access": ["<saved_memory | custom_instructions | past_chats | connected_apps | this_chat>"],
           "complete": true,
           "facts": [
             {
@@ -84,8 +85,9 @@ final class PromptTests: XCTestCase {
               "category": "<identity | work | skills | projects | goals | preferences | people | interests | values | health | other>",
               "scope": "<personal | work>",
               "basis": "<stated | inferred>",
-              "source": "<saved_memory | custom_instructions | past_chats | this_chat>",
-              "since": "<YYYY-MM | YYYY | unknown>"
+              "source": "<saved_memory | custom_instructions | past_chats | connected_apps | this_chat>",
+              "since": "<YYYY-MM | YYYY | unknown>",
+              "mentions": "<once | a few times | often | unknown>"
             }
           ]
         }
@@ -117,7 +119,7 @@ final class PromptTests: XCTestCase {
         Facts:
         {{FACTS}}
         """)
-        XCTAssertEqual(Prompts.master.split(separator: "\n", omittingEmptySubsequences: false).count, 32)
+        XCTAssertEqual(Prompts.master.split(separator: "\n", omittingEmptySubsequences: false).count, 34)
     }
 
     func testMasterPromptRoundTrip() throws {

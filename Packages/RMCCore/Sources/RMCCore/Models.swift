@@ -17,6 +17,8 @@ public enum Basis: String, Codable, Sendable { case stated, inferred }
 
 public enum SourceKind: String, Codable, CaseIterable, Sendable {
     case saved_memory, custom_instructions, past_chats, this_chat
+    /// Apps and accounts linked to the AI: Gemini's Google apps (Search, Gmail, YouTube), Meta's linked accounts.
+    case connected_apps
 
     /// "saved memory", "custom instructions", "past chats", "this chat".
     public var label: String { rawValue.replacingOccurrences(of: "_", with: " ") }
@@ -179,13 +181,16 @@ public struct FactSource: Codable, Sendable, Equatable {
     public var originalText: String
     /// When the AI says it first learned the fact: its own estimate, nil when it didn't say or couldn't tell.
     public var since: LearnedDate?
+    /// How often it has come up, by the AI's account.
+    public var mentions: Mentions?
 
-    public init(importId: String, aiKey: String, basis: Basis, source: SourceKind, originalText: String, since: LearnedDate? = nil) {
+    public init(importId: String, aiKey: String, basis: Basis, source: SourceKind, originalText: String, since: LearnedDate? = nil,
+                mentions: Mentions? = nil) {
         self.importId = importId; self.aiKey = aiKey; self.basis = basis; self.source = source; self.originalText = originalText
-        self.since = since
+        self.since = since; self.mentions = mentions
     }
 
-    enum CodingKeys: String, CodingKey { case importId, aiKey, basis, source, originalText, since }
+    enum CodingKeys: String, CodingKey { case importId, aiKey, basis, source, originalText, since, mentions }
 
     /// Files saved before `since` existed have none; an unreadable one is dropped rather than failing the whole file.
     public init(from decoder: Decoder) throws {
@@ -196,6 +201,50 @@ public struct FactSource: Codable, Sendable, Equatable {
         source = try c.decode(SourceKind.self, forKey: .source)
         originalText = try c.decode(String.self, forKey: .originalText)
         since = (try? c.decodeIfPresent(LearnedDate.self, forKey: .since)) ?? nil
+        mentions = (try? c.decodeIfPresent(Mentions.self, forKey: .mentions)) ?? nil
+    }
+}
+
+/// How often a fact has come up, by the AI's own account.
+public enum Mentions: String, Codable, Sendable, CaseIterable, Comparable {
+    case once, few, often
+
+    /// "once", "a few times", "often"
+    public var label: String {
+        switch self {
+        case .once: return "once"
+        case .few: return "a few times"
+        case .often: return "often"
+        }
+    }
+
+    private static let words: [String: Mentions] = [
+        "once": .once, "one time": .once, "1 time": .once, "single": .once, "one off": .once, "one-off": .once, "rarely": .once,
+        "a few times": .few, "few times": .few, "few": .few, "a few": .few, "several": .few, "several times": .few,
+        "sometimes": .few, "occasionally": .few, "twice": .few, "some": .few, "a couple of times": .few,
+        "often": .often, "frequently": .often, "many": .often, "many times": .often, "regularly": .often, "repeatedly": .often,
+        "a lot": .often, "very often": .often, "always": .often, "constantly": .often,
+    ]
+
+    /// Reads what an AI wrote: the words above, or a count (1 is once, 2 to 5 a few, more is often). Nil otherwise.
+    public static func parse(_ raw: String?) -> Mentions? {
+        guard let raw else { return nil }
+        let s = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            .replacingOccurrences(of: "_", with: " ").trimmingCharacters(in: CharacterSet(charactersIn: ".!"))
+        if let hit = words[s] { return hit }
+        if let n = Int(s.split(separator: " ").first ?? "") {
+            switch n {
+            case 1: return .once
+            case 2...5: return .few
+            case 6...: return .often
+            default: return nil
+            }
+        }
+        return nil
+    }
+
+    public static func < (a: Mentions, b: Mentions) -> Bool {
+        allCases.firstIndex(of: a)! < allCases.firstIndex(of: b)!
     }
 }
 

@@ -113,7 +113,7 @@ final class RealWorldTests: XCTestCase {
 
     func testRefusalAndTemplateMessages() {
         XCTAssertEqual(Importer.refusalMessage(aiKey: "chatgpt", aiLabel: "ChatGPT"),
-                       "ChatGPT says it doesn't have a memory of you. Turn on memory in ChatGPT (Settings › Personalization › Memory), or chat with it a little first, then try again.")
+                       "ChatGPT says it doesn't have a memory of you. Turn on memory in ChatGPT (Settings › Memory, or Settings › Personalization › Memory in older versions), or chat with it a little first, then try again.")
         XCTAssertEqual(Importer.refusalMessage(aiKey: "other:le-chat", aiLabel: "Le Chat"),
                        "Le Chat says it doesn't have a memory of you. Turn on memory in Le Chat (its settings), or chat with it a little first, then try again.")
         XCTAssertEqual(Importer.templateMessage(aiLabel: "Gemini"),

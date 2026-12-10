@@ -6,7 +6,7 @@ Test the master prompt on the real AIs, on **personal** accounts (not work ones)
 
 ## For each AI: ChatGPT, Claude, Gemini, Grok, Copilot
 1. **Check memory is on** in that AI's settings:
-   - ChatGPT: Settings › Personalization › Memory
+   - ChatGPT: Settings › Memory, or Settings › Personalization › Memory in older versions. Also paste its **memory summary** with *Check its settings*.
    - Claude: Settings › Your Claude (older layout: Settings › Memory)
    - Gemini: Settings › Personal Intelligence › Memory
    - Grok: Settings › Data Controls › Personalize Grok with your conversation history
