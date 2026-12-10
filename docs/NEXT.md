@@ -36,3 +36,7 @@ Ideas and fixes waiting on evidence or on a later version. Nothing here is in th
 4. **No guesses at all** is a result too: "Claude didn't guess anything; it only repeated what you told it."
 
 **Touches:** `Vault.gradeDeck()` (`Score.swift`), the Grade screen, the results card, the sample grading scenario, the UI tests and the App Store screenshot 03 caption ("Check every fact"). Version 1.1, together with the current-vs-old split, since both change grading and results.
+
+## Add an AI: after pasting a long reply (Andrew, Dec 10, from using the TestFlight build)
+- **A jump-to-button.** After pasting, the reply fills the screen and the "Add to map" button is far below. Show a button that scrolls straight to it (or keep it pinned at the bottom).
+- **A short notice** that reading a long reply can take a moment.
