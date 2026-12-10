@@ -76,3 +76,7 @@ Ideas and fixes waiting on evidence or on a later version. Nothing here is in th
 - **A time slider on the map:** drag it and the map fills in, month by month, as each AI learns things. The strongest one.
 - **A stacked area chart** of facts over time by category (Swift Charts, built into iOS, so no package), tap a month to see what it learned then.
 - **A results-card line** worth sharing: "Claude learned 30 things about me in 2026".
+
+## Test finding: "Open Grok" doesn't load the prompt (Andrew's test, Dec 10)
+**Why:** by design today. Only ChatGPT and Claude get the prompt in the link (`PromptLink.prefill`); Grok, Gemini and Copilot open their website and rely on the copied prompt.
+**Fix:** grok.com reads a prompt from `?q=` like ChatGPT (`https://grok.com/?q=…`), going by user reports; xAI doesn't document it. Add `"grok": "https://grok.com/?q="` to `PromptLink.prefill` and its test. If the Grok iPhone app drops it, nothing is lost: the prompt is still copied, and the help line already says "If the prompt isn't there, paste it." Check on the phone. Check Copilot (`?q=`) the same way; Gemini has no known link for it.
