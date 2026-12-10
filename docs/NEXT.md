@@ -66,3 +66,13 @@ Ideas and fixes waiting on evidence or on a later version. Nothing here is in th
 **Cause:** on import, facts from two AIs join only when their wording is the same after lowercasing and dropping punctuation (`Normalize.factKey`, used in `Vault.apply`). Real replies word the same fact differently (made-up example: "Moved to Denver in 2024" vs "Lives in Denver, Colorado"), so nothing joins and "in common" shows 0. The sample person words its shared facts identically, which is why the tests and screenshots never showed this.
 **The fix that exists today is buried:** gear › Your data › Tidy up duplicates (copy a prompt into any AI, paste its reply, Merge). Few people will find it.
 **Fix (next build):** when 2+ AIs are in and "in common" is 0 or low, show "These may say the same things in different words. Tidy up duplicates" on the map, opening that flow. Don't auto-merge by word overlap: `FactMatch` leans toward matching on purpose, and merging needs the opposite.
+
+## When it learned what: a timeline you can play (Andrew, Dec 10)
+**Idea:** show when each AI started knowing each thing about you, so people see it learn more and more over time. Interactive and fun, not a dry list.
+**The catch, said plainly:** the app only knows when *you* imported a reply. It doesn't know when the AI learned a fact. Two ways to get that:
+1. **Ask the AI.** Add an optional `since` field to the prompt (month and year, or "unknown"). Past-chat facts often carry a date; saved memories often don't. Label every date "the AI's estimate". This is a prompt change, so it waits for the real-AI tests and Andrew's OK. It shares the `when` field with the current-vs-old idea above.
+2. **The app's own history.** Each re-import is dated, so repeat users see real growth ("ChatGPT knew 40 things in March, 85 now"). Accurate, but empty on day one.
+**Visual ideas:**
+- **A time slider on the map:** drag it and the map fills in, month by month, as each AI learns things. The strongest one.
+- **A stacked area chart** of facts over time by category (Swift Charts, built into iOS, so no package), tap a month to see what it learned then.
+- **A results-card line** worth sharing: "Claude learned 30 things about me in 2026".
