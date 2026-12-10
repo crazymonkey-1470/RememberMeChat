@@ -31,10 +31,10 @@ Do these in order on your iPhone, with the TestFlight build. Each step says what
 3. **Sample person.** Tap **Try a sample person**. *"13 facts from 3 AIs · 4 known by more than one" and a "Sample person · Clear sample" bar.* Tap **Clear sample**. *Back to the first screen.*
 4. **Airplane mode on** (Control Center). Use the app for the rest of this list in airplane mode, except step 9's Mail. *Everything works offline.*
 5. **Import from one real AI.** Follow steps 1 to 5 of `REAL-AI-TEST.md` for one AI. *Review before adding lists the facts; Add puts them on the map.*
-6. **Encryption.** Map › the gear at the top right (**Your data**) › scroll to **Troubleshooting**. *"Encrypted when your iPhone is locked: Yes". If it says "No", note what Lock says.*
+6. **Encryption.** Map › the gear at the top right (**Your data**; in the newest build, **You › Settings**) › scroll to **Troubleshooting**. *"Encrypted when your iPhone is locked: Yes". If it says "No", note what Lock says.*
 7. **Face ID lock.** Your data › turn **Lock with Face ID** on. Swipe home, wait 5 seconds, open the app. *It asks for Face ID before showing anything. Open a fact, swipe home and come back: it asks again, and nothing shows behind the lock.*
 8. **App switcher cover.** With a fact open, swipe up and hold to see the app switcher. *The app's card shows the cover, not your facts.*
-9. **Email.** Turn airplane mode off for this step. Privacy › an AI › **Start a request** › Preview:
+9. **Email.** Turn airplane mode off for this step. Privacy (in the newest build, **You › Privacy**) › an AI › **Start a request** › Preview:
    - with an Apple Mail account set up: **Send email** opens the Mail sheet with the address filled in;
    - with only Gmail (or no Mail account): **Send email** opens your mail app through a `mailto:` link;
    - **Copy request** copies the letter (paste it in Notes to check).
