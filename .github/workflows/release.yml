@@ -1,0 +1,122 @@
+name: Release
+
+# Runs the release tasks named in release/request.txt (see that file) when a push changes it, or by hand.
+on:
+  push:
+    branches:
+      - claude/ios-v1-x5yw7z
+    paths:
+      - "release/request.txt"
+  workflow_dispatch:
+
+# Least privilege: nothing by default; each job asks for what it needs.
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      dns: ${{ steps.read.outputs.dns }}
+      site: ${{ steps.read.outputs.site }}
+      testflight: ${{ steps.read.outputs.testflight }}
+      asc: ${{ steps.read.outputs.asc }}
+      submit: ${{ steps.read.outputs.submit }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Read the request
+        id: read
+        run: |
+          line="$(grep -v '^#' release/request.txt | grep -v '^[[:space:]]*$' | tail -1)"
+          echo "Request: $line"
+          for task in dns site testflight asc submit; do
+            case " $line " in *" $task "*) echo "$task=yes" ;; *) echo "$task=no" ;; esac >> "$GITHUB_OUTPUT"
+          done
+
+  dns:
+    needs: plan
+    if: ${{ needs.plan.outputs.dns == 'yes' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Set the DNS records
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 scripts/cloudflare-dns.py
+
+  site:
+    needs: [plan, dns]
+    if: ${{ always() && needs.plan.outputs.site == 'yes' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/site-check.py
+
+  testflight:
+    needs: plan
+    if: ${{ needs.plan.outputs.testflight == 'yes' }}
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Archive and upload
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: bash scripts/testflight.sh
+
+  asc:
+    needs: [plan, testflight]
+    if: ${{ always() && needs.plan.outputs.asc == 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Sync the listing to App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          WAIT_FOR_BUILD: ${{ needs.plan.outputs.testflight }}
+          SUBMIT: ${{ needs.plan.outputs.submit }}
+        run: |
+          # PyJWT signs the App Store Connect token (ES256). A throwaway venv on the runner; nothing ships in the app.
+          python3 -m venv "$RUNNER_TEMP/asc" && "$RUNNER_TEMP/asc/bin/pip" install --quiet pyjwt cryptography
+          args=()
+          [ "$WAIT_FOR_BUILD" = "yes" ] && args+=(--wait-for-build)
+          [ "$SUBMIT" = "yes" ] && args+=(--submit)
+          "$RUNNER_TEMP/asc/bin/python" scripts/asc.py "${args[@]}"

@@ -6,6 +6,7 @@ Done already: GitHub Pages is on (source: GitHub Actions), its custom domain is 
 github.com › your picture › **Settings** › **Pages** › **Add a domain** › type `whataiknows.app` › **Add domain**. GitHub shows a TXT record. Add it in Cloudflare (step 2), then come back and tap **Verify**.
 
 ## 2. DNS records in Cloudflare
+With the `CLOUDFLARE_API_TOKEN` secret set, the Release workflow's `dns` task (`scripts/cloudflare-dns.py`) adds these for you, except the optional TXT record.
 Cloudflare › your domain › **DNS** › **Records** › **Add record**, once per row. Set **Proxy status** to **DNS only** (grey cloud) for all of them, so GitHub can issue the HTTPS certificate.
 
 | Type  | Name  | Content |

@@ -4,6 +4,9 @@ on:
   push:
     branches-ignore:
       - ci-results
+    # A push that only asks for release tasks (release/request.txt) runs the Release workflow, not this one.
+    paths-ignore:
+      - "release/**"
   workflow_dispatch:
     inputs:
       testflight:
