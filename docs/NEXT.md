@@ -19,3 +19,20 @@ Ideas and fixes waiting on evidence or on a later version. Nothing here is in th
 3. **When (from the AI, least reliable).** An optional `"when": "this month | this year | older | unknown"`. AIs often don't know when a memory was made, so "unknown" has to be fine, and signal 1 outranks it.
 
 **Order:** signal 1 first: it needs no prompt change and works with every reply already saved. Then signals 2–3 once the real-AI test shows what ChatGPT, Claude and Gemini can actually say about frequency and dates. The parser must keep accepting replies without the new fields. Grading would show current facts first; the results card stays the same.
+
+## Grade the guesses (Andrew's idea, Dec 10)
+**Idea:** grading should be about what the AIs *guessed*, not about what you told them. The map and the data keep everything; only grading changes.
+
+**Why it's right:** a told fact is usually right by definition, so swiping through those is slow and dull. The guesses are where the AIs are wrong and where it feels personal ("how well does it read me?"). In the sample person, all three facts graded wrong are guesses (`SamplePerson.applyGradingScenario`).
+
+**Two things the told facts still catch, so keep a short optional pass for them:**
+- **Mislabeled "told it".** The AI decides what's "stated", and it can be wrong. "Right, but I never told it" catches the creepiest case: an AI claiming you said something you never said. That fact then counts as a guess.
+- **Out of date.** Old jobs and old cities are usually things you told it. Marking them feeds Forget and the "old and one-off" list above.
+
+**Proposal:**
+1. **Round 1, "Its guesses"**: swipe only the facts any AI marked inferred: right, wrong, out of date. This is the headline score, e.g. "ChatGPT guessed 5 things about me. 3 were wrong."
+2. **Round 2, optional, "What it says you told it"**: a list, not swipes. Tap only what's wrong, out of date or "I never told it"; everything else counts as fine.
+3. **Results card**: guess accuracy, plus how many things an AI claimed you told it that you didn't. Still numbers only.
+4. **No guesses at all** is a result too: "Claude didn't guess anything; it only repeated what you told it."
+
+**Touches:** `Vault.gradeDeck()` (`Score.swift`), the Grade screen, the results card, the sample grading scenario, the UI tests and the App Store screenshot 03 caption ("Check every fact"). Version 1.1, together with the current-vs-old split, since both change grading and results.
