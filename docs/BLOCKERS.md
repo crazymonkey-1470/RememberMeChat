@@ -8,6 +8,6 @@
 
 ## Overnight audit (2026-12-07): things only you can do
 - **DNS for whataiknows.app.** The domain has Cloudflare nameservers but no A/AAAA records, so the site, the privacy URL and the support URL don't load yet. Add the records in `docs/CUSTOM-DOMAIN.md`, then tick Enforce HTTPS. Not done by Claude: it's an account action outside the repo.
-- **Organization enrollment (D-U-N-S) for Jobson Consulting Services LLC.** Nothing can go to TestFlight or the App Store until Apple approves it. Apple Developer actions were off limits tonight.
+- ~~**Organization enrollment (D-U-N-S) for Jobson Consulting Services LLC.**~~ Resolved 2026-12-10: Andrew enrolled as an individual instead, so no D-U-N-S is needed. The repo still names the LLC as the maker until Andrew decides what name to show (`docs/LAUNCH-CHECKLIST.md` step 2).
 - **Pillow wasn't installed on this Mac.** Captioning the App Store screenshots needs it, and installing packages here needs your OK. Instead, CI now installs it on the runner in a throwaway venv and captions the set (`scripts/ci.sh`). If you want it locally: `python3 -m venv /tmp/v && /tmp/v/bin/pip install pillow`.
 - **Launch time wasn't measured properly.** Running Instruments together with the Simulator stalled this 8 GB Mac for about 2.5 hours (03:55 to 06:25). `leaks` found no leaks at 07:34, but launch time needs the phone (`docs/DEVICE-TEST.md` step 18).
