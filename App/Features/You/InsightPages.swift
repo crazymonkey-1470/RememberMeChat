@@ -137,7 +137,8 @@ struct ComparePage: View {
         }
     }
 
-    private func topicLine(_ category: Category, _ comparison: Comparison) -> String {
+    // RMCCore.Category in full: in the app, a bare Category also matches the Objective-C runtime's Category type.
+    private func topicLine(_ category: RMCCore.Category, _ comparison: Comparison) -> String {
         let counts = comparison.columns.map { "\($0.label) \($0.byCategory[category] ?? 0)" }.joined(separator: ", ")
         let leader = comparison.leader(in: category).map { ". Most: \($0.label)" } ?? ""
         return "\(category.title): \(counts)\(leader)"
