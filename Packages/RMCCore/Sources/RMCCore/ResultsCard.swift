@@ -29,6 +29,7 @@ public struct ResultsCardData: Sendable, Equatable {
     public static let question = "What does yours know?"
     public static let footer = "What AI Knows · Free for iPhone · See what your AIs remember"
     public static let maxRows = 5
+    public static let maxLines = 5
 
     /// "ChatGPT thinks it knows", "My AIs think they know"; empty with nothing imported.
     public var lead: String
@@ -38,8 +39,8 @@ public struct ResultsCardData: Sendable, Equatable {
     public var tail: String
     /// "ChatGPT thinks it knows 47 things about me." or "My AIs think they know 47 things about me."
     public var headline: String { count == 0 ? "What do AIs know about me?" : "\(lead) \(count) \(tail)" }
-    /// Up to five short lines: wrong guesses, never told, not in settings, other wrong facts, out of date. Lines with
-    /// nothing to say are left out.
+    /// Up to five short lines: wrong guesses, never told, not in settings, other wrong facts, out of date, and when the
+    /// AIs gave dates, which learned the most this year. Lines with nothing to say are left out.
     public var lines: [String]
     /// One row per AI when there's more than one.
     public var rows: [Row]
@@ -87,10 +88,17 @@ public struct ResultsCardData: Sendable, Equatable {
     ///   - wrongGuessId: the wrong guess to show, when `showWrongGuess` is on; nil (or an id that isn't a wrong guess)
     ///     picks the most recently graded.
     ///   - showWrongGuess: put one wrong guess on the card. Off unless the person turns it on.
+    ///   - now: the year of "says it learned 30 things about me in 2026".
     public static func make(from vault: Vault, wrongGuessId: String? = nil, showWrongGuess: Bool = false,
-                            registry: ServiceRegistry = .shared) -> ResultsCardData {
+                            now: Date = Date(), registry: ServiceRegistry = .shared) -> ResultsCardData {
         let results = vault.results(registry: registry)
-        let (lead, tail, lines) = words(for: results)
+        let (lead, tail, graded) = words(for: results)
+        var lines = graded
+        // The timeline's line worth sharing (Dec 10), from the AIs' own dates: numbers only, like the rest of the card.
+        if results.knows > 0, lines.count < maxLines,
+           let learned = vault.learnedMostLine(year: Month(now).year, about: "me", registry: registry) {
+            lines.append(learned)
+        }
         let ais = results.perAI.filter { $0.knows > 0 }
         let rows = ais.count > 1
             ? ais.sorted { $0.knows > $1.knows }.prefix(maxRows).map { Row(aiKey: $0.aiKey, label: $0.label, knows: $0.knows) }

@@ -201,8 +201,7 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
         field.typeText("python")
-        XCTAssertTrue(app.descendants(matching: .any)["searchResults"].waitForExistence(timeout: 5))
-        XCTAssertTrue(text(app, containing: "1 found").exists)
+        XCTAssertTrue(text(app, containing: "1 found").waitForExistence(timeout: 5))
         XCTAssertTrue(text(app, containing: "Comfortable with Python").exists)
     }
 

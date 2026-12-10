@@ -100,7 +100,7 @@ struct MapContent: View {
     /// accessibility sizes it keeps its shape and the page scrolls.
     private func heroHeight(width: CGFloat, height: CGFloat, slider: Bool) -> CGFloat? {
         guard !typeSize.isAccessibilitySize, width > 0 else { return nil }
-        let usual = width * MapGeometry.height / MapGeometry.width
+        let usual: CGFloat = width * CGFloat(MapGeometry.height / MapGeometry.width)
         let others: CGFloat = 78 + 52 + 58 + 64 + (slider ? 52 : 0)
         return min(max(usual, height - others), usual * MapHero.maxStretch)
     }

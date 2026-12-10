@@ -89,7 +89,7 @@ Ideas and fixes waiting on evidence or on a later version. **Built** marks what'
 - **A stacked area chart** of facts over time by category (Swift Charts, built into iOS, so no package), tap a month to see what it learned then.
 - **A results-card line** worth sharing: "Claude learned 30 things about me in 2026".
 
-**Built:** the map's time slider (drag, or press play; "Now" includes facts with no date), and You › Timeline: a line per AI of how many things it says it knew by each month (a line chart rather than a stacked area by category, since the question is "which AI learned what when"), a readout, a table, the "learned the most" line (on the page, not on the results card yet) and "Your check-ins", the app's own record of each full reply.
+**Built:** the map's time slider (drag, or press play; "Now" includes facts with no date), and You › Timeline: a line per AI of how many things it says it knew by each month (a line chart rather than a stacked area by category, since the question is "which AI learned what when"), a readout, a table, the "learned the most" line (on the page, and on the results card when the AIs gave dates this year) and "Your check-ins", the app's own record of each full reply.
 
 ## Test finding: "Open Grok" doesn't load the prompt (Andrew's test, Dec 10)
 **Done for build 2:** Grok, Copilot and Gemini links added (DECISIONS, 17:20). Check each on the phone.

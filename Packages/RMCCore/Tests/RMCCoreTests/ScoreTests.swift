@@ -46,10 +46,12 @@ final class ScoreTests: XCTestCase {
 
     func testResultsCardIsNumbersOnlyUnlessAWrongGuessIsPicked() {
         let v = graded()
-        let card = ResultsCardData.make(from: v)
+        let card = ResultsCardData.make(from: v, now: day())
         XCTAssertEqual(card.headline, "My AIs think they know 13 things about me.")
-        // All three wrong facts are guesses (Dec 10 2026: the card leads with how many guesses were wrong).
-        XCTAssertEqual(card.lines, ["3 of their 5 guesses I checked were wrong."])
+        // All three wrong facts are guesses (Dec 10 2026: the card leads with how many guesses were wrong). The
+        // sample's AIs gave dates, so the timeline's line follows: Gemini dated 4 of its things 2026, and one of
+        // them ("Enjoys cooking on weekends") is graded wrong, so it's off the map and not counted.
+        XCTAssertEqual(card.lines, ["3 of their 5 guesses I checked were wrong.", "Gemini says it learned 3 things about me in 2026."])
         XCTAssertEqual(card.rows.map(\.label), ["ChatGPT", "Claude", "Gemini"])
         XCTAssertEqual(card.rows[0].line, "7 things")
         // No fact text by default.
@@ -68,10 +70,11 @@ final class ScoreTests: XCTestCase {
         let marketing = v.fact(text: "Works in marketing")!
         XCTAssertEqual(ResultsCardData.make(from: v, wrongGuessId: marketing.id, showWrongGuess: true).wrongGuess?.heading,
                        "ChatGPT's weirdest wrong guess")
-        // No grades: the count alone.
-        let empty = ResultsCardData.make(from: sampleVault())
+        // No grades: the count, and the learned line for this year only.
+        let empty = ResultsCardData.make(from: sampleVault(), now: day())
         XCTAssertEqual(empty.headline, "My AIs think they know 13 things about me.")
-        XCTAssertTrue(empty.lines.isEmpty)
+        XCTAssertEqual(empty.lines, ["Gemini says it learned 4 things about me in 2026."])
+        XCTAssertTrue(ResultsCardData.make(from: sampleVault(), now: date("2027-01-15")).lines.isEmpty)
         XCTAssertNil(empty.wrongGuess)
         // Nothing imported.
         XCTAssertEqual(ResultsCardData.make(from: Vault(now: day())).headline, "What do AIs know about me?")

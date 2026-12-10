@@ -152,4 +152,5 @@ The home page screenshots in `site/assets/screens/` are copied from `docs/app-st
     - `testEveryScreenNameIsAccepted` counts 26 screens.
     - Screenshots 24 to 31 are new.
     - The App Store screenshots stay as they are for build 2's review. Retake them for the build with these screens.
+  - **The results card** gets the timeline's line when the AIs gave dates this year, after the grading lines: "Gemini says it learned 3 things about me in 2026." It's numbers only, like the rest of the card, and counts only facts still on the map, so a fact graded wrong drops out. The two card expectations in `ScoreTests` now pass a fixed date and include it, and a 2027 date shows no line.
   - **Uploading build 2 after this.** The branch is now past `d2103a8`, and the release workflow used to build whatever commit changed `release/request.txt`. A request line can now name the commit to upload: `testflight at d2103a8` (`release.yml`; a name that isn't a commit stops the run before anything is built).

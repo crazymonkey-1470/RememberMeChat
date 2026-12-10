@@ -164,12 +164,13 @@ extension Vault {
     }
 
     /// "Claude says it learned 30 things about you in 2026." for the AI that learned the most that year, or nil.
-    public func learnedMostLine(year: Int, registry: ServiceRegistry = .shared) -> String? {
+    /// `person` is "me" on the results card, which is in the first person.
+    public func learnedMostLine(year: Int, about person: String = "you", registry: ServiceRegistry = .shared) -> String? {
         let counts = importedAIs.map { ai in
             (ai, visibleFacts.filter { $0.since(for: ai)?.year == year }.count)
         }.filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }
         guard let (ai, n) = counts.first else { return nil }
-        return "\(label(for: ai, registry: registry)) says it learned \(Plural.things(n)) about you in \(year)."
+        return "\(label(for: ai, registry: registry)) says it learned \(Plural.things(n)) about \(person) in \(year)."
     }
 
     /// The app's own record: each AI's count after each complete reply, oldest first.

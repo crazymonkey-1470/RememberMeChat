@@ -125,6 +125,7 @@ final class InsightsTests: XCTestCase {
         XCTAssertEqual(early.map(\.facts.count), [1], "the map as of February: one fact in one pill")
         XCTAssertEqual(v.mapGroups(facts: nil), v.mapGroups())
         XCTAssertEqual(v.learnedMostLine(year: 2026), "Claude says it learned 2 things about you in 2026.")
+        XCTAssertEqual(v.learnedMostLine(year: 2026, about: "me"), "Claude says it learned 2 things about me in 2026.")
         XCTAssertNil(v.learnedMostLine(year: 2020))
     }
 
