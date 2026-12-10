@@ -1,6 +1,8 @@
 name: Release
 
 # Runs the release tasks named in release/request.txt (see that file) when a push changes it, or by hand.
+# "at <commit>" on the request line uploads that commit to TestFlight instead of the latest one on the branch,
+# e.g. "2026-12-10 build 2: testflight at d2103a8".
 on:
   push:
     branches:
@@ -27,11 +29,13 @@ jobs:
       testflight: ${{ steps.read.outputs.testflight }}
       asc: ${{ steps.read.outputs.asc }}
       submit: ${{ steps.read.outputs.submit }}
+      ref: ${{ steps.read.outputs.ref }}
     steps:
       - name: Check out
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Read the request
         id: read
         run: |
@@ -40,6 +44,14 @@ jobs:
           for task in dns site testflight asc submit; do
             case " $line " in *" $task "*) echo "$task=yes" ;; *) echo "$task=no" ;; esac >> "$GITHUB_OUTPUT"
           done
+          # "testflight at d2103a8" uploads that commit instead of the one that changed this file, so a build can
+          # be uploaded after newer work is on the branch.
+          short="$(printf '%s\n' "$line" | grep -oE '(^| )at [0-9a-f]{7,40}( |$)' | grep -oE '[0-9a-f]{7,40}' | head -1 || true)"
+          if [ -n "$short" ]; then
+            full="$(git rev-parse --verify --quiet "$short^{commit}")" || { echo "::error::There's no commit $short"; exit 1; }
+            echo "Builds commit $full"
+            echo "ref=$full" >> "$GITHUB_OUTPUT"
+          fi
 
   dns:
     needs: plan
@@ -86,6 +98,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          ref: ${{ needs.plan.outputs.ref || github.sha }}
       - name: Archive and upload
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
