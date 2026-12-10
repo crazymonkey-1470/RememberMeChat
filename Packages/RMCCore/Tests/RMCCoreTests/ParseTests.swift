@@ -244,7 +244,9 @@ final class NamesTests: XCTestCase {
             ("ChatGPT", "chatgpt"), ("OpenAI's ChatGPT", "chatgpt"), ("GPT-5", "chatgpt"), ("Claude", "claude"),
             ("Anthropic", "claude"), ("Google Gemini", "gemini"), ("Bard", "gemini"), ("Grok", "grok"), ("xAI", "grok"),
             ("SpaceXSI", "grok"), ("Microsoft Copilot", "copilot"), ("Microsoft Copilot (GPT-based)", "copilot"),
-            ("Le Chat", "other:le-chat"),
+            ("Muse", "muse"), ("Muse from Meta", "muse"), ("Meta Muse (Muse Spark)", "muse"),
+            ("Meta AI", "other:meta-ai"), // a different Meta product, with its own settings
+            ("Museum guide bot", "other:museum-guide-bot"), ("Metabot", "other:metabot"), ("Le Chat", "other:le-chat"),
         ]
         for (name, key) in cases { XCTAssertEqual(r.match(name).key, key, name) }
         XCTAssertEqual(r.match("Le Chat").label, "Le Chat")

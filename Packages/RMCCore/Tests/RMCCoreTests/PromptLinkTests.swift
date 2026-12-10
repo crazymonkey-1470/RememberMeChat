@@ -27,14 +27,27 @@ final class PromptLinkTests: XCTestCase {
         XCTAssertFalse(raw.contains { "&=?#+ /\n".contains($0) || !$0.isASCII }, String(raw))
     }
 
+    func testGrokCopilotAndGeminiTryTheLinkToo() throws {
+        let hosts = ["grok": "grok.com", "copilot": "copilot.microsoft.com", "gemini": "gemini.google.com"]
+        for (key, host) in hosts {
+            let url = try XCTUnwrap(PromptLink.url(for: key, website: "https://example.com"), key)
+            XCTAssertEqual(url.host, host, key)
+            XCTAssertEqual(query(url), Prompts.master, key)
+            XCTAssertTrue(PromptLink.fillsPrompt(key), key)
+        }
+        XCTAssertEqual(try XCTUnwrap(PromptLink.url(for: "gemini", website: "")).path, "/app")
+    }
+
     func testOtherAIsOpenTheirWebsite() {
-        XCTAssertEqual(PromptLink.url(for: "gemini", website: "https://gemini.google.com"), URL(string: "https://gemini.google.com"))
-        XCTAssertFalse(PromptLink.fillsPrompt("gemini"))
+        XCTAssertEqual(PromptLink.url(for: "someai", website: "https://some.ai"), URL(string: "https://some.ai"))
+        XCTAssertFalse(PromptLink.fillsPrompt("someai"))
         XCTAssertNil(PromptLink.url(for: "other", website: ""))
     }
 
     func testTheLinkIsAReasonableLength() throws {
-        let url = try XCTUnwrap(PromptLink.url(for: "claude", website: ""))
-        XCTAssertLessThan(url.absoluteString.count, 8_000, "Long links can be cut off by apps and browsers")
+        for key in PromptLink.prefill.keys {
+            let url = try XCTUnwrap(PromptLink.url(for: key, website: ""), key)
+            XCTAssertLessThan(url.absoluteString.count, 8_000, "\(key): long links can be cut off by apps and browsers")
+        }
     }
 }

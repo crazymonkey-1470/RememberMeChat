@@ -209,3 +209,22 @@ Andrew checked these against the statutes and sent the figures in the Dec 9 brie
 | Utah: deadline 45 days, extendable by 45 | https://le.utah.gov/xcode/Title13/Chapter61/13-61-S203.html | Andrew, Dec 9 | confirmed |
 | Utah: no appeal | https://le.utah.gov/xcode/Title13/Chapter61/13-61-S203.html | Andrew, Dec 9 | confirmed |
 | Utah: rights; complaints to the Division of Consumer Protection | https://le.utah.gov/xcode/Title13/Chapter61/13-61-S203.html | not loaded from this session | couldn't check (AUDIT-LAWYER-LIST item 3) |
+
+## Muse (Meta), added 2026-12-10
+Source host: `www.meta.com` (help pages under /help/superintelligence/), `about.fb.com`. The pages themselves didn't load from this session (DNS), so each claim was checked against **search-result summaries quoting Meta's own help pages**, limited to Meta's domains. That's weaker than reading the page: "partly confirmed" until the Source check workflow or a person reads them.
+
+| Claim | Source | Evidence | Result |
+|---|---|---|---|
+| Memory lives in Memory.md; Assistant icon › Identity › Memory to edit or delete entries | https://www.meta.com/help/superintelligence/995796179982326/ | summary: "Tap the Assistant icon, then Identity, then Memory" | partly confirmed |
+| You can ask Muse to forget a topic | https://www.meta.com/help/superintelligence/2225571704857152/ | summary: ask Muse to forget a topic or set of interactions | partly confirmed |
+| Muse may still remember things it learned from content you deleted | https://www.meta.com/help/superintelligence/2225571704857152/ | quoted: "Muse may still remember information that it learnt from what you deleted" | partly confirmed |
+| No switch to turn memory off | Meta help pages (none describe one) | third-party guides citing WIRED; Meta's pages describe none | partly confirmed (absence) |
+| Reset in Settings › Data controls permanently deletes all Muse data: chat history, files, active tasks | https://www.meta.com/help/superintelligence/2225571704857152/ | summary quotes "permanently deletes all information, chat history, files, and active tasks" | partly confirmed |
+| Muse keeps backups; Meta doesn't say for how long | https://www.meta.com/help/superintelligence/1047255454427887/ | summary: deleted content may persist in backups; no period given | partly confirmed |
+| Muse chats aren't shared with Meta's advertising systems | https://www.meta.com/help/superintelligence/1047255454427887/ | summary of Meta's statement | partly confirmed |
+| Improving AI at Meta is on when you start; off means interactions aren't used for future development | https://www.meta.com/help/superintelligence/2225571704857152/ | quoted: "This setting is on when you first use Muse" | partly confirmed |
+| Download: Settings › Data controls › download option | https://www.meta.com/help/superintelligence/2225571704857152/ | summary: "Go to Settings, then Data controls, then tap the download option" | partly confirmed |
+| Muse and the Meta AI app are separate products | https://www.meta.com/help/ai-glasses/1391796469223757/ | summary: "Muse and Meta AI apps are separate products" | partly confirmed |
+| App Store listing "Muse from Meta" by Meta Platforms, Inc. | https://apps.apple.com/us/app/muse-from-meta/id6760173601 | search result title and summary | partly confirmed |
+| Request: no Meta privacy request form for Muse was found; the entry points to Meta's Muse privacy help page and the Muse Privacy Policy it links to | https://www.meta.com/help/superintelligence/1047255454427887/ | summary: help pages refer to a "Muse Privacy Policy" | partly confirmed |
+| Prompt link: none known for Muse, so "Open Muse" opens its App Store page and the prompt is pasted | n/a | no source found | n/a |

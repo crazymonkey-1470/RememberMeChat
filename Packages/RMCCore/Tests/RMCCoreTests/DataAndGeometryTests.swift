@@ -19,7 +19,7 @@ final class DataFileTests: XCTestCase {
     func testServicesFile() throws {
         let reg = ServiceRegistry.shared
         XCTAssertEqual(reg.lastVerified, "2026-12-05")
-        XCTAssertEqual(reg.known.map(\.key), ["chatgpt", "claude", "gemini", "grok", "copilot"])
+        XCTAssertEqual(reg.known.map(\.key), ["chatgpt", "claude", "gemini", "grok", "copilot", "muse"])
         for s in reg.services {
             XCTAssertTrue(s.sources.contains { $0.url.hasPrefix("https://") }, s.key)
             XCTAssertNotNil(s.color.range(of: "^#[0-9A-Fa-f]{6}$", options: .regularExpression), s.key)

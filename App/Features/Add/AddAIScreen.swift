@@ -19,7 +19,7 @@ struct AddAIScreen: View {
     @State private var reading = false
     @FocusState private var editorFocused: Bool
 
-    private let choices = ["chatgpt", "claude", "gemini", "grok", "copilot", "other"]
+    private let choices = ["chatgpt", "claude", "gemini", "grok", "copilot", "muse", "other"]
 
     private var pickedKey: String { picked ?? defaultKey }
 
@@ -238,7 +238,7 @@ struct AddAIScreen: View {
         }
     }
 
-    /// Step 2's helper. "Open ChatGPT" copies the prompt too, and for ChatGPT and Claude the link carries it.
+    /// Step 2's helper. "Open ChatGPT" copies the prompt too, and for the AIs in `PromptLink.prefill` the link carries it.
     private var openHelp: String {
         let account = "Use a personal account, not a work one."
         if pickedKey == "other" { return "Open a new chat in \(aiLabel), paste it, and send. \(account)" }

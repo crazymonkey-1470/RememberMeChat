@@ -63,10 +63,16 @@ public enum SamplePerson {
 /// copies the prompt as well, so it can be pasted if the AI's app ignores the link's prompt. Opening a link is the
 /// system's job: What AI Knows itself still sends nothing.
 public enum PromptLink {
-    /// Links known to take a prompt on the web. Whether each AI's iPhone app keeps it needs a device test (DEVICE-TEST).
+    /// Links that may carry a prompt. ChatGPT and Claude worked on Andrew's iPhone (Dec 10). Grok's is known from user
+    /// reports; Copilot's was reported broken in late 2025; Gemini has no documented one. None of the three is documented
+    /// by its company, so each needs a device test (DEVICE-TEST). Where a link drops the prompt, nothing is lost: the
+    /// prompt is copied too, and the help line says to paste it.
     static let prefill: [String: String] = [
         "chatgpt": "https://chatgpt.com/?q=",
         "claude": "https://claude.ai/new?q=",
+        "grok": "https://grok.com/?q=",
+        "copilot": "https://copilot.microsoft.com/?q=",
+        "gemini": "https://gemini.google.com/app?q=",
     ]
 
     /// RFC 3986 unreserved characters; everything else is percent-encoded (ASCII only, so it's the same on every platform).

@@ -52,6 +52,7 @@ Ideas and fixes waiting on evidence or on a later version. Nothing here is in th
 **Touches:** `RootView` tabs, `MapScreen`/`MapHero`, `ProfileSheet` (becomes a page), `PrivacyScreen`, `YourDataSheet`, the UI tests that open these, and App Store screenshots 01, 02, 06, 07 and 08 (retake).
 
 ## Add Meta AI (Andrew, Dec 10)
+**Update Dec 10:** Andrew meant **Muse**, Meta's personal agent app (not the Meta AI assistant), and it's now in build 2 as a sixth AI (DECISIONS, 17:20). The Meta AI assistant below is still not in the app.
 **Idea:** add Meta's assistant as a sixth AI. Meta AI runs on Meta's own Muse Spark model (out April 2026) in the Meta AI app, on meta.ai, and inside WhatsApp, Instagram, Facebook and Messenger.
 **Name it "Meta AI"**, not "Muse": the app lists products (ChatGPT, Claude, Gemini, Grok, Copilot), not models. Plain text only, no logo.
 **Today:** a Meta AI reply can still be added under "Other".
@@ -78,5 +79,10 @@ Ideas and fixes waiting on evidence or on a later version. Nothing here is in th
 - **A results-card line** worth sharing: "Claude learned 30 things about me in 2026".
 
 ## Test finding: "Open Grok" doesn't load the prompt (Andrew's test, Dec 10)
+**Done for build 2:** Grok, Copilot and Gemini links added (DECISIONS, 17:20). Check each on the phone.
 **Why:** by design today. Only ChatGPT and Claude get the prompt in the link (`PromptLink.prefill`); Grok, Gemini and Copilot open their website and rely on the copied prompt.
 **Fix:** grok.com reads a prompt from `?q=` like ChatGPT (`https://grok.com/?q=…`), going by user reports; xAI doesn't document it. Add `"grok": "https://grok.com/?q="` to `PromptLink.prefill` and its test. If the Grok iPhone app drops it, nothing is lost: the prompt is still copied, and the help line already says "If the prompt isn't there, paste it." Check on the phone. Check Copilot (`?q=`) the same way; Gemini has no known link for it.
+
+## Test finding: Grok gave 42 facts, Gemini 2 (Andrew's real test, Dec 10)
+- **Grok** looks things up in past chats when asked, rather than keeping one full list, so one reply returns a slice. Asking topic by topic gets more. Idea: a "Get more" follow-up prompt in the app that asks for the full list again plus what it missed, by topic (a full list replaces the last import, which is what we want).
+- **Gemini's** saved memory is small; what it knows from Google Search, Gmail and YouTube comes through Personal Intelligence › Connected apps, which the prompt never asks about. Idea: name "connected apps" in the prompt with a new source value (Meta's linked Facebook and Instagram accounts would use it too). Prompt change: needs Andrew's OK.

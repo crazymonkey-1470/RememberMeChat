@@ -22,7 +22,7 @@ It's free, with no ads and no tracking.
 
 ## How to import from an AI
 1. In What AI Knows, tap **Add an AI** and pick the AI.
-2. Tap **Open** and the AI's name (for example **Open ChatGPT**). It copies the prompt and opens the AI. For ChatGPT and Claude, the new chat starts with the prompt in it; otherwise start a new chat and paste it. Send it. (Or tap **Copy the prompt** and paste it anywhere.)
+2. Tap **Open** and the AI's name (for example **Open ChatGPT**). It copies the prompt and opens the AI. For ChatGPT and Claude, the new chat starts with the prompt in it, and Grok, Copilot and Gemini may do the same; if the prompt isn't there, paste it. Send it. (Or tap **Copy the prompt** and paste it anywhere.)
 3. Copy the whole reply. If it stops early and says there's more, type `continue` in that chat and copy the next reply too. Or select the reply's text › **Share** › **What AI Knows**, then open What AI Knows (not the AI's share-link button: that makes the chat public).
 4. Back in What AI Knows, paste the reply and tap **Add to my map**.
 5. On **Review before adding**, untick anything wrong, then tap **Add**.

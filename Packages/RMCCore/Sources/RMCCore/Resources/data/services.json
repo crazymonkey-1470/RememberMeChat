@@ -2,7 +2,7 @@
   "schema": 1,
   "lastVerified": "2026-12-05",
   "note": "Plain-language summaries of each company's published pages on the date above. Menus and policies change, so the app always shows the date and the sources.",
-  "matchOrder": ["copilot", "grok", "claude", "gemini", "chatgpt"],
+  "matchOrder": ["muse", "copilot", "grok", "claude", "gemini", "chatgpt"],
   "general": {
     "layers": [
       {"title": "Its memory", "text": "The notes an AI keeps about you. You can delete them, but they can come back from old chats, so delete those too."},
@@ -154,6 +154,33 @@
         {"title": "Microsoft: Conversation history in Microsoft Copilot", "url": "https://support.microsoft.com/microsoft-copilot/conversation-history-in-microsoft-copilot"},
         {"title": "Microsoft: Privacy support and requests", "url": "https://www.microsoft.com/privacy/privacy-support-requests"},
         {"title": "Microsoft Learn: Copilot personalization and memory (work)", "url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-personalization-memory"}
+      ]
+    },
+    {
+      "key": "muse", "label": "Muse", "company": "Meta", "color": "#F27BC4",
+      "match": ["\\bmuse\\b"],
+      "website": "https://apps.apple.com/app/muse-from-meta/id6760173601",
+      "gist": "Memory file, reset to delete, opt-out",
+      "memory": "Muse keeps what it learns about you in a memory file (Memory.md). Tap the Assistant icon › Identity › Memory to edit or delete entries, or ask Muse to forget a topic. Meta says Muse may still remember things it learned from content you deleted, and its help pages describe no switch that turns memory off.",
+      "theirCopy": "Reset, in Settings › Data controls, permanently deletes all your Muse data: chat history, files and active tasks. Deleting single messages or side chats doesn't erase what Muse learned from them. Muse keeps backups, and Meta doesn't say for how long. Meta says Muse chats aren't shared with its advertising systems.",
+      "models": "Using your chats to improve AI at Meta is on when you start. Turning it off in Settings › Data controls means your chats won't be used for future development; it doesn't remove what's already been used.",
+      "controls": {
+        "memory": "Assistant icon › Identity › Memory",
+        "chats": "Delete messages or side chats one by one, or Settings › Data controls › Reset to delete everything",
+        "training": "Settings › Data controls › the setting for improving AI at Meta (turn off)",
+        "privateMode": null,
+        "export": "Settings › Data controls › download your Muse data"
+      },
+      "request": {
+        "channel": "form", "portal": "https://www.meta.com/help/superintelligence/1047255454427887/",
+        "steps": "Download or reset your data in Muse under Settings › Data controls. For a formal privacy request, follow the Muse Privacy Policy, which Meta's Muse privacy help page links to.",
+        "caveat": "Muse is a separate app from the Meta AI assistant in Facebook, Instagram and WhatsApp, which has its own settings."
+      },
+      "sources": [
+        {"title": "Meta Help: How to manage your Muse data", "url": "https://www.meta.com/help/superintelligence/2225571704857152/"},
+        {"title": "Meta Help: How to customize Muse's personality and memories", "url": "https://www.meta.com/help/superintelligence/995796179982326/"},
+        {"title": "Meta Help: How Muse handles your privacy, safety and security", "url": "https://www.meta.com/help/superintelligence/1047255454427887/"},
+        {"title": "Meta: Introducing Muse (September 2026)", "url": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/"}
       ]
     },
     {
