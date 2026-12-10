@@ -38,5 +38,5 @@ Then check each fact (right, wrong, out of date, or right but you don't remember
 - [Privacy policy](privacy/)
 
 // 06 who
-## Made by Jobson Consulting Services LLC
-What AI Knows is made by Jobson Consulting Services LLC. Questions: [support@whataiknows.app](mailto:support@whataiknows.app). The source code is public on [GitHub](https://github.com/crazymonkey-1470/RememberMeChat).
+## Who makes it
+What AI Knows is made by one independent developer. Questions: [support@whataiknows.app](mailto:support@whataiknows.app). The source code is public on [GitHub](https://github.com/crazymonkey-1470/RememberMeChat).

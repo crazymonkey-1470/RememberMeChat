@@ -63,4 +63,4 @@ docs/                brief, decisions, blockers, privacy policy, App Store notes
 - Menus and policies change. Re-check both files before each release.
 
 ## License
-MIT, © 2026 Jobson Consulting Services LLC. See [LICENSE](LICENSE). Fonts (Inter, Space Grotesk) are under the SIL Open Font License; see `App/Resources/Fonts/OFL.txt`.
+MIT, © 2026 The What AI Knows authors. See [LICENSE](LICENSE). Fonts (Inter, Space Grotesk) are under the SIL Open Font License; see `App/Resources/Fonts/OFL.txt`.

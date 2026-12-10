@@ -9,7 +9,7 @@ enum AppInfo {
     static let privacyPolicyURL = URL(string: "https://whataiknows.app/privacy/")!
     static let supportURL = URL(string: "https://whataiknows.app/support/")!
     static let supportEmail = "support@whataiknows.app"
-    static let copyright = "© 2026 Jobson Consulting Services LLC"
+    static let copyright = "© 2026 The What AI Knows authors"
 
     /// "Not affiliated with OpenAI, Anthropic, … or Microsoft.", from the company names in services.json.
     static var notAffiliated: String {

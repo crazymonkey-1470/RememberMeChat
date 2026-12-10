@@ -8,4 +8,4 @@ You can also share a reply from an AI app: Share › What AI Knows. The app open
 
 'Open ChatGPT' (and the other AIs) on the Add screen copies the prompt and opens that AI's own app or website; What AI Knows itself sends nothing.
 
-The app is submitted by Jobson Consulting Services LLC, the organization that publishes it and answers support (support@whataiknows.app).
+The app is published by one independent developer from this individual developer account. The developer also answers support (support@whataiknows.app).

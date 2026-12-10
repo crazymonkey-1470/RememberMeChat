@@ -42,4 +42,4 @@ Email [support@whataiknows.app](mailto:support@whataiknows.app). Don't send a re
 Or open an issue on [GitHub](https://github.com/crazymonkey-1470/RememberMeChat/issues). Don't paste a real AI reply or anything about yourself into an issue: issues are public. If a company fact on this site is out of date, use the "Report an outdated fact" link on that AI's page.
 
 ## Who makes What AI Knows
-What AI Knows is made by Jobson Consulting Services LLC. Contact: [support@whataiknows.app](mailto:support@whataiknows.app).
+What AI Knows is made by one independent developer. Contact: [support@whataiknows.app](mailto:support@whataiknows.app).

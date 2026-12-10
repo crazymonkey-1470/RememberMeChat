@@ -1,6 +1,6 @@
 # What AI Knows privacy policy
 
-*Effective date: December 6, 2026. Operator: Jobson Consulting Services LLC. Contact: support@whataiknows.app*
+*Effective date: December 10, 2026. Operator: the independent developer who publishes What AI Knows, named as the seller on its App Store page. Contact: support@whataiknows.app*
 
 ## The short version
 What AI Knows collects nothing. We never see your data.
@@ -39,10 +39,10 @@ Deleting your data in What AI Knows doesn't delete anything an AI company keeps.
 The app isn't directed at children and collects nothing from anyone.
 
 ## Changes
-If this policy changes, the new version will be posted in the repo with a new date.
+If this policy changes, the new version will be posted in the repo with a new date. December 10, 2026: the app is now published by an independent developer instead of Jobson Consulting Services LLC. Nothing about your data changed.
 
 ## Who we are
-What AI Knows is made by Jobson Consulting Services LLC ("we" in this policy). Website: https://whataiknows.app
+What AI Knows is made by one independent developer, named as the seller on its App Store page ("we" in this policy). Website: https://whataiknows.app
 
 ## Contact
 Email support@whataiknows.app. You can also open an issue on the GitHub repo (https://github.com/crazymonkey-1470/RememberMeChat/issues), but issues are public, so don't include anything about yourself.
