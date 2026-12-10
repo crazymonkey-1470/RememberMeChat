@@ -1,0 +1,21 @@
+# Next: after launch
+
+Ideas and fixes waiting on evidence or on a later version. Nothing here is in the app yet. Andrew's real-AI test (`REAL-AI-TEST.md`) decides most of the prompt items, and the master prompt stays as it is until that test is in.
+
+## Prompt and parser
+- **ChatGPT's memory summary.** ChatGPT shows a written summary about you under Settings › Memory (Andrew, Dec 10). The master prompt asks for "saved memories, custom instructions, past chats you can reference, and this conversation" but never names the summary, so ChatGPT may leave it out. In the real-AI test, compare the summary with what was imported. If it's missing, name it in the prompt.
+- **A "memory summary" source is mislabeled.** `FieldValues.sourceTable` (`Mapping.swift`) doesn't know "memory summary" or "summary", so such a fact falls back to "this chat". Map them to saved memory. Two lines; goes in the next build either way.
+- **Pasting the summary into Check settings.** `SettingsPaste.lines` takes one memory per line, so a summary written as paragraphs comes in as a few long items. Split it into sentences.
+- **The ChatGPT page's path.** `services.json` says Settings › Personalization › Memory; Andrew sees Settings › Memory. Check it in the facts review and update it, with what the summary screen lets you do (edit, delete).
+
+## Current picture vs. old one-offs (Andrew's idea, Dec 10)
+**Problem:** an AI's memory mixes lasting facts ("works in marketing") with one-off details from months ago ("asked about a lasagna recipe once"). The map shows them all alike, so it feels random rather than personal.
+
+**Don't hide the old ones.** The forgotten, months-old detail an AI still keeps is often exactly what someone wants to find and delete. Split the map in two instead: **"Who it thinks you are"** (lasting and recent facts) first, and **"Old and one-off things it still keeps"** as a cleanup list, with Forget one tap away.
+
+**Three signals, strongest first:**
+1. **The app's own dates (reliable, no prompt change).** Every import is dated. A fact an AI reports again in a later import is current; one it stops reporting has faded. The forget tracker already compares imports ("came back"). Extend that to a "last reported" date per fact. Also count the user's "Out of date" grades.
+2. **How often it came up (from the AI).** Add an optional field to the prompt, e.g. `"mentions": "once | a few times | often"`. One mention plus old means a one-off.
+3. **When (from the AI, least reliable).** An optional `"when": "this month | this year | older | unknown"`. AIs often don't know when a memory was made, so "unknown" has to be fine, and signal 1 outranks it.
+
+**Order:** signal 1 first: it needs no prompt change and works with every reply already saved. Then signals 2–3 once the real-AI test shows what ChatGPT, Claude and Gemini can actually say about frequency and dates. The parser must keep accepting replies without the new fields. Grading would show current facts first; the results card stays the same.
