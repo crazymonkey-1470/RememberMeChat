@@ -50,3 +50,9 @@ Ideas and fixes waiting on evidence or on a later version. Nothing here is in th
 **Today:** the tabs are Map, Grade, Add an AI and Privacy (Privacy appears after the first result). Profile is a sheet opened from the Map, and settings live in the Your Data sheet behind the gear on the Map.
 **Result:** four tabs: Map, Grade, Add an AI and the new tile tab (name to pick, e.g. "You"). The map gets the room the profile button and gear take now.
 **Touches:** `RootView` tabs, `MapScreen`/`MapHero`, `ProfileSheet` (becomes a page), `PrivacyScreen`, `YourDataSheet`, the UI tests that open these, and App Store screenshots 01, 02, 06, 07 and 08 (retake).
+
+## Add Meta AI (Andrew, Dec 10)
+**Idea:** add Meta's assistant as a sixth AI. Meta AI runs on Meta's own Muse Spark model (out April 2026) in the Meta AI app, on meta.ai, and inside WhatsApp, Instagram, Facebook and Messenger.
+**Name it "Meta AI"**, not "Muse": the app lists products (ChatGPT, Claude, Gemini, Grok, Copilot), not models. Plain text only, no logo.
+**Today:** a Meta AI reply can still be added under "Other".
+**Work:** mostly data. Add a `meta` entry to `services.json` (memory and settings path, what it keeps, deletion and training pages, sources, color, `matchOrder`), add it to the choices in `AddAIScreen.swift`, and let the weekly source check watch its pages. Before writing anything, check Meta's own help pages for where memory lives and how to delete it, as was done for the other five.
