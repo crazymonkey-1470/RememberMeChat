@@ -1,0 +1,8 @@
+# Release requests. Each push that changes this file runs .github/workflows/release.yml with the tasks named
+# on the last line that isn't a comment. Results are in that run's job logs.
+#   dns         Cloudflare DNS records for whataiknows.app (secret CLOUDFLARE_API_TOKEN)
+#   site        check that the site, privacy and support pages answer over HTTPS, and GitHub Pages' state
+#   testflight  archive and upload a build to App Store Connect (secrets ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID)
+#   asc         sync the listing (docs/app-store/) and screenshots (docs/app-store-screenshots/) to App Store Connect
+#   submit      submit the version for App Review. Only with Andrew's go-ahead.
+2026-12-10 setup: site
