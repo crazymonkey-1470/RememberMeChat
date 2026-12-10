@@ -86,3 +86,8 @@ Ideas and fixes waiting on evidence or on a later version. Nothing here is in th
 ## Test finding: Grok gave 42 facts, Gemini 2 (Andrew's real test, Dec 10)
 - **Grok** looks things up in past chats when asked, rather than keeping one full list, so one reply returns a slice. Asking topic by topic gets more. Idea: a "Get more" follow-up prompt in the app that asks for the full list again plus what it missed, by topic (a full list replaces the last import, which is what we want).
 - **Gemini's** saved memory is small; what it knows from Google Search, Gmail and YouTube comes through Personal Intelligence › Connected apps, which the prompt never asks about. Idea: name "connected apps" in the prompt with a new source value (Meta's linked Facebook and Instagram accounts would use it too). Prompt change: needs Andrew's OK.
+
+## Grade: a bigger card to swipe (Andrew, Dec 10, from the TestFlight build)
+**Idea:** make the grading card bigger so swiping right (yes) and left (no) is easier.
+**Today:** the card area is at least 260 pt tall (`GradeScreen`, `.frame(minHeight: 260)`), and a swipe counts after 70 pt.
+**Proposal:** let the card take most of the free height on the screen, so the whole middle of the screen is the thing you swipe. Tint it green or red with "Yes" or "No" as it moves, so you can see which way it will go before you let go. Keep the buttons and VoiceOver actions as they are. Retake App Store screenshot 03.
