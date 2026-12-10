@@ -254,9 +254,13 @@ public struct RawFact: Sendable, Equatable {
     public var scope: String?
     public var basis: String?
     public var source: String?
+    /// When the AI says it first learned it, as written ("2026-04", "unknown").
+    public var since: String?
 
-    public init(text: String?, category: String? = nil, scope: String? = nil, basis: String? = nil, source: String? = nil) {
+    public init(text: String?, category: String? = nil, scope: String? = nil, basis: String? = nil, source: String? = nil,
+                since: String? = nil) {
         self.text = text; self.category = category; self.scope = scope; self.basis = basis; self.source = source
+        self.since = since
     }
 }
 

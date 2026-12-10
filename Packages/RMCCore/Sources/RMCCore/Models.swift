@@ -161,6 +161,14 @@ public struct Fact: Codable, Sendable, Equatable, Identifiable {
 
     /// True when every source says the AI guessed it (and there is at least one source).
     public var allInferred: Bool { !sources.isEmpty && sources.allSatisfy { $0.basis == .inferred } }
+
+    /// The earliest date `aiKey` gives for learning this, or nil if it gave none.
+    public func since(for aiKey: String) -> LearnedDate? {
+        sources.filter { $0.aiKey == aiKey }.compactMap(\.since).min()
+    }
+
+    /// The earliest date any AI gives for learning this.
+    public var earliestSince: LearnedDate? { sources.compactMap(\.since).min() }
 }
 
 public struct FactSource: Codable, Sendable, Equatable {
@@ -169,9 +177,106 @@ public struct FactSource: Codable, Sendable, Equatable {
     public var basis: Basis
     public var source: SourceKind
     public var originalText: String
+    /// When the AI says it first learned the fact: its own estimate, nil when it didn't say or couldn't tell.
+    public var since: LearnedDate?
 
-    public init(importId: String, aiKey: String, basis: Basis, source: SourceKind, originalText: String) {
+    public init(importId: String, aiKey: String, basis: Basis, source: SourceKind, originalText: String, since: LearnedDate? = nil) {
         self.importId = importId; self.aiKey = aiKey; self.basis = basis; self.source = source; self.originalText = originalText
+        self.since = since
+    }
+
+    enum CodingKeys: String, CodingKey { case importId, aiKey, basis, source, originalText, since }
+
+    /// Files saved before `since` existed have none; an unreadable one is dropped rather than failing the whole file.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        importId = try c.decode(String.self, forKey: .importId)
+        aiKey = try c.decode(String.self, forKey: .aiKey)
+        basis = try c.decode(Basis.self, forKey: .basis)
+        source = try c.decode(SourceKind.self, forKey: .source)
+        originalText = try c.decode(String.self, forKey: .originalText)
+        since = (try? c.decodeIfPresent(LearnedDate.self, forKey: .since)) ?? nil
+    }
+}
+
+/// A month, or only a year, that an AI gives for when it first learned a fact ("2026-04" or "2026"). Saved as that text.
+public struct LearnedDate: Codable, Sendable, Hashable, Comparable {
+    public var year: Int
+    /// 1 to 12, or nil when only the year is known.
+    public var month: Int?
+
+    public init?(year: Int, month: Int? = nil) {
+        guard LearnedDate.years.contains(year), month.map({ (1...12).contains($0) }) ?? true else { return nil }
+        self.year = year; self.month = month
+    }
+
+    /// Years taken as real. Anything outside is a typo or a made-up date.
+    static let years = 2000...2100
+
+    private static let monthNames = ["january", "february", "march", "april", "may", "june", "july", "august", "september",
+                                     "october", "november", "december"]
+
+    /// Reads what an AI wrote, leniently: "2026-04", "2026-04-15", "2026/4", "04/2026", "Apr 2026", "April, 2026",
+    /// "2026", "early 2026" (the year). Nil for "unknown", blanks, the template's placeholder and anything else.
+    public static func parse(_ raw: String?) -> LearnedDate? {
+        guard let raw else { return nil }
+        let s = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !s.isEmpty, s.count <= 40, !s.contains("<") else { return nil }
+        let tokens = s.split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        var year: Int?, month: Int?, numbers: [Int] = []
+        for token in tokens {
+            if let n = Int(token), token.count <= 4 {
+                if token.count == 4 { if year == nil { year = n } else { return nil } } else { numbers.append(n) }
+            } else if token.count >= 3, let i = monthNames.firstIndex(where: { $0.hasPrefix(token) }) {
+                if month != nil { return nil }
+                month = i + 1
+            } else if token.allSatisfy(\.isNumber) {
+                return nil
+            }
+        }
+        guard let year else { return nil }
+        // "2026-04" and "2026-04-15": the first number after the year is the month. "04/2026": the number before it.
+        if month == nil, let first = numbers.first {
+            guard (1...12).contains(first) else { return nil }
+            month = first
+        }
+        return LearnedDate(year: year, month: month)
+    }
+
+    /// "Apr 2026", or "2026".
+    public var label: String {
+        guard let month else { return String(year) }
+        return "\(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][month - 1]) \(year)"
+    }
+
+    /// "2026-04", or "2026".
+    public var text: String { month.map { String(format: "%04d-%02d", year, $0) } ?? String(year) }
+
+    /// A year alone sorts before that year's months: it could be any of them.
+    public static func < (a: LearnedDate, b: LearnedDate) -> Bool {
+        a.year != b.year ? a.year < b.year : (a.month ?? 0) < (b.month ?? 0)
+    }
+
+    /// Later than the month `now` falls in (UTC), with a month to spare for time zones: an AI can't have learned it yet.
+    public func isAfter(_ now: Date) -> Bool {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let parts = calendar.dateComponents([.year, .month], from: now)
+        let current = (parts.year ?? 0) * 12 + (parts.month ?? 1)
+        return year * 12 + (month ?? 1) > current + 1
+    }
+
+    public init(from decoder: Decoder) throws {
+        let text = try decoder.singleValueContainer().decode(String.self)
+        guard let date = LearnedDate.parse(text) else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Not a month or year: \(text)"))
+        }
+        self = date
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        try c.encode(text)
     }
 }
 

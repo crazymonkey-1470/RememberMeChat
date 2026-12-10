@@ -70,7 +70,7 @@ Ideas and fixes waiting on evidence or on a later version. Nothing here is in th
 ## When it learned what: a timeline you can play (Andrew, Dec 10)
 **Idea:** show when each AI started knowing each thing about you, so people see it learn more and more over time. Interactive and fun, not a dry list.
 **The catch, said plainly:** the app only knows when *you* imported a reply. It doesn't know when the AI learned a fact. Two ways to get that:
-1. **Ask the AI.** Add an optional `since` field to the prompt (month and year, or "unknown"). Past-chat facts often carry a date; saved memories often don't. Label every date "the AI's estimate". This is a prompt change, so it waits for the real-AI tests and Andrew's OK. It shares the `when` field with the current-vs-old idea above.
+1. **Ask the AI.** **Done Dec 10 (Andrew's OK):** the prompt asks for `since` (`YYYY-MM`, `YYYY` or `unknown`) and the app keeps it per AI (`FactSource.since`), shown only on the fact sheet for now. Past-chat facts often carry a date; saved memories often don't. Label every date "the AI's estimate". The current-vs-old idea above can use it too.
 2. **The app's own history.** Each re-import is dated, so repeat users see real growth ("ChatGPT knew 40 things in March, 85 now"). Accurate, but empty on day one.
 **Visual ideas:**
 - **A time slider on the map:** drag it and the map fills in, month by month, as each AI learns things. The strongest one.

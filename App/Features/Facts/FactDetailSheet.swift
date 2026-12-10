@@ -93,6 +93,7 @@ struct FactDetailSheet: View {
                         }
                         let origin = model.vault.imports.first { $0.id == source.importId }?.origin ?? .asked
                         MetaText(origin == .settings ? ImportOrigin.settings.label : "\(ImportOrigin.asked.label), from \(source.source.label)")
+                        if let since = source.since { MetaText("Learned it around \(since.label), by its own estimate") }
                         if source.originalText != fact.text { MetaText("It said: \u{201C}\(source.originalText)\u{201D}") }
                     }
                 }

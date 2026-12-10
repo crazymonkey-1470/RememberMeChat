@@ -11,6 +11,7 @@ enum FieldKeys {
     static let basis = ["basis", "howknown", "origin", "provenance", "sourcetype"]
     static let source = ["source", "where", "from"]
     static let scope = ["scope", "context"]
+    static let since = ["since", "learned", "learnedon", "firstlearned", "datelearned", "when", "date", "firstseen"]
 
     /// "Memory_Access" and "memory access" both become "memoryaccess".
     static func normalize(_ key: String) -> String {
@@ -47,7 +48,7 @@ enum FieldKeys {
 
 /// The fields of one fact.
 enum FactField: CaseIterable {
-    case text, category, basis, source, scope
+    case text, category, basis, source, scope, since
 
     var keys: [String] {
         switch self {
@@ -56,6 +57,7 @@ enum FactField: CaseIterable {
         case .basis: return FieldKeys.basis
         case .source: return FieldKeys.source
         case .scope: return FieldKeys.scope
+        case .since: return FieldKeys.since
         }
     }
 
@@ -66,6 +68,7 @@ enum FactField: CaseIterable {
         case .basis: return \.basis
         case .source: return \.source
         case .scope: return \.scope
+        case .since: return \.since
         }
     }
 
@@ -77,6 +80,7 @@ enum FactField: CaseIterable {
         case .basis: return FieldValues.basis(value) != nil
         case .source: return FieldValues.source(value) != nil
         case .scope: return FieldValues.scope(value) != nil
+        case .since: return LearnedDate.parse(value) != nil
         }
     }
 

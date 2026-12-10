@@ -2,6 +2,8 @@
 
 Test the master prompt on the real AIs, on **personal** accounts (not work ones). About 5 minutes per AI. Don't change the prompt; this test is what decides whether it changes.
 
+**Since Dec 10 the prompt also asks for `since`** (when the AI first learned each fact: `YYYY-MM`, `YYYY` or `unknown`). Note for each AI whether it filled in dates, wrote `unknown` everywhere, or left the field out. Tap a fact in the app to see its date under that AI's name.
+
 ## For each AI: ChatGPT, Claude, Gemini, Grok, Copilot
 1. **Check memory is on** in that AI's settings:
    - ChatGPT: Settings › Personalization › Memory
