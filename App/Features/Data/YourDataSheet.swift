@@ -11,7 +11,7 @@ enum AppInfo {
     static let supportEmail = "support@whataiknows.app"
     static let copyright = "© 2026 The What AI Knows authors"
 
-    /// "Not affiliated with OpenAI, Anthropic, … or Microsoft.", from the company names in services.json.
+    /// "Not affiliated with OpenAI, Anthropic, … or Meta.", from the company names in services.json.
     static var notAffiliated: String {
         let names = ServiceRegistry.shared.known.map(\.company).filter { !$0.isEmpty }
         guard let last = names.last else { return "" }
