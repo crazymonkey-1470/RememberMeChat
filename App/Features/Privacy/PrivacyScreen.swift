@@ -1,36 +1,6 @@
 import SwiftUI
 import RMCCore
 
-/// The Privacy tab (section 8.10) and the screens it leads to.
-struct PrivacyScreen: View {
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        @Bindable var model = model
-        NavigationStack(path: $model.privacyPath) {
-            PrivacyHome()
-                .toolbar(.hidden, for: .navigationBar)
-                .navigationDestination(for: PrivacyRoute.self) { route in
-                    Group {
-                        switch route {
-                        case .service(let key): ServiceFactsView(key: key)
-                        case .requests: RequestsListView()
-                        case .request(let id): RequestDetailView(requestId: id)
-                        case .rights: RightsView()
-                        case .forgetList: ForgetListView()
-                        case .report: TransparencyReportView()
-                        }
-                    }
-                    .background(Tok.ground.ignoresSafeArea())
-                    .toolbarBackground(Tok.ground, for: .navigationBar)
-                    .toolbarBackground(.visible, for: .navigationBar)
-                    .navigationBarTitleDisplayMode(.inline)
-                }
-        }
-        .tint(Tok.text)
-    }
-}
-
 /// Requests waiting, sent and overdue, for the tab summary.
 enum RequestCounts {
     static func counts(_ requests: [PrivacyRequest], now: Date) -> (sent: Int, waiting: Int, overdue: Int)? {
@@ -75,7 +45,7 @@ struct PrivacyHome: View {
 
                 CardSection("What each AI keeps", icon: "brain") {
                     ForEach(model.registry.known) { info in
-                        NavigationLink(value: PrivacyRoute.service(info.key)) {
+                        NavigationLink(value: YouRoute.service(info.key)) {
                             HStack(spacing: 10) {
                                 Circle().fill(Tok.ai(info.key)).frame(width: 8, height: 8)
                                 NavRow(title: "\(info.label) · \(info.company)", subtitle: info.gist)
@@ -92,14 +62,14 @@ struct PrivacyHome: View {
                         MetaText("No requests yet.").padding(.vertical, 6)
                     }
                     ForEach(requests.prefix(4)) { request in
-                        NavigationLink(value: PrivacyRoute.request(request.id)) {
+                        NavigationLink(value: YouRoute.request(request.id)) {
                             RequestRow(request: request, now: now)
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("requestRow")
                     }
                     if requests.count > 4 {
-                        NavigationLink(value: PrivacyRoute.requests) { NavRow(title: "All requests", trailing: "\(requests.count)") }
+                        NavigationLink(value: YouRoute.requests) { NavRow(title: "All requests", trailing: "\(requests.count)") }
                             .buttonStyle(.plain)
                     }
                     Button("New request") {
@@ -112,7 +82,7 @@ struct PrivacyHome: View {
 
                 CardSection("Forget list", icon: "eye.slash") {
                     let entries = model.vault.forgetList()
-                    NavigationLink(value: PrivacyRoute.forgetList) {
+                    NavigationLink(value: YouRoute.forgetList) {
                         NavRow(title: entries.isEmpty ? "Nothing asked yet" : "\(entries.count) \(entries.count == 1 ? "thing" : "things") you asked an AI to forget",
                                subtitle: stillLine)
                     }
@@ -120,7 +90,7 @@ struct PrivacyHome: View {
                 }
 
                 CardSection("Know your rights", icon: "building.columns") {
-                    NavigationLink(value: PrivacyRoute.rights) {
+                    NavigationLink(value: YouRoute.rights) {
                         NavRow(title: currentPlace ?? "Choose where you live")
                     }
                     .buttonStyle(.plain)
@@ -128,7 +98,7 @@ struct PrivacyHome: View {
                 }
 
                 CardSection("Share", icon: "square.and.arrow.up") {
-                    NavigationLink(value: PrivacyRoute.report) {
+                    NavigationLink(value: YouRoute.report) {
                         NavRow(title: "My transparency report")
                     }
                     .buttonStyle(.plain)
@@ -217,7 +187,7 @@ struct RequestsListView: View {
                 if !requests.isEmpty {
                     VStack(spacing: 0) {
                         ForEach(Array(requests.enumerated()), id: \.element.id) { index, request in
-                            NavigationLink(value: PrivacyRoute.request(request.id)) { RequestRow(request: request, now: now, first: index == 0) }
+                            NavigationLink(value: YouRoute.request(request.id)) { RequestRow(request: request, now: now, first: index == 0) }
                                 .buttonStyle(.plain)
                                 .accessibilityIdentifier("requestRow")
                         }

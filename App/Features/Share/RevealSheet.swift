@@ -7,6 +7,7 @@ struct RevealSheet: View {
     var aiKey: String
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @State private var copiedMore = false
 
     var body: some View {
         let label = model.vault.label(for: aiKey)
@@ -47,6 +48,19 @@ struct RevealSheet: View {
                     }
                 }
 
+                // A fresh reply that took the place of an older one: what changed (Dec 10).
+                if let changes = model.vault.latestChanges(for: aiKey),
+                   changes.at == model.vault.latestImport(for: aiKey, origin: .asked)?.importedAt {
+                    VStack(alignment: .leading, spacing: 8) {
+                        SectionLabel("Since last time", icon: "arrow.triangle.2.circlepath")
+                        BodyText(changes.line)
+                        Button("See what changed") { model.open(.changes) }
+                            .buttonStyle(.textLink)
+                            .accessibilityIdentifier("revealChanges")
+                    }
+                    .card()
+                }
+
                 Button("Check which are right") {
                     model.tab = .grade
                     dismiss()
@@ -57,6 +71,17 @@ struct RevealSheet: View {
                     .buttonStyle(.secondary)
                     .accessibilityIdentifier("revealShare")
                 MetaText("Sharing shows numbers only, never what it knows.")
+                Button(copiedMore ? "Copied. Paste it in the same chat in \(label)." : "Think it knows more? Copy a prompt that asks for the rest") {
+                    Clipboard.copy(Prompts.more(aiKey: aiKey), sensitive: false)
+                    copiedMore = true
+                }
+                .buttonStyle(.textLink)
+                .accessibilityIdentifier("revealGetMore")
+                if model.vault.suggestsTidy {
+                    Button("Your AIs may say the same things in different words. Tidy up duplicates") { model.openTidy() }
+                        .buttonStyle(.textLink)
+                        .accessibilityIdentifier("revealTidy")
+                }
             }
             .padding(20)
         }

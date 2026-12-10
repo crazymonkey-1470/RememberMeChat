@@ -34,6 +34,9 @@ enum Tok {
     static let guessBg = Color(hex: 0x3A2A12)
     static let guessText = Color(hex: 0xF5C26B)
     static let danger = Color(hex: 0xFF8A80)
+    /// The grading card's tint and stamp as it's swiped right ("Right") and left ("Wrong").
+    static let yes = Color(hex: 0x7BE3A8)
+    static let no = Color(hex: 0xFF8A80)
     static let net = Color(hex: 0x7F93B0)
     static let web = Color(hex: 0xA9B8CC)
     static let thread = Color(hex: 0xC9D4E3)

@@ -41,7 +41,7 @@ enum PillMetrics {
 /// Everything the Canvas draws, precomputed so the drawing closure only reads plain values.
 struct HeroScene: Sendable {
     struct Dot: Sendable { var center: CGPoint; var radius: CGFloat; var color: Color; var hollow: Bool; var opacity: Double }
-    struct Thread: Sendable { var from: CGPoint; var to: CGPoint; var opacity: Double }
+    struct Thread: Sendable { var from: CGPoint; var to: CGPoint; var opacity: Double; var width: CGFloat = 0.8 }
     var dots: [Dot] = []
     var threads: [Thread] = []
     var pillBoxes: [CGRect] = []
@@ -61,7 +61,13 @@ struct MapHero: View {
     var firstRun: Bool = false
     var animate: Bool
     var debugBoxes: Bool = false
+    /// A fixed height. Taller than the usual 390×350 shape spreads the map out vertically, up to `maxStretch` times
+    /// (the Map tab, Dec 10: "bigger, more full, easier to see the connections"). Nil keeps the usual shape.
+    var height: CGFloat? = nil
     var onSelect: (String) -> Void = { _ in }
+
+    /// How much taller than its usual shape the map may be drawn.
+    static let maxStretch: CGFloat = 1.45
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -73,12 +79,20 @@ struct MapHero: View {
         // The design area keeps the 390×350 ratio and fits the space it's given; the frame is full width so the
         // net and web reach both edges of the screen. On first run there are no pills, only You on the net, so the
         // frame is shorter (a band through the middle of the design area) and all three first-run buttons fit above
-        // the floating tab bar without scrolling.
-        Color.clear
-            .aspectRatio(MapGeometry.width / (firstRun ? Self.firstRunHeight : MapGeometry.height), contentMode: .fit)
-            .frame(maxWidth: .infinity)
-            .overlay { GeometryReader { geo in content(size: geo.size) } }
-            .clipped()
+        // the floating tab bar without scrolling. With a height, the map stretches vertically to fill it.
+        if let height {
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .frame(height: height)
+                .overlay { GeometryReader { geo in content(size: geo.size) } }
+                .clipped()
+        } else {
+            Color.clear
+                .aspectRatio(MapGeometry.width / (firstRun ? Self.firstRunHeight : MapGeometry.height), contentMode: .fit)
+                .frame(maxWidth: .infinity)
+                .overlay { GeometryReader { geo in content(size: geo.size) } }
+                .clipped()
+        }
     }
 
     /// Design units of height shown on first run; the band is centred on You and keeps the full-width scale.
@@ -86,28 +100,30 @@ struct MapHero: View {
 
     @ViewBuilder
     private func content(size: CGSize) -> some View {
-        // First run fills the width and crops top and bottom; otherwise the whole design area fits.
-        let scale = firstRun ? size.width / MapGeometry.width
-                             : min(size.width / MapGeometry.width, size.height / MapGeometry.height)
-        let origin = CGPoint(x: (size.width - MapGeometry.width * scale) / 2, y: (size.height - MapGeometry.height * scale) / 2)
+        // First run fills the width and crops top and bottom; otherwise the whole design area fits, and a taller
+        // frame stretches it vertically (`sy` up to `maxStretch` times `sx`). Pills, dots and You keep their shape.
+        let sx = firstRun ? size.width / MapGeometry.width
+                          : min(size.width / MapGeometry.width, size.height / MapGeometry.height)
+        let sy = firstRun ? sx : min(max(sx, size.height / MapGeometry.height), sx * Self.maxStretch)
+        let origin = CGPoint(x: (size.width - MapGeometry.width * sx) / 2, y: (size.height - MapGeometry.height * sy) / 2)
         let pillSizes = groups.map { PillMetrics.size(title: $0.title, count: "\($0.facts.count)", typeSize: typeSize) }
         let layout = MapGeometry.layout(zip(groups, pillSizes).map { group, size in
             MapCategoryInput(id: group.id,
-                             pillSize: MapSize(width: Double(size.width / scale), height: Double(size.height / scale)),
+                             pillSize: MapSize(width: Double(size.width / sx), height: Double(size.height / sy)),
                              facts: group.facts.map { MapFactInput(id: $0.id, aiCount: max(1, $0.aiKeys.count)) })
         })
-        let scene = makeScene(layout: layout, left: -origin.x / scale, right: (size.width - origin.x) / scale)
+        let scene = makeScene(layout: layout, left: -origin.x / sx, right: (size.width - origin.x) / sx)
         ZStack(alignment: .topLeading) {
             TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animating)) { timeline in
                 let t = animating ? timeline.date.timeIntervalSinceReferenceDate : 0
                 Canvas { context, _ in
-                    HeroDrawing.draw(scene, time: t, scale: scale, origin: origin, in: &context)
+                    HeroDrawing.draw(scene, time: t, sx: sx, sy: sy, origin: origin, in: &context)
                 }
             }
             .accessibilityHidden(true)
 
-            YouNode(diameter: MapGeometry.youDiameter * scale)
-                .position(x: origin.x + MapGeometry.center.x * scale, y: origin.y + MapGeometry.center.y * scale)
+            YouNode(diameter: MapGeometry.youDiameter * sx)
+                .position(x: origin.x + MapGeometry.center.x * sx, y: origin.y + MapGeometry.center.y * sy)
                 .accessibilityHidden(true)
 
             if !firstRun {
@@ -120,7 +136,7 @@ struct MapHero: View {
                     }
                     .dynamicTypeSize(...PillMetrics.maxTypeSize)
                     .frame(width: pillSizes[index].width, height: pillSizes[index].height)
-                    .position(x: origin.x + pill.rect.center.x * scale, y: origin.y + pill.rect.center.y * scale)
+                    .position(x: origin.x + pill.rect.center.x * sx, y: origin.y + pill.rect.center.y * sy)
                 }
             }
         }
@@ -142,12 +158,21 @@ struct MapHero: View {
         for pill in layout.pills {
             scene.pillBoxes.append(CGRect(x: pill.rect.minX, y: pill.rect.minY, width: pill.rect.size.width, height: pill.rect.size.height))
         }
+        // The picked topic's threads are brighter and drawn last, the others quieter, so its connections stand out.
+        var picked: [HeroScene.Thread] = []
         for cluster in layout.clusters {
             guard let fact = factsById[cluster.factId] else { continue }
             let point = CGPoint(x: cluster.point.x, y: cluster.point.y)
             let known = filter.map { fact.isReported(by: $0) } ?? true
             if let from = pillCenters[cluster.categoryId] {
-                scene.threads.append(.init(from: from, to: point, opacity: known ? 0.55 : 0.12))
+                let base = known ? 0.55 : 0.12
+                if selectedGroupId == nil {
+                    scene.threads.append(.init(from: from, to: point, opacity: base))
+                } else if cluster.categoryId == selectedGroupId {
+                    picked.append(.init(from: from, to: point, opacity: known ? 0.9 : 0.2, width: 1.3))
+                } else {
+                    scene.threads.append(.init(from: from, to: point, opacity: base * 0.6))
+                }
             }
             let state = vault.displayState(of: fact)
             let keys = vault.aiKeys(of: fact)
@@ -161,6 +186,7 @@ struct MapHero: View {
             scene.clusterBoxes.append(CGRect(x: point.x - MapGeometry.clusterBox, y: point.y - MapGeometry.clusterBox,
                                              width: MapGeometry.clusterBox * 2, height: MapGeometry.clusterBox * 2))
         }
+        scene.threads += picked
         return scene
     }
 }
@@ -174,55 +200,61 @@ enum HeroDrawing {
         return p
     }
 
-    static func draw(_ scene: HeroScene, time t: Double, scale: CGFloat, origin: CGPoint = .zero, in context: inout GraphicsContext) {
-        context.translateBy(x: origin.x, y: origin.y)
-        context.scaleBy(x: scale, y: scale)
+    /// Draws the scene with `sx` design units across and `sy` down per point. Points and paths are moved into
+    /// screen space before drawing, so lines keep one width and dots stay round when the map is stretched.
+    static func draw(_ scene: HeroScene, time t: Double, sx: CGFloat, sy: CGFloat, origin: CGPoint = .zero,
+                     in context: inout GraphicsContext) {
+        let screen = CGAffineTransform(a: sx, b: 0, c: 0, d: sy, tx: origin.x, ty: origin.y)
+        func point(_ p: CGPoint) -> CGPoint { p.applying(screen) }
+        // A design unit of line width, as when the map was only scaled evenly.
+        let unit = sx
 
         // Net, drifting left and looping every 120 units.
-        var net = context
-        net.translateBy(x: MapGeometry.netOffset(time: t), y: 0)
-        for line in scene.netAcross { net.stroke(line, with: .color(Tok.net.opacity(0.16)), lineWidth: 1) }
-        for line in scene.netDown { net.stroke(line, with: .color(Tok.net.opacity(0.11)), lineWidth: 1) }
+        let drift = CGAffineTransform(translationX: MapGeometry.netOffset(time: t), y: 0).concatenating(screen)
+        for line in scene.netAcross { context.stroke(line.applying(drift), with: .color(Tok.net.opacity(0.16)), lineWidth: unit) }
+        for line in scene.netDown { context.stroke(line.applying(drift), with: .color(Tok.net.opacity(0.11)), lineWidth: unit) }
 
         if scene.showWeb {
             for (a, b) in MapGeometry.spokes() {
                 var p = Path()
-                p.move(to: CGPoint(x: a.x, y: a.y))
-                p.addLine(to: CGPoint(x: b.x, y: b.y))
-                context.stroke(p, with: .color(Tok.web.opacity(0.22)), lineWidth: 1)
+                p.move(to: point(CGPoint(x: a.x, y: a.y)))
+                p.addLine(to: point(CGPoint(x: b.x, y: b.y)))
+                context.stroke(p, with: .color(Tok.web.opacity(0.22)), lineWidth: unit)
             }
+            let c = CGPoint(x: MapGeometry.center.x, y: MapGeometry.center.y)
             for k in 0..<4 {
-                var ring = context
                 let s = MapGeometry.rippleScale(time: t, delay: MapGeometry.ringDelays[k])
-                ring.translateBy(x: MapGeometry.center.x, y: MapGeometry.center.y)
-                ring.scaleBy(x: s, y: s)
-                ring.translateBy(x: -MapGeometry.center.x, y: -MapGeometry.center.y)
-                ring.stroke(path(MapGeometry.ring(radius: MapGeometry.ringRadii[k], phase: MapGeometry.ringPhases[k])),
-                            with: .color(Tok.web.opacity(MapGeometry.ringOpacities[k])), lineWidth: 1)
+                let ripple = CGAffineTransform(translationX: -c.x, y: -c.y)
+                    .concatenating(CGAffineTransform(scaleX: s, y: s))
+                    .concatenating(CGAffineTransform(translationX: c.x, y: c.y))
+                    .concatenating(screen)
+                let ring = path(MapGeometry.ring(radius: MapGeometry.ringRadii[k], phase: MapGeometry.ringPhases[k]))
+                context.stroke(ring.applying(ripple), with: .color(Tok.web.opacity(MapGeometry.ringOpacities[k])), lineWidth: unit)
             }
         }
 
         for thread in scene.threads {
             var p = Path()
-            p.move(to: thread.from)
-            p.addLine(to: thread.to)
-            context.stroke(p, with: .color(Tok.thread.opacity(thread.opacity)), lineWidth: 0.8)
+            p.move(to: point(thread.from))
+            p.addLine(to: point(thread.to))
+            context.stroke(p, with: .color(Tok.thread.opacity(thread.opacity)), lineWidth: thread.width * unit)
         }
 
         for dot in scene.dots {
-            let rect = CGRect(x: dot.center.x - dot.radius, y: dot.center.y - dot.radius, width: dot.radius * 2, height: dot.radius * 2)
-            let circle = Path(ellipseIn: rect)
+            let c = point(dot.center)
+            let r = dot.radius * unit
+            let circle = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2))
             if dot.hollow {
                 context.fill(circle, with: .color(Tok.ground.opacity(dot.opacity)))
-                context.stroke(circle, with: .color(dot.color.opacity(dot.opacity)), lineWidth: 1.6)
+                context.stroke(circle, with: .color(dot.color.opacity(dot.opacity)), lineWidth: 1.6 * unit)
             } else {
                 context.fill(circle, with: .color(dot.color.opacity(dot.opacity)))
             }
         }
 
         if scene.debugBoxes {
-            for box in scene.pillBoxes { context.stroke(Path(box), with: .color(.red), lineWidth: 0.5) }
-            for box in scene.clusterBoxes { context.stroke(Path(box), with: .color(.yellow), lineWidth: 0.5) }
+            for box in scene.pillBoxes { context.stroke(Path(box.applying(screen)), with: .color(.red), lineWidth: 0.5) }
+            for box in scene.clusterBoxes { context.stroke(Path(box.applying(screen)), with: .color(.yellow), lineWidth: 0.5) }
         }
     }
 }

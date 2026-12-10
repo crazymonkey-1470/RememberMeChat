@@ -21,11 +21,11 @@ struct RootView: View {
                 AddAIScreen()
                     .tabItem { Label("Add an AI", systemImage: "plus.circle") }
                     .tag(AppTab.add)
-                // Requests, rights and Learn wait until there's a first result to act on (Stage 1).
-                if model.showsPrivacyTab {
-                    PrivacyScreen()
-                        .tabItem { Label("Privacy", systemImage: "hand.raised") }
-                        .tag(AppTab.privacy)
+                // The page of pages (profile, timeline, privacy, settings…) waits until there's a map (Stage 1).
+                if model.showsYouTab {
+                    YouScreen()
+                        .tabItem { Label("You", systemImage: "person.crop.circle") }
+                        .tag(AppTab.you)
                 }
             }
             .tint(Tok.heading)
@@ -219,7 +219,6 @@ struct SheetContent: View {
     var sheet: ActiveSheet
     var body: some View {
         switch sheet {
-        case .profile: ProfileSheet().rmcSheet()
         case .data: YourDataSheet().rmcSheet()
         case .resultsCard: ResultsCardSheet().rmcSheet()
         case .reveal(let ai): RevealSheet(aiKey: ai).rmcSheet()

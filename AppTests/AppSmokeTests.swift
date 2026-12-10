@@ -88,7 +88,8 @@ final class LaunchOptionsTests: XCTestCase {
         for name in LaunchOptions.screens {
             XCTAssertEqual(LaunchOptions.parse(["-RMCScreen", name]).screen, name)
         }
-        XCTAssertEqual(LaunchOptions.screens.count, 20)
+        // 20, plus the You tab and its pages (Dec 10 2026): you, timeline, sensitive, compare, facts, changes.
+        XCTAssertEqual(LaunchOptions.screens.count, 26)
     }
 }
 

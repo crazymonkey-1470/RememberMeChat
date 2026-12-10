@@ -67,15 +67,24 @@ struct FirstRunView: View {
 struct MapContent: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// The map as of a month on the time slider; nil is now, with every fact, dated or not.
+    @State private var asOf: Month?
 
     var body: some View {
-        let groups = model.vault.mapGroups()
+        let timeline = model.vault.learnedTimeline(now: Date())
+        let shown = asOf.map { model.vault.factsKnown(asOf: $0) }
+        let groups = model.vault.mapGroups(facts: shown)
         let selected = selectedGroup(in: groups)
-        if typeSize.isAccessibilitySize {
+        // The map comes first and gets the room (Andrew, Dec 10: "bigger, more full"); its numbers, the AI chips and
+        // the picked topic's facts follow, and the page scrolls when they don't all fit.
+        GeometryReader { geo in
             ScrollView {
                 VStack(spacing: 0) {
                     MapHeader()
-                    hero(groups, selected)
+                    hero(groups, selected, height: heroHeight(width: geo.size.width, height: geo.size.height, slider: !timeline.isEmpty))
+                    if !timeline.isEmpty {
+                        MapTimeControl(months: timeline.months, asOf: $asOf, count: (shown ?? model.vault.visibleFacts).count)
+                    }
                     MapStats()
                     AIChipsRow()
                     NudgeBanners()
@@ -83,23 +92,22 @@ struct MapContent: View {
                 }
                 .padding(.bottom, 16)
             }
-        } else {
-            // The map comes first, right under the title; its numbers and the AI chips sit under it.
-            VStack(spacing: 0) {
-                MapHeader()
-                hero(groups, selected)
-                MapStats()
-                AIChipsRow()
-                NudgeBanners()
-                if let selected { FactsPanel(group: selected, scrolls: true) }
-                Spacer(minLength: 0)
-            }
         }
     }
 
-    private func hero(_ groups: [MapGroup], _ selected: MapGroup?) -> some View {
+    /// At the usual text sizes the map grows into the screen's free height, up to `MapHero.maxStretch` times its
+    /// usual shape, leaving room for the title, the slider, the numbers, the chips and the top of the facts. At the
+    /// accessibility sizes it keeps its shape and the page scrolls.
+    private func heroHeight(width: CGFloat, height: CGFloat, slider: Bool) -> CGFloat? {
+        guard !typeSize.isAccessibilitySize, width > 0 else { return nil }
+        let usual = width * MapGeometry.height / MapGeometry.width
+        let others: CGFloat = 78 + 52 + 58 + 64 + (slider ? 52 : 0)
+        return min(max(usual, height - others), usual * MapHero.maxStretch)
+    }
+
+    private func hero(_ groups: [MapGroup], _ selected: MapGroup?, height: CGFloat?) -> some View {
         MapHero(groups: groups, vault: model.vault, filter: model.mapFilter, selectedGroupId: selected?.id,
-                animate: model.motionEnabled, debugBoxes: model.launch.debugBoxes) { id in
+                animate: model.motionEnabled, debugBoxes: model.launch.debugBoxes, height: height) { id in
             model.selectedGroupId = id
         }
     }
@@ -114,32 +122,101 @@ struct MapContent: View {
 }
 
 struct MapHeader: View {
-    @Environment(AppModel.self) private var model
-
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 6) {
-                Wordmark()
-                H1("What your AIs know")
-            }
-            Spacer(minLength: 0)
-            HStack(spacing: 0) {
-                Button { model.sheet = .profile } label: {
-                    Image(systemName: "person.text.rectangle").font(.system(size: 18)).foregroundStyle(Tok.text)
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel("Copy my profile")
-                .accessibilityIdentifier("copyProfileButton")
-                Button { model.sheet = .data } label: {
-                    Image(systemName: "gearshape").font(.system(size: 18)).foregroundStyle(Tok.text)
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel("Your data")
-                .accessibilityIdentifier("yourDataButton")
-            }
+        // Profile and settings moved to the You tab (Dec 10), so the map gets the room.
+        VStack(alignment: .leading, spacing: 6) {
+            Wordmark()
+            H1("What your AIs know")
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)
         .padding(.top, 20)
+    }
+}
+
+/// The time slider (Andrew's idea, Dec 10): drag it, or press play, and the map fills in month by month, from what
+/// each AI says it learned when. "Now" shows everything, facts without a date included.
+struct MapTimeControl: View {
+    @Environment(AppModel.self) private var model
+    var months: [Month]
+    @Binding var asOf: Month?
+    var count: Int
+    @State private var playing: Task<Void, Never>?
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Button { playing == nil ? play() : stop() } label: {
+                Image(systemName: playing == nil ? "play.fill" : "pause.fill")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Tok.onHeading)
+                    .frame(width: 34, height: 34)
+                    .background(Circle().fill(Tok.heading))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(playing == nil ? "Play how your map grew" : "Pause")
+            .accessibilityIdentifier("playTimeline")
+            Slider(value: Binding(get: { position }, set: { move(to: $0) }), in: 0...Double(max(months.count, 1)), step: 1)
+                .tint(Tok.heading)
+                .accessibilityLabel("Map as of")
+                .accessibilityValue("\(label), \(Plural.things(count))")
+                .accessibilityIdentifier("timeSlider")
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(label)
+                    .font(Typo.metaMedium)
+                    .foregroundStyle(Tok.text)
+                Text(Plural.things(count))
+                    .font(Typo.meta)
+                    .foregroundStyle(Tok.muted)
+            }
+            .monospacedDigit()
+            .lineLimit(1)
+            .frame(minWidth: 72, alignment: .trailing)
+            .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, 2)
+        .onChange(of: model.playMapTimeline, initial: true) { _, go in
+            guard go else { return }
+            model.playMapTimeline = false
+            play()
+        }
+        .onDisappear { stop() }
+    }
+
+    /// 0 is the earliest month; `months.count` is now.
+    private var position: Double {
+        guard let asOf, let i = months.firstIndex(of: asOf) else { return Double(months.count) }
+        return Double(i)
+    }
+
+    private var label: String { asOf?.label ?? "Now" }
+
+    private func move(to value: Double) {
+        let i = Int(value.rounded())
+        asOf = i >= months.count ? nil : months[max(0, i)]
+    }
+
+    private func play() {
+        stop()
+        move(to: 0)
+        let steps = months.count
+        // About 4 seconds whatever the span, but never faster than 8 months a second.
+        let pause = max(120, 4000 / max(steps, 1))
+        playing = Task { @MainActor in
+            for i in 1...max(steps, 1) {
+                try? await Task.sleep(for: .milliseconds(pause))
+                if Task.isCancelled { return }
+                move(to: Double(i))
+            }
+            playing = nil
+        }
+    }
+
+    private func stop() {
+        playing?.cancel()
+        playing = nil
     }
 }
 
@@ -216,6 +293,7 @@ struct NudgeBanners: View {
         case .backup: return "Back up now"
         case .stillReported: return "See the forget list"
         case .overdue: return "See the request"
+        case .tidy: return "Tidy up duplicates"
         }
     }
 
@@ -223,11 +301,11 @@ struct NudgeBanners: View {
         switch nudge.kind {
         case .backup: model.sheet = .data
         case .stillReported:
-            model.tab = .privacy
-            model.privacyPath = [.forgetList]
+            model.openPrivacy([.forgetList])
         case .overdue(let id):
-            model.tab = .privacy
-            model.privacyPath = [.requests, .request(id)]
+            model.openPrivacy([.requests, .request(id)])
+        case .tidy:
+            model.openTidy()
         }
     }
 }

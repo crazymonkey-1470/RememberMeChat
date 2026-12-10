@@ -1,8 +1,9 @@
 # Next: after launch
 
-Ideas and fixes waiting on evidence or on a later version. Nothing here is in the app yet. Andrew's real-AI test (`REAL-AI-TEST.md`) decides most of the prompt items, and the master prompt stays as it is until that test is in.
+Ideas and fixes waiting on evidence or on a later version. **Built** marks what's now on the branch for the build after build 2 (Andrew asked for every idea here to be built, Dec 10; DECISIONS, 18:08 and the entry after it). Build 2 itself has none of it except the prompt links and Muse.
 
 ## Prompt and parser
+**Built:** prompt v2 names "any memory summary", "memory summary" and "summary" map to saved memory, Check its settings splits a pasted paragraph into sentences, and the ChatGPT path reads "Settings › Memory, or Settings › Personalization › Memory in older versions".
 - **ChatGPT's memory summary.** ChatGPT shows a written summary about you under Settings › Memory (Andrew, Dec 10). The master prompt asks for "saved memories, custom instructions, past chats you can reference, and this conversation" but never names the summary, so ChatGPT may leave it out. In the real-AI test, compare the summary with what was imported. If it's missing, name it in the prompt.
 - **A "memory summary" source is mislabeled.** `FieldValues.sourceTable` (`Mapping.swift`) doesn't know "memory summary" or "summary", so such a fact falls back to "this chat". Map them to saved memory. Two lines; goes in the next build either way.
 - **Pasting the summary into Check settings.** `SettingsPaste.lines` takes one memory per line, so a summary written as paragraphs comes in as a few long items. Split it into sentences.
@@ -17,6 +18,8 @@ Ideas and fixes waiting on evidence or on a later version. Nothing here is in th
 1. **The app's own dates (reliable, no prompt change).** Every import is dated. A fact an AI reports again in a later import is current; one it stops reporting has faded. The forget tracker already compares imports ("came back"). Extend that to a "last reported" date per fact. Also count the user's "Out of date" grades.
 2. **How often it came up (from the AI).** Add an optional field to the prompt, e.g. `"mentions": "once | a few times | often"`. One mention plus old means a one-off.
 3. **When (from the AI, least reliable).** An optional `"when": "this month | this year | older | unknown"`. AIs often don't know when a memory was made, so "unknown" has to be fine, and signal 1 outranks it.
+
+**Built:** You › All facts splits the two lists with search on top, using signals 2 and 3 (`mentions`, and `since` as a month rather than "this month / this year"): came up once and 6+ months old, or 18+ months old and not "often" (`Freshness.swift`). A fact with no date stays current. **Not built:** signal 1 (the app's own last-reported dates); What changed shows what a fresh reply dropped instead.
 
 **Order:** signal 1 first: it needs no prompt change and works with every reply already saved. Then signals 2–3 once the real-AI test shows what ChatGPT, Claude and Gemini can actually say about frequency and dates. The parser must keep accepting replies without the new fields. Grading would show current facts first; the results card stays the same.
 
@@ -37,9 +40,13 @@ Ideas and fixes waiting on evidence or on a later version. Nothing here is in th
 
 **Touches:** `Vault.gradeDeck()` (`Score.swift`), the Grade screen, the results card, the sample grading scenario, the UI tests and the App Store screenshot 03 caption ("Check every fact"). Version 1.1, together with the current-vs-old split, since both change grading and results.
 
+**Built:** Round 1 is the guess deck; Round 2 is an optional list with a mark menu under "You've checked every guess"; each AI's line shows "ChatGPT guessed 2 things about you. 1 was wrong."; the results card leads with the guesses. "Right, but I never told it" shows only for a fact an AI says you told it. **Still to do:** the App Store screenshot 03 caption, with the retake.
+
 ## Add an AI: after pasting a long reply (Andrew, Dec 10, from using the TestFlight build)
 - **A jump-to-button.** After pasting, the reply fills the screen and the "Add to map" button is far below. Show a button that scrolls straight to it (or keep it pinned at the bottom).
 - **A short notice** that reading a long reply can take a moment.
+
+**Built:** once there's a reply, "Add to my map" is pinned at the bottom, above the keyboard and the tab bar, with the notice for replies over 20 KB. For an AI already on the map, the Add screen offers the Get more prompt.
 
 ## A bigger map and a "page of pages" tab (Andrew, Dec 10)
 **Idea:** let the Map screen be only the map: bigger and fuller, with the connections easier to see. Move everything else to one tab of tiles, like ChatGPT's app menu, which is a page of pages:
@@ -50,6 +57,8 @@ Ideas and fixes waiting on evidence or on a later version. Nothing here is in th
 **Today:** the tabs are Map, Grade, Add an AI and Privacy (Privacy appears after the first result). Profile is a sheet opened from the Map, and settings live in the Your Data sheet behind the gear on the Map.
 **Result:** four tabs: Map, Grade, Add an AI and the new tile tab (name to pick, e.g. "You"). The map gets the room the profile button and gear take now.
 **Touches:** `RootView` tabs, `MapScreen`/`MapHero`, `ProfileSheet` (becomes a page), `PrivacyScreen`, `YourDataSheet`, the UI tests that open these, and App Store screenshots 01, 02, 06, 07 and 08 (retake).
+
+**Built:** the tab is "You" (my pick; easy to rename): Profile, Timeline, Sensitive things, Which AI knows you best, All facts, What changed, Privacy and Settings. It shows once there's a map. The map fills the free height (stretched up to 1.45× its usual height), and a picked topic's lines are brighter. **Still to do:** retake the App Store screenshots for the build that has this.
 
 ## Add Meta AI (Andrew, Dec 10)
 **Update Dec 10:** Andrew meant **Muse**, Meta's personal agent app (not the Meta AI assistant), and it's now in build 2 as a sixth AI (DECISIONS, 17:20). The Meta AI assistant below is still not in the app.
@@ -68,6 +77,8 @@ Ideas and fixes waiting on evidence or on a later version. Nothing here is in th
 **The fix that exists today is buried:** gear › Your data › Tidy up duplicates (copy a prompt into any AI, paste its reply, Merge). Few people will find it.
 **Fix (next build):** when 2+ AIs are in and "in common" is 0 or low, show "These may say the same things in different words. Tidy up duplicates" on the map, opening that flow. Don't auto-merge by word overlap: `FactMatch` leans toward matching on purpose, and merging needs the opposite.
 
+**Built:** the nudge on the map and a link on the result screen, with 2+ asked AIs, 10+ facts and 5% or less in common, until a merge is done. They open Your data at Tidy up duplicates.
+
 ## When it learned what: a timeline you can play (Andrew, Dec 10)
 **Idea:** show when each AI started knowing each thing about you, so people see it learn more and more over time. Interactive and fun, not a dry list.
 **The catch, said plainly:** the app only knows when *you* imported a reply. It doesn't know when the AI learned a fact. Two ways to get that:
@@ -78,12 +89,15 @@ Ideas and fixes waiting on evidence or on a later version. Nothing here is in th
 - **A stacked area chart** of facts over time by category (Swift Charts, built into iOS, so no package), tap a month to see what it learned then.
 - **A results-card line** worth sharing: "Claude learned 30 things about me in 2026".
 
+**Built:** the map's time slider (drag, or press play; "Now" includes facts with no date), and You › Timeline: a line per AI of how many things it says it knew by each month (a line chart rather than a stacked area by category, since the question is "which AI learned what when"), a readout, a table, the "learned the most" line (on the page, not on the results card yet) and "Your check-ins", the app's own record of each full reply.
+
 ## Test finding: "Open Grok" doesn't load the prompt (Andrew's test, Dec 10)
 **Done for build 2:** Grok, Copilot and Gemini links added (DECISIONS, 17:20). Check each on the phone.
 **Why:** by design today. Only ChatGPT and Claude get the prompt in the link (`PromptLink.prefill`); Grok, Gemini and Copilot open their website and rely on the copied prompt.
 **Fix:** grok.com reads a prompt from `?q=` like ChatGPT (`https://grok.com/?q=…`), going by user reports; xAI doesn't document it. Add `"grok": "https://grok.com/?q="` to `PromptLink.prefill` and its test. If the Grok iPhone app drops it, nothing is lost: the prompt is still copied, and the help line already says "If the prompt isn't there, paste it." Check on the phone. Check Copilot (`?q=`) the same way; Gemini has no known link for it.
 
 ## Test finding: Grok gave 42 facts, Gemini 2 (Andrew's real test, Dec 10)
+**Built:** the Get more prompt (Add an AI and the result screen) and "connected apps" in prompt v2.
 - **Grok** looks things up in past chats when asked, rather than keeping one full list, so one reply returns a slice. Asking topic by topic gets more. Idea: a "Get more" follow-up prompt in the app that asks for the full list again plus what it missed, by topic (a full list replaces the last import, which is what we want).
 - **Gemini's** saved memory is small; what it knows from Google Search, Gmail and YouTube comes through Personal Intelligence › Connected apps, which the prompt never asks about. Idea: name "connected apps" in the prompt with a new source value (Meta's linked Facebook and Instagram accounts would use it too). Prompt change: needs Andrew's OK.
 
@@ -91,3 +105,5 @@ Ideas and fixes waiting on evidence or on a later version. Nothing here is in th
 **Idea:** make the grading card bigger so swiping right (yes) and left (no) is easier.
 **Today:** the card area is at least 260 pt tall (`GradeScreen`, `.frame(minHeight: 260)`), and a swipe counts after 70 pt.
 **Proposal:** let the card take most of the free height on the screen, so the whole middle of the screen is the thing you swipe. Tint it green or red with "Yes" or "No" as it moves, so you can see which way it will go before you let go. Keep the buttons and VoiceOver actions as they are. Retake App Store screenshot 03.
+
+**Built:** the card is half the screen's height (at least 300 pt), and it tints green with "Right" or red with "Wrong", the words on the buttons, as it moves. **Still to do:** the screenshot 03 retake.

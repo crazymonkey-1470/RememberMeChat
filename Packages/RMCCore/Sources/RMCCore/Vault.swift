@@ -438,9 +438,10 @@ extension Vault {
     // MARK: Map groups
 
     /// Pills for the map: categories with at least one visible fact, in display order.
-    /// With more than 8, the 7 largest plus "More" (which holds the rest).
-    public func mapGroups() -> [MapGroup] {
-        let visible = visibleFacts
+    /// With more than 8, the 7 largest plus "More" (which holds the rest). `subset` limits the map to some of the
+    /// visible facts (the map as of a month on the timeline).
+    public func mapGroups(facts subset: [Fact]? = nil) -> [MapGroup] {
+        let visible = subset ?? visibleFacts
         var groups: [MapGroup] = Category.allCases.compactMap { category in
             let list = visible.filter { $0.category == category }
             return list.isEmpty ? nil : MapGroup(id: category.rawValue, title: category.title, categories: [category], facts: list)

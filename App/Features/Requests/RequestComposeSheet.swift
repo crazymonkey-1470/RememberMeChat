@@ -383,8 +383,7 @@ struct RequestComposeSheet: View {
             if let reminderNote { MetaText(reminderNote) }
         }
         Button("Done") {
-            model.tab = .privacy
-            model.privacyPath = [.request(requestId)]
+            model.openPrivacy([.request(requestId)])
             dismiss()
         }
         .buttonStyle(.primary)

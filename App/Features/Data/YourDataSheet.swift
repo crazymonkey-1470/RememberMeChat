@@ -62,6 +62,7 @@ struct YourDataSheet: View {
     @State private var confirmDelete = false
     @State private var deleteFailed = false
     @State private var message: String?
+    @State private var checkupNote: String?
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -101,6 +102,16 @@ struct YourDataSheet: View {
                             set: { value in model.mutate { $0.settings.motion = value } }))
                             .disabled(reduceMotion)
                         if reduceMotion { MetaText("Off because your iPhone is set to reduce motion.") }
+                        Toggle("Monthly check-up reminder", isOn: Binding(
+                            get: { model.vault.settings.checkupReminder == true },
+                            set: { value in
+                                Task { @MainActor in
+                                    let ok = await model.setCheckup(value)
+                                    checkupNote = ok || !value ? nil : "Reminders are off for What AI Knows. Turn them on in Settings."
+                                }
+                            }))
+                            .accessibilityIdentifier("checkupToggle")
+                        MetaText(checkupNote ?? "A month after your latest reply, a reminder to ask your AIs again and see what changed. It never shows what an AI knows.")
                         Toggle("Lock with Face ID", isOn: Binding(
                             get: { model.vault.settings.appLock },
                             set: { value in setLock(value) }))
@@ -126,6 +137,7 @@ struct YourDataSheet: View {
                     .card()
 
                     TidyDuplicatesSection()
+                        .id("tidy")
 
                     Button(role: .destructive) { confirmDelete = true } label: { IconLabel("Delete everything", systemImage: "trash") }
                         .buttonStyle(.secondary)
@@ -154,6 +166,13 @@ struct YourDataSheet: View {
                 .padding(20)
             }
             .task {
+                // The tidy-up nudge opens Your data at Tidy up duplicates.
+                if let target = model.dataScrollTarget {
+                    model.dataScrollTarget = nil
+                    try? await Task.sleep(for: .milliseconds(400))
+                    withAnimation { proxy.scrollTo(target, anchor: .top) }
+                    return
+                }
                 // Screenshot 18 opens Your data scrolled down to Troubleshooting.
                 guard model.launch.screen == "about" else { return }
                 try? await Task.sleep(for: .milliseconds(400))

@@ -17,7 +17,8 @@ struct LaunchOptions: Equatable, Sendable {
 
     static let screens = ["map", "map-claude", "detail", "add", "grade", "card", "profile", "data", "forget", "privacy",
                           "facts-chatgpt", "request-compose", "requests", "rights", "report-card", "about", "review",
-                          "reveal", "settings-check", "request-draft"]
+                          "reveal", "settings-check", "request-draft", "you", "timeline", "sensitive", "compare", "facts",
+                          "changes"]
 
     static func parse(_ arguments: [String]) -> LaunchOptions {
         var options = LaunchOptions()

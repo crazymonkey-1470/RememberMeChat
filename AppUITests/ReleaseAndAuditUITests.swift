@@ -59,6 +59,9 @@ final class AccessibilityAuditTests: XCTestCase {
             top += tabScreen ? 54 : 120
             let sampleBar = app.buttons["clearSample"]
             if tabScreen, sampleBar.exists { top = max(top, sampleBar.frame.maxY) }
+            // A page pushed on the You tab has a navigation bar; what scrolls under it is hidden.
+            let navBar = app.navigationBars.firstMatch
+            if navBar.exists, !navBar.frame.isEmpty { top = max(top, navBar.frame.maxY) }
         }
         var bottom = window.maxY
         let bar = app.tabBars.firstMatch
@@ -144,6 +147,57 @@ final class AccessibilityAuditTests: XCTestCase {
         let app = launch(["-RMCSample", "YES", "-RMCScreen", "grade"])
         XCTAssertTrue(app.descendants(matching: .any)["gradeCard"].waitForExistence(timeout: 10))
         try audit(app, "grade")
+    }
+
+    // Dec 10: the You tab and its pages.
+
+    @MainActor
+    func testYou() throws {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "you"])
+        XCTAssertTrue(app.descendants(matching: .any)["youTitle"].waitForExistence(timeout: 10))
+        try audit(app, "you", scrolls: 1)
+    }
+
+    @MainActor
+    func testProfile() throws {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "profile"])
+        XCTAssertTrue(app.descendants(matching: .any)["profileTitle"].waitForExistence(timeout: 10))
+        try audit(app, "profile", scrolls: 3)
+    }
+
+    @MainActor
+    func testTimeline() throws {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "timeline"])
+        XCTAssertTrue(app.descendants(matching: .any)["timelineTitle"].waitForExistence(timeout: 10))
+        try audit(app, "timeline")
+    }
+
+    @MainActor
+    func testSensitive() throws {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "sensitive"])
+        XCTAssertTrue(app.descendants(matching: .any)["sensitiveTitle"].waitForExistence(timeout: 10))
+        try audit(app, "sensitive")
+    }
+
+    @MainActor
+    func testCompare() throws {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "compare"])
+        XCTAssertTrue(app.descendants(matching: .any)["compareTitle"].waitForExistence(timeout: 10))
+        try audit(app, "compare")
+    }
+
+    @MainActor
+    func testFacts() throws {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "facts"])
+        XCTAssertTrue(app.descendants(matching: .any)["factsTitle"].waitForExistence(timeout: 10))
+        try audit(app, "facts", scrolls: 3)
+    }
+
+    @MainActor
+    func testChanges() throws {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "changes"])
+        XCTAssertTrue(app.descendants(matching: .any)["changesTitle"].waitForExistence(timeout: 10))
+        try audit(app, "changes")
     }
 
     @MainActor

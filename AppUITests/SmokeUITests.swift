@@ -52,27 +52,30 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Claude knows 6 of 13 facts"].waitForExistence(timeout: 5))
     }
 
-    // 4
+    // 4. The deck is the sample's 5 guesses (Dec 10: grade only the guesses; what you told it is Round 2, a list).
     @MainActor
     func testGradeSwipesAndUndo() {
         let app = launch(["-RMCSample", "YES"])
         app.tabBars.buttons["Grade"].tap()
         let card = app.descendants(matching: .any)["gradeCard"]
         XCTAssertTrue(card.waitForExistence(timeout: 5))
-        XCTAssertTrue(card.label.contains("1 of 13"), card.label)
+        XCTAssertTrue(card.label.contains("1 of 5"), card.label)
         card.swipeRight()
-        XCTAssertTrue(text(app, containing: "2 of 13").waitForExistence(timeout: 5))
+        XCTAssertTrue(text(app, containing: "2 of 5").waitForExistence(timeout: 5))
         app.descendants(matching: .any)["gradeCard"].swipeLeft()
-        XCTAssertTrue(text(app, containing: "3 of 13").waitForExistence(timeout: 5))
+        XCTAssertTrue(text(app, containing: "3 of 5").waitForExistence(timeout: 5))
         app.buttons["gradeUndo"].tap()
-        XCTAssertTrue(text(app, containing: "2 of 13").waitForExistence(timeout: 5))
+        XCTAssertTrue(text(app, containing: "2 of 5").waitForExistence(timeout: 5))
     }
 
-    // 5
+    // 5. Privacy is a page of the You tab (Dec 10).
     @MainActor
     func testPrivacyRequestReachesPreview() {
         let app = launch(["-RMCSample", "YES"])
-        app.tabBars.buttons["Privacy"].tap()
+        app.tabBars.buttons["You"].tap()
+        let privacy = app.buttons["tile-privacy"]
+        XCTAssertTrue(privacy.waitForExistence(timeout: 5))
+        privacy.tap()
         let chatgpt = app.buttons["service-chatgpt"]
         XCTAssertTrue(chatgpt.waitForExistence(timeout: 5))
         chatgpt.tap()
@@ -105,12 +108,16 @@ final class SmokeUITests: XCTestCase {
         XCTAssertEqual(rows.count, 4, "three sent requests and the one draft, not a copy of it")
     }
 
-    // 6
+    // 6. Settings (Your data) is at the bottom of the You tab.
     @MainActor
     func testYourDataSaysNoInternetCode() {
         let app = launch(["-RMCSample", "YES"])
+        let you = app.tabBars.buttons["You"]
+        XCTAssertTrue(you.waitForExistence(timeout: 10))
+        you.tap()
         let button = app.buttons["yourDataButton"]
-        XCTAssertTrue(button.waitForExistence(timeout: 10))
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        if !button.isHittable { app.swipeUp() }
         button.tap()
         XCTAssertTrue(text(app, containing: "What AI Knows has no internet code").waitForExistence(timeout: 5))
     }
@@ -144,16 +151,17 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(reveal.exists)
         XCTAssertTrue(reveal.label.contains("6"), reveal.label)
         app.buttons["revealGrade"].tap()
-        let notTold = app.buttons["gradeNotTold"]
-        XCTAssertTrue(notTold.waitForExistence(timeout: 5))
+        // Round 1 is its 2 guesses. A guess can be right, wrong or out of date, but not "I never told it".
+        let right = app.buttons["gradeYes"]
+        XCTAssertTrue(right.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["gradeOutdated"].exists)
-        XCTAssertTrue(text(app, containing: "1 of 6").exists)
-        notTold.tap()
-        XCTAssertTrue(text(app, containing: "2 of 6").waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["gradeNotTold"].exists)
+        XCTAssertTrue(text(app, containing: "1 of 2").exists)
+        right.tap()
+        XCTAssertTrue(text(app, containing: "2 of 2").waitForExistence(timeout: 5))
         XCTAssertTrue(text(app, containing: "6 things · 0 wrong").exists)
         XCTAssertTrue(app.buttons["checkSettings-chatgpt"].exists)
-        // Grading something brings the Privacy tab.
-        XCTAssertTrue(app.tabBars.buttons["Privacy"].exists)
+        XCTAssertTrue(app.tabBars.buttons["You"].exists)
     }
 
     // Phase 2, S1: a reply shared from another app opens Review, as the AI the reply names.
@@ -166,8 +174,52 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(text(app, containing: "Claude thinks it knows").waitForExistence(timeout: 5))
         app.buttons["Close"].tap()
         XCTAssertTrue(app.staticTexts["6 facts from 1 AI"].waitForExistence(timeout: 5))
-        // Nothing graded yet: no Privacy tab.
-        XCTAssertFalse(app.tabBars.buttons["Privacy"].exists)
+        // The You tab comes with the first map.
+        XCTAssertTrue(app.tabBars.buttons["You"].exists)
+    }
+
+    // Dec 10: the time slider fills the map in, month by month, from when each AI says it learned each thing.
+    @MainActor
+    func testTimeSliderShowsTheMapAsOfAMonth() {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "map"])
+        let slider = app.sliders["timeSlider"]
+        XCTAssertTrue(slider.waitForExistence(timeout: 10))
+        XCTAssertTrue((slider.value as? String ?? "").hasPrefix("Now, 13 things"), "\(slider.value ?? "")")
+        slider.adjust(toNormalizedSliderPosition: 0)
+        // The sample's earliest date is ChatGPT's "Prefers short, direct answers", March 2024.
+        expectation(for: NSPredicate(format: "value == %@", "Mar 2024, 1 thing"), evaluatedWith: slider)
+        waitForExpectations(timeout: 5)
+        XCTAssertTrue(app.buttons["pill-Preferences"].exists)
+        XCTAssertFalse(app.buttons["pill-Goals"].exists)
+    }
+
+    // Dec 10: search across every fact, on the You tab's All facts page.
+    @MainActor
+    func testSearchFindsAFact() {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "facts"])
+        let field = app.textFields["factSearch"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("python")
+        XCTAssertTrue(app.descendants(matching: .any)["searchResults"].waitForExistence(timeout: 5))
+        XCTAssertTrue(text(app, containing: "1 found").exists)
+        XCTAssertTrue(text(app, containing: "Comfortable with Python").exists)
+    }
+
+    // Dec 10: the You tab's tiles open their pages.
+    @MainActor
+    func testYouTabOpensItsPages() {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "you"])
+        XCTAssertTrue(app.descendants(matching: .any)["youTitle"].waitForExistence(timeout: 10))
+        for (tile, title) in [("tile-profile", "profileTitle"), ("tile-timeline", "timelineTitle"),
+                              ("tile-compare", "compareTitle"), ("tile-changes", "changesTitle")] {
+            let button = app.buttons[tile]
+            XCTAssertTrue(button.waitForExistence(timeout: 5), tile)
+            button.tap()
+            XCTAssertTrue(app.descendants(matching: .any)[title].waitForExistence(timeout: 5), title)
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(app.descendants(matching: .any)["youTitle"].waitForExistence(timeout: 5))
+        }
     }
 
     // "Open ChatGPT" copies the prompt and opens ChatGPT with it. Not tapped here: it would leave the app.

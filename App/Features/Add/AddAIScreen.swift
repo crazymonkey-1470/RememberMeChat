@@ -9,6 +9,7 @@ struct AddAIScreen: View {
     @State private var otherName = ""
     @State private var reply = ""
     @State private var copied = false
+    @State private var copiedMore = false
     @State private var showPrompt = false
     @State private var error: String?
     @State private var notices: [String] = []
@@ -73,6 +74,9 @@ struct AddAIScreen: View {
                     }
                     MetaText(openHelp)
                     MetaText("Using \(aiLabel) on a Mac? Copy the prompt here and paste it there. With the same Apple Account on both, what you copy on one pastes on the other.")
+                    if model.vault.importedAIs.contains(pickedKey) {
+                        getMore
+                    }
                     DisclosureGroup(isExpanded: $showPrompt) {
                         Text(Prompts.master)
                             .font(Typo.mono)
@@ -123,10 +127,14 @@ struct AddAIScreen: View {
                             .accessibilityIdentifier("importError")
                     }
                     ForEach(notices, id: \.self) { MetaText($0, color: Tok.guessText) }
-                    Button(reading ? "Reading…" : "Add to my map") { start() }
-                        .buttonStyle(.primary)
-                        .disabled(reading || reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                        .accessibilityIdentifier("addToMap")
+                    // With a reply in the box, the button is pinned at the bottom of the screen instead (below), so a
+                    // long reply never hides it (Andrew, Dec 10).
+                    if !hasReply {
+                        Button("Add to my map") { start() }
+                            .buttonStyle(.primary)
+                            .disabled(true)
+                            .accessibilityIdentifier("addToMap")
+                    }
                     MetaText("Or in \(aiLabel), select the reply's text › Share › What AI Knows. Not its share-link button: that makes the chat public.")
                     DisclosureGroup(isExpanded: $showTrouble) {
                         VStack(alignment: .leading, spacing: 8) {
@@ -145,6 +153,9 @@ struct AddAIScreen: View {
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if hasReply { addBar }
+        }
         .background(Tok.ground.ignoresSafeArea())
         .sheet(item: $review) { item in
             ReviewSheet(item: item, onAdd: { finish($0) }, onCancel: { review = nil })
@@ -163,6 +174,51 @@ struct AddAIScreen: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("The sample is removed before your own AI is added, so the two never mix.")
+        }
+    }
+
+    private var hasReply: Bool { !reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    /// A reply this long (in bytes) gets a note that reading it can take a moment.
+    static let longReply = 20_000
+
+    /// "Add to my map", pinned above the tab bar (and the keyboard) once there's a reply to add.
+    private var addBar: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button(reading ? "Reading…" : "Add to my map") { start() }
+                .buttonStyle(.primary)
+                .disabled(reading)
+                .accessibilityIdentifier("addToMap")
+            if reading || reply.utf8.count > Self.longReply {
+                MetaText("Long replies can take a few seconds to read.")
+                    .accessibilityIdentifier("longReplyNote")
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+        .background(Tok.ground)
+        .overlay(alignment: .top) { Rectangle().fill(Tok.border).frame(height: 1) }
+    }
+
+    /// "Get more" (Dec 10): for an AI that's already on the map. Some AIs, like Grok, look things up in past chats
+    /// when asked and return only a slice; asking again, topic by topic, gets more. Its full reply takes the place
+    /// of the last one, and What changed shows the difference.
+    private var getMore: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            RowDivider().padding(.vertical, 4)
+            Text("\(aiLabel) is on your map. Think it knows more?").font(Typo.bodyMedium).foregroundStyle(Tok.text)
+                .fixedSize(horizontal: false, vertical: true)
+            MetaText("Send this in the same chat as before. It asks for everything again, topic by topic. Paste the reply below: it takes the place of the last one.")
+            Button(copiedMore ? "Copied" : "Copy the Get more prompt") {
+                Clipboard.copy(Prompts.more(aiKey: pickedKey), sensitive: false)
+                copiedMore = true
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(2))
+                    copiedMore = false
+                }
+            }
+            .buttonStyle(.secondary)
+            .accessibilityIdentifier("copyMorePrompt")
         }
     }
 

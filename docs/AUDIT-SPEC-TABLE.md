@@ -35,7 +35,7 @@ Checked 2026-12-06 against `docs/OVERNIGHT-PROMPT.md` (v1), `docs/PHASE2-PROMPT.
 | 28 | Transparency report: counts only | `RMCCore/TransparencyReport.swift` | `testCountsOnlyAndNoFactText` |
 | 29 | Nudges: back up, still reported, overdue | `RMCCore/Nudges.swift` | `testStillReportedTriggersNudge` (backup and overdue read in code) |
 | 30 | Tidy duplicates (merge, undo) | `RMCCore/Merge.swift`, `App/Features/Data/TidyDuplicates.swift` | `MergeTests` (5) |
-| 31 | Privacy tab appears after grading or a request | `AppModel.showsPrivacyTab`, `RootView.swift` | UI smoke (Privacy tab before/after grading) |
+| 31 | The You tab (profile, timeline, privacy, settings…) appears with the first map (was: Privacy tab after grading or a request; Dec 10 2026) | `AppModel.showsYouTab`, `RootView.swift` | UI smoke (`testSharedReplyOpensReview`, `testReviewBeforeAdding`) |
 | 32 | Old vaults still load (grades, import origin) | `Models.swift` `decodeIfPresent` | `testOldGradesStillRead`, `testOldImportsReadAsAsked` |
 
 ## Phase 2 (PHASE2-PROMPT)

@@ -1,7 +1,8 @@
 import SwiftUI
 import RMCCore
 
-enum AppTab: Hashable { case map, grade, add, privacy }
+/// The tabs. "You" is the page of pages (Andrew, Dec 10): profile, timeline, privacy, settings and the rest.
+enum AppTab: Hashable { case map, grade, add, you }
 
 /// What a privacy request sheet starts with. A new request only asks to see the data: deleting it is the person's own
 /// choice, unless they started from a delete action (which passes `.delete`). With `draftId`, the sheet reopens that
@@ -22,7 +23,6 @@ extension RequestSeed {
 }
 
 enum ActiveSheet: Identifiable, Equatable {
-    case profile
     case data
     case resultsCard
     case reveal(aiKey: String)
@@ -33,7 +33,6 @@ enum ActiveSheet: Identifiable, Equatable {
 
     var id: String {
         switch self {
-        case .profile: return "profile"
         case .data: return "data"
         case .resultsCard: return "results"
         case .reveal(let ai): return "reveal-\(ai)"
@@ -45,7 +44,16 @@ enum ActiveSheet: Identifiable, Equatable {
     }
 }
 
-enum PrivacyRoute: Hashable {
+/// The pages of the You tab. The privacy pages open from the Privacy page, so a path to one of them starts with
+/// `.privacy`.
+enum YouRoute: Hashable {
+    case profile
+    case timeline
+    case sensitive
+    case compare
+    case facts
+    case changes
+    case privacy
     case service(String)
     case requests
     case request(String)
@@ -85,7 +93,7 @@ final class AppModel {
     private(set) var isSample: Bool
     var tab: AppTab = .map
     var sheet: ActiveSheet?
-    var privacyPath: [PrivacyRoute] = []
+    var youPath: [YouRoute] = []
     var mapFilter: String?
     var selectedGroupId: String?
     var toast: Toast?
@@ -100,6 +108,10 @@ final class AppModel {
     var restoreError: String?
     /// A reply shared from another app, waiting for the Add screen to open Review (phase 2, S1).
     var sharedReply: String?
+    /// Set by "Play it on the map" (Timeline): the map's time slider plays once, then clears it.
+    var playMapTimeline = false
+    /// A part of Your data to scroll to when it opens ("tidy" from the tidy-up nudge).
+    var dataScrollTarget: String?
 
     let launch: LaunchOptions
     @ObservationIgnored private let realStore: any VaultStore
@@ -175,10 +187,26 @@ final class AppModel {
 
     var store: any VaultStore { isSample ? sampleStore : realStore }
 
-    /// The Privacy tab (requests, rights, Learn) shows once something has been graded or asked, or for the sample.
-    /// Before that, the app is just: add an AI, see the result, check it.
-    var showsPrivacyTab: Bool {
-        isSample || !vault.grades.isEmpty || !vault.forgetRequests.isEmpty || !vault.privacyRequests.isEmpty
+    /// The You tab shows once there's a map: before that, the app is just: add an AI, see the result, check it.
+    var showsYouTab: Bool { hasFacts }
+
+    /// Opens a page of the You tab.
+    func open(_ route: YouRoute) {
+        sheet = nil
+        tab = .you
+        youPath = [route]
+    }
+
+    /// Opens Your data at Tidy up duplicates.
+    func openTidy() {
+        dataScrollTarget = "tidy"
+        sheet = .data
+    }
+
+    /// Opens the Privacy page of the You tab, and `routes` from there.
+    func openPrivacy(_ routes: [YouRoute] = []) {
+        tab = .you
+        youPath = [.privacy] + routes
     }
     /// vault.json, for the Troubleshooting encryption line; nil with an in-memory store.
     var realVaultURL: URL? { (realStore as? FileVaultStore)?.url }
@@ -258,7 +286,7 @@ final class AppModel {
         mapFilter = nil
         selectedGroupId = nil
         sheet = nil
-        privacyPath = []
+        youPath = []
         tab = .map
     }
 
@@ -276,7 +304,42 @@ final class AppModel {
         var result: ImportResult?
         mutate { result = $0.apply(prepared, now: Date()) }
         saveNow()
+        if prepared.origin == .asked && prepared.reply.complete { scheduleCheckup() }
         return result!
+    }
+
+    // MARK: Monthly check-up
+
+    static let checkupId = "checkup"
+
+    /// Turns the monthly check-up reminder on or off. Returns false when reminders are off for the app.
+    func setCheckup(_ on: Bool) async -> Bool {
+        guard on else {
+            mutate { $0.settings.checkupReminder = false }
+            Reminders.cancel(ids: [Self.checkupId])
+            return true
+        }
+        let ok = await scheduleCheckupNow()
+        mutate { $0.settings.checkupReminder = ok }
+        return ok
+    }
+
+    /// Moves the reminder to a month after the latest reply, when it's on.
+    func scheduleCheckup() {
+        guard vault.settings.checkupReminder == true, !isSample else { return }
+        Task { _ = await scheduleCheckupNow() }
+    }
+
+    /// The reminder says only that it's time to ask again: never a fact, since it can show on the lock screen.
+    private func scheduleCheckupNow() async -> Bool {
+        Reminders.cancel(ids: [Self.checkupId])
+        let due = Checkup.due(for: vault) ?? Date().addingTimeInterval(Double(Checkup.everyDays) * 86_400)
+        // 9:00 on the day it's due; if that has passed (no reply for a month, or due later today), tomorrow at 9:00.
+        var at = Reminders.nineAM(on: due)
+        if at <= Date() { at = Reminders.nineAM(on: Date().addingTimeInterval(86_400)) }
+        return await Reminders.schedule(id: Self.checkupId, title: "Time for your monthly check-up",
+                                        body: "Ask your AIs again to see what they've learned about you since last time.",
+                                        at: at)
     }
 
     // MARK: Grades and edits

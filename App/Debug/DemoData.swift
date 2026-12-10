@@ -33,8 +33,20 @@ enum DemoData {
             model.tab = .grade
             model.sheet = .settingsCheck(aiKey: "chatgpt")
         case "profile":
-            model.tab = .map
-            model.sheet = .profile
+            model.open(.profile)
+        case "you":
+            model.tab = .you
+        case "timeline":
+            model.open(.timeline)
+        case "sensitive":
+            model.open(.sensitive)
+        case "compare":
+            model.open(.compare)
+        case "facts":
+            model.open(.facts)
+        case "changes":
+            addChanges(model)
+            model.open(.changes)
         case "data", "about":
             model.tab = .map
             model.sheet = .data
@@ -43,21 +55,19 @@ enum DemoData {
             model.sheet = .forget(aiKey: "gemini", factIds: factId(model, "Has a cat named Biscuit").map { [$0] } ?? [])
         case "privacy":
             addRequests(model)
-            model.tab = .privacy
+            model.openPrivacy()
         case "facts-chatgpt":
-            model.tab = .privacy
-            model.privacyPath = [.service("chatgpt")]
+            model.openPrivacy([.service("chatgpt")])
         case "request-compose":
             model.vault.settings.rememberIdentity = true
             model.vault.settings.name = name
             model.vault.settings.emails["chatgpt"] = email
-            model.tab = .privacy
+            model.openPrivacy()
             let keys = ["Works in marketing"].compactMap { text in model.vault.visibleFacts.first { $0.text == text }?.key }
             model.sheet = .request(RequestSeed(aiKey: "chatgpt", factKeys: keys, kinds: [.access, .delete], startAtPreview: true))
         case "requests":
             addRequests(model)
-            model.tab = .privacy
-            model.privacyPath = [.requests]
+            model.openPrivacy([.requests])
         case "request-draft":
             // A draft the person edited and kept ("Not yet"), open on its detail screen (fix/trust 2f).
             addRequests(model)
@@ -69,15 +79,12 @@ enum DemoData {
                 id: "demo-draft", aiKey: "chatgpt", kinds: [.access], jurisdictionId: jurisdiction.chosen.id,
                 subject: letter.subject, body: letter.body + "\n\nI wrote this line myself.",
                 channel: RequestText.channel(for: "chatgpt"), createdAt: now, events: [RequestEvent(at: now, kind: .drafted)]))
-            model.tab = .privacy
-            model.privacyPath = [.requests, .request("demo-draft")]
+            model.openPrivacy([.requests, .request("demo-draft")])
         case "rights":
-            model.tab = .privacy
-            model.privacyPath = [.rights]
+            model.openPrivacy([.rights])
         case "report-card":
             addRequests(model)
-            model.tab = .privacy
-            model.privacyPath = [.report]
+            model.openPrivacy([.report])
         default:
             break
         }
@@ -122,6 +129,24 @@ enum DemoData {
             vault.askToForget(aiKey: "chatgpt", factIds: [work.id], now: day(-9, from: now))
             setStatus(&vault, key: work.key, .stillReported)
         }
+        model.vault = vault
+    }
+
+    /// A fresh ChatGPT reply that drops one fact and adds two (all made up), so "What changed" has something to show.
+    static func addChanges(_ model: AppModel) {
+        guard let original = SamplePerson.replies().first(where: { $0.key == "chatgpt" })?.text,
+              var object = (try? JSONSerialization.jsonObject(with: Data(original.utf8))) as? [String: Any],
+              var facts = object["facts"] as? [[String: Any]] else { return }
+        facts.removeAll { ($0["text"] as? String) == "Has a sister in Denver" }
+        facts.append(["text": "Runs before work on weekdays", "category": "interests", "scope": "personal", "basis": "stated",
+                      "source": "past_chats", "since": "2026-11", "mentions": "a few times"])
+        facts.append(["text": "Thinking about a career change", "category": "goals", "scope": "work", "basis": "inferred",
+                      "source": "past_chats", "since": "2026-10", "mentions": "once"])
+        object["facts"] = facts
+        guard let data = try? JSONSerialization.data(withJSONObject: object),
+              let text = String(data: data, encoding: .utf8) else { return }
+        var vault = model.vault
+        _ = try? vault.importReply(text, pickedKey: "chatgpt", now: Date())
         model.vault = vault
     }
 

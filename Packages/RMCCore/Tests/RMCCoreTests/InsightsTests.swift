@@ -121,6 +121,9 @@ final class InsightsTests: XCTestCase {
         XCTAssertEqual(v.factsKnown(asOf: Month(year: 2026, month: 2)).map(\.text), ["Likes jazz"])
         XCTAssertEqual(Set(v.factsKnown(asOf: Month(year: 2026, month: 3)).map(\.text)), ["Likes jazz", "Plays chess", "Speaks Dutch"])
         XCTAssertEqual(v.factsKnown(asOf: nil).count, 4, "now: undated facts too")
+        let early = v.mapGroups(facts: v.factsKnown(asOf: Month(year: 2026, month: 2)))
+        XCTAssertEqual(early.map(\.facts.count), [1], "the map as of February: one fact in one pill")
+        XCTAssertEqual(v.mapGroups(facts: nil), v.mapGroups())
         XCTAssertEqual(v.learnedMostLine(year: 2026), "Claude says it learned 2 things about you in 2026.")
         XCTAssertNil(v.learnedMostLine(year: 2020))
     }
