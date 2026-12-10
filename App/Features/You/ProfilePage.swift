@@ -80,8 +80,8 @@ struct ProfileDossier: View {
 
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .center, spacing: 14) {
+                    // Not hidden: the audit flags text on screen that VoiceOver can't reach (Xcode 27.2).
                     YouNode(diameter: 64)
-                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text("AI PROFILE")
                             .font(Typo.wordmark)

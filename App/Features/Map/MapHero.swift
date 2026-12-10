@@ -265,7 +265,10 @@ struct YouNode: View {
         Circle()
             .fill(Tok.heading)
             .frame(width: diameter, height: diameter)
-            .overlay(Text("You").font(Typo.you).foregroundStyle(Tok.onHeading).dynamicTypeSize(...DynamicTypeSize.large))
+            // The word follows the text size until it fills the circle, then shrinks to fit. It was capped at Large,
+            // which the accessibility audit reports as a font size the user can't change (Xcode 27.2).
+            .overlay(Text("You").font(Typo.you).foregroundStyle(Tok.onHeading)
+                .lineLimit(1).minimumScaleFactor(0.3).padding(diameter * 0.12))
     }
 }
 

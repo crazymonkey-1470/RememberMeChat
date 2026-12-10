@@ -47,8 +47,15 @@ struct YouHome: View {
     var body: some View {
         let vault = model.vault
         let now = Date()
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top),
-                            count: typeSize.isAccessibilitySize ? 1 : 2)
+        let tiles = [
+            TileInfo(route: .timeline, title: "Timeline", icon: "chart.xyaxis.line", subtitle: timelineLine(vault, now: now)),
+            TileInfo(route: .sensitive, title: "Sensitive things", icon: "exclamationmark.shield", subtitle: sensitiveLine(vault)),
+            TileInfo(route: .compare, title: "Which AI knows you best", icon: "chart.bar.xaxis", subtitle: compareLine(vault)),
+            TileInfo(route: .facts, title: "All facts", icon: "magnifyingglass", subtitle: factsLine(vault, now: now)),
+            TileInfo(route: .changes, title: "What changed", icon: "arrow.triangle.2.circlepath", subtitle: changesLine(vault)),
+            TileInfo(route: .privacy, title: "Privacy", icon: "hand.raised", subtitle: privacyLine(vault, now: now)),
+        ]
+        let perRow = typeSize.isAccessibilitySize ? 1 : 2
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
@@ -61,13 +68,16 @@ struct YouHome: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("tile-profile")
 
-                LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
-                    tile(.timeline, "Timeline", icon: "chart.xyaxis.line", subtitle: timelineLine(vault, now: now))
-                    tile(.sensitive, "Sensitive things", icon: "exclamationmark.shield", subtitle: sensitiveLine(vault))
-                    tile(.compare, "Which AI knows you best", icon: "chart.bar.xaxis", subtitle: compareLine(vault))
-                    tile(.facts, "All facts", icon: "magnifyingglass", subtitle: factsLine(vault, now: now))
-                    tile(.changes, "What changed", icon: "arrow.triangle.2.circlepath", subtitle: changesLine(vault))
-                    tile(.privacy, "Privacy", icon: "hand.raised", subtitle: privacyLine(vault, now: now))
+                // Rows of plain stacks, not a lazy grid: in a lazy grid the lower tiles went stale when the text size
+                // changed, and the accessibility audit read their text as unable to grow (Xcode 27.2).
+                VStack(spacing: 12) {
+                    ForEach(Array(stride(from: 0, to: tiles.count, by: perRow)), id: \.self) { start in
+                        HStack(alignment: .top, spacing: 12) {
+                            ForEach(tiles[start..<min(start + perRow, tiles.count)]) { info in
+                                tile(info.route, info.title, icon: info.icon, subtitle: info.subtitle)
+                            }
+                        }
+                    }
                 }
 
                 Button { model.sheet = .data } label: { SettingsRow() }
@@ -78,6 +88,14 @@ struct YouHome: View {
             .padding(.bottom, 24)
         }
         .background(Tok.ground.ignoresSafeArea())
+    }
+
+    private struct TileInfo: Identifiable {
+        var route: YouRoute
+        var title: String
+        var icon: String
+        var subtitle: String
+        var id: String { title }
     }
 
     private func tile(_ route: YouRoute, _ title: String, icon: String, subtitle: String) -> some View {

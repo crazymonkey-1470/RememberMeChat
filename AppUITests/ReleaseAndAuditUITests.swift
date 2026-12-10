@@ -103,15 +103,27 @@ final class AccessibilityAuditTests: XCTestCase {
             if pass > 0 { scrollDown(app) } else { Thread.sleep(forTimeInterval: 1) }
             let clear = clearArea(app, tabScreen: tabScreen, scrolled: pass > 0)
             let checks: XCUIAccessibilityAuditType = pass == 0 ? .all : XCUIAccessibilityAuditType.all.subtracting(Self.pixelChecks)
+            var pictured = false
             try app.performAccessibilityAudit(for: checks) { issue in
                 if self.ignored(issue) { return true }
                 var element = "no element"
                 if let e = issue.element, e.exists {
                     if !e.frame.isEmpty, !clear.contains(e.frame), !self.isFixedBar(e, app) { return true }
-                    element = "type \(e.elementType.rawValue), id '\(e.identifier)', label '\(e.label)'"
+                    element = "type \(e.elementType.rawValue), id '\(e.identifier)', \(e.frame.integral), label '\(e.label)'"
+                } else if !pictured {
+                    // An issue with no element (such as text with no accessibility element) can't be pointed at,
+                    // so keep a picture of the screen as the audit saw it, in the test results.
+                    let shot = XCTAttachment(screenshot: app.screenshot())
+                    shot.name = "\(screen) pass \(pass): \(Self.name(issue.auditType))"
+                    shot.lifetime = .keepAlways
+                    self.add(shot)
+                    pictured = true
                 }
                 let line = "\(Self.name(issue.auditType)): \(issue.compactDescription) [\(element)]"
-                if !found.contains(line) { found.append(line) }
+                if !found.contains(line) {
+                    found.append(line)
+                    print("AUDIT-DETAIL \(screen) pass \(pass): \(issue.detailedDescription)")
+                }
                 return true
             }
         }

@@ -295,6 +295,11 @@ struct CardSection<Content: View>: View {
                 Spacer(minLength: 0)
                 if let trailing { MetaText(trailing) }
             }
+            // One heading for VoiceOver ("People close to you, 1"), covering the symbol too: a hidden symbol on its
+            // own, such as two people or a 2×2 grid, was read by the audit as text with no element (Xcode 27.2).
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(trailing.map { "\(title), \($0)" } ?? title)
+            .accessibilityAddTraits([.isHeader, .isStaticText])
             .padding(.bottom, 6)
             content
         }

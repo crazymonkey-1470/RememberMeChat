@@ -89,7 +89,7 @@ struct TimelinePage: View {
             }
             .chartForegroundStyleScale(domain: labels, range: ais.map { Tok.ai($0) })
             .chartXSelection(value: $selected)
-            .chartLegend(position: .bottom, alignment: .leading, spacing: 10)
+            .chartLegend(.hidden)
             .chartXAxis {
                 AxisMarks(values: .automatic(desiredCount: 4)) { _ in
                     AxisGridLine().foregroundStyle(Tok.border)
@@ -103,10 +103,42 @@ struct TimelinePage: View {
                 }
             }
             .frame(height: 240)
+            // One element for VoiceOver that reads the month shown and steps through the months (swipe up or down),
+            // as dragging does. It also covers the axis labels, which the audit flagged as text with no element
+            // (Xcode 27.2). The table below has every number too.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Things each AI says it knew, by month")
+            .accessibilityValue(readout(timeline, month: shown, ais: ais))
+            .accessibilityAdjustableAction { direction in
+                let months = timeline.months
+                guard !months.isEmpty else { return }
+                let index = months.firstIndex(of: shown) ?? months.count - 1
+                switch direction {
+                case .increment: selected = Self.plotDate(months[min(index + 1, months.count - 1)])
+                case .decrement: selected = Self.plotDate(months[max(index - 1, 0)])
+                @unknown default: break
+                }
+            }
             .accessibilityIdentifier("timelineChart")
+            legend(ais)
             MetaText("Touch and drag across the chart to read a month.")
         }
         .card()
+    }
+
+    /// The chart's key, drawn here and not by Swift Charts: its legend kept one text size whatever the setting (the
+    /// accessibility audit flagged it, Xcode 27.2), and it showed only the color. Each entry has its line's dash too.
+    private func legend(_ ais: [String]) -> some View {
+        FlowLayout(spacing: 12) {
+            ForEach(ais, id: \.self) { ai in
+                HStack(spacing: 6) {
+                    DashSample(color: Tok.ai(ai), dash: dash(for: ai, in: ais))
+                    Text(model.vault.label(for: ai)).font(Typo.meta).foregroundStyle(Tok.text)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .accessibilityIdentifier("timelineLegend")
     }
 
     /// "Mar 2026: ChatGPT 4 · Claude 2"

@@ -338,8 +338,10 @@ struct FactsPanel: View {
         .accessibilityIdentifier("factsPanel")
     }
 
+    /// A plain stack, not a lazy one: inside the map page's scroll view, a lazy stack let rows near the bottom go
+    /// stale when the text size changed, and the accessibility audit read them as text that can't grow (Xcode 27.2).
     private var rows: some View {
-        LazyVStack(spacing: 0) {
+        VStack(spacing: 0) {
             ForEach(group.facts) { fact in
                 FactRow(fact: fact, dimmed: model.mapFilter.map { !fact.isReported(by: $0) } ?? false) {
                     model.sheet = .detail(factId: fact.id)

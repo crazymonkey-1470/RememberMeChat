@@ -79,6 +79,7 @@ struct ComparePage: View {
                         .padding(.vertical, 8)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("\(column.label): \(Plural.things(column.total)), \(column.percentOfAll)% of your map")
+                        .accessibilityAddTraits(.isStaticText)
                     }
                     MetaText("Facts more than one AI knows count for each of them, so the shares add up to more than 100%.")
                         .padding(.top, 4)
@@ -107,6 +108,9 @@ struct ComparePage: View {
                             .padding(.vertical, 8)
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel(topicLine(category, comparison))
+                            // Read as text: as a plain element, the audit took it for a control and found a row
+                            // without a "Most:" line (19 pt) too small to tap (Xcode 27.2).
+                            .accessibilityAddTraits(.isStaticText)
                         }
                     }
                 }
