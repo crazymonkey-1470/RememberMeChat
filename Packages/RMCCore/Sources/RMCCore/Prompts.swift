@@ -11,6 +11,14 @@ public enum Prompts {
     public static let master: String = load("master-prompt")
     public static let forgetTemplate: String = load("forget-prompt")
     public static let mergeTemplate: String = load("merge-prompt")
+    public static let moreTemplate: String = load("more-prompt")
+
+    /// "Get more": a follow-up for the same chat, asking for the full list again, topic by topic, with a hint for
+    /// where that AI keeps more (its `more` line in services.json).
+    public static func more(aiKey: String, registry: ServiceRegistry = .shared) -> String {
+        let hint = registry.isKnown(aiKey) ? registry.info(for: aiKey).more ?? "" : ""
+        return moreTemplate.replacingOccurrences(of: "{{HINT}}", with: hint.isEmpty ? "" : " " + hint)
+    }
 
     /// Fills `{{FACTS}}`.
     public static func fill(_ template: String, facts: String) -> String {

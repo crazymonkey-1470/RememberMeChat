@@ -42,6 +42,10 @@ public struct Results: Sendable, Equatable {
     public var perAI: [AIResults]
     /// Graded "Out of date": counted apart from wrong.
     public var outOfDate: Int = 0
+    /// Distinct facts some AI marked as its guess, and of those, how many were graded and how many graded wrong.
+    public var guesses: Int = 0
+    public var guessesGraded: Int = 0
+    public var guessesWrong: Int = 0
 }
 
 public enum Plural {
@@ -90,8 +94,11 @@ extension Vault {
         }
         let all = facts.values.filter { !$0.deleted && !$0.sources.isEmpty }
         let graded = all.compactMap { grades[$0.key]?.value }
+        let guesses = all.filter(isGuess)
+        let guessGrades = guesses.compactMap { grades[$0.key]?.value }
         return Results(knows: all.count, graded: graded.count, wrong: graded.filter { $0 == .no }.count,
                        notTold: graded.filter { $0 == .notTold }.count, notInSettings: missing?.count, perAI: perAI,
-                       outOfDate: graded.filter { $0 == .outdated }.count)
+                       outOfDate: graded.filter { $0 == .outdated }.count, guesses: guesses.count,
+                       guessesGraded: guessGrades.count, guessesWrong: guessGrades.filter { $0 == .no }.count)
     }
 }

@@ -38,6 +38,10 @@ public struct Vault: Codable, Sendable, Equatable {
     public var privacyRequests: [PrivacyRequest]
     public var settings: Settings
     public var mergeUndo: [String: Fact]?               // M8 only
+    /// What the latest fresh reply changed, by AI key. Files saved before Dec 10 2026 have none.
+    public var changes: [String: ImportChanges]?
+    /// A dated count after each complete reply, oldest first. Files saved before Dec 10 2026 have none.
+    public var history: [HistoryPoint]?
 
     public init(now: Date = Date()) {
         createdAt = now
@@ -50,6 +54,8 @@ public struct Vault: Codable, Sendable, Equatable {
         privacyRequests = []
         settings = Settings()
         mergeUndo = nil
+        changes = nil
+        history = nil
     }
 }
 
@@ -409,6 +415,8 @@ public struct Settings: Codable, Sendable, Equatable {
     public var countryName: String?
     public var lastBackupAt: Date?
     public var dismissed: [String: Date] = [:]
+    /// Remind me to ask my AIs again a month after the latest reply. Nil (off) in files saved before Dec 10 2026.
+    public var checkupReminder: Bool?
 
     public init() {}
 }

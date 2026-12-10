@@ -39,3 +39,27 @@ func sampleVault(now: Date = day()) -> Vault {
 extension Vault {
     func fact(text: String) -> Fact? { facts.values.first { $0.text == text } }
 }
+
+/// One fact for `replyJSON`: its text, and optionally its category, basis, date and how often it came up.
+struct TestFact {
+    var text: String
+    var category = "other"
+    var basis = "stated"
+    var since: String?
+    var mentions: String?
+
+    init(_ text: String, category: String = "other", basis: String = "stated", since: String? = nil, mentions: String? = nil) {
+        self.text = text; self.category = category; self.basis = basis; self.since = since; self.mentions = mentions
+    }
+}
+
+/// A reply in the prompt's format.
+func replyJSON(_ ai: String, _ facts: [TestFact], complete: Bool = true) -> String {
+    let items = facts.map { f -> String in
+        var parts = [#""text":"\#(f.text)""#, #""category":"\#(f.category)""#, #""basis":"\#(f.basis)""#, #""source":"past_chats""#]
+        if let s = f.since { parts.append(#""since":"\#(s)""#) }
+        if let m = f.mentions { parts.append(#""mentions":"\#(m)""#) }
+        return "{" + parts.joined(separator: ",") + "}"
+    }
+    return #"{"rmc":"0.1","ai":"\#(ai)","memory_access":["past_chats"],"complete":\#(complete),"facts":[\#(items.joined(separator: ","))]}"#
+}

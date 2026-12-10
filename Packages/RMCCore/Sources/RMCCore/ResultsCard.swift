@@ -38,7 +38,8 @@ public struct ResultsCardData: Sendable, Equatable {
     public var tail: String
     /// "ChatGPT thinks it knows 47 things about me." or "My AIs think they know 47 things about me."
     public var headline: String { count == 0 ? "What do AIs know about me?" : "\(lead) \(count) \(tail)" }
-    /// Up to four short lines: never told, not in settings, wrong, out of date. Lines with nothing to say are left out.
+    /// Up to five short lines: wrong guesses, never told, not in settings, other wrong facts, out of date. Lines with
+    /// nothing to say are left out.
     public var lines: [String]
     /// One row per AI when there's more than one.
     public var rows: [Row]
@@ -60,14 +61,21 @@ public struct ResultsCardData: Sendable, Equatable {
         let tail = "\(n == 1 ? "thing" : "things") about me."
         let its = one == nil ? "their" : "its"
         var lines: [String] = []
+        if results.guessesGraded > 0 {
+            let w = results.guessesWrong
+            lines.append("\(w) of \(its) \(results.guessesGraded) \(results.guessesGraded == 1 ? "guess" : "guesses") I checked \(w == 1 ? "was" : "were") wrong.")
+        }
         if results.notTold > 0 {
             lines.append("\(Plural.things(results.notTold)) I don't remember telling \(one == nil ? "them" : "it").")
         }
         if let m = results.notInSettings, m > 0 {
             lines.append("\(m) \(m == 1 ? "isn't" : "aren't") in \(its) settings.")
         }
-        if results.wrong > 0 {
-            lines.append("\(results.wrong) \(results.wrong == 1 ? "is" : "are") wrong.")
+        let toldWrong = results.wrong - results.guessesWrong
+        if toldWrong > 0 {
+            lines.append(results.guessesGraded > 0
+                ? "\(toldWrong) more \(toldWrong == 1 ? "is" : "are") wrong."
+                : "\(toldWrong) \(toldWrong == 1 ? "is" : "are") wrong.")
         }
         if results.outOfDate > 0 {
             lines.append("\(results.outOfDate) \(results.outOfDate == 1 ? "is" : "are") out of date.")

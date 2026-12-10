@@ -48,7 +48,8 @@ final class ScoreTests: XCTestCase {
         let v = graded()
         let card = ResultsCardData.make(from: v)
         XCTAssertEqual(card.headline, "My AIs think they know 13 things about me.")
-        XCTAssertEqual(card.lines, ["3 are wrong."])
+        // All three wrong facts are guesses (Dec 10 2026: the card leads with how many guesses were wrong).
+        XCTAssertEqual(card.lines, ["3 of their 5 guesses I checked were wrong."])
         XCTAssertEqual(card.rows.map(\.label), ["ChatGPT", "Claude", "Gemini"])
         XCTAssertEqual(card.rows[0].line, "7 things")
         // No fact text by default.

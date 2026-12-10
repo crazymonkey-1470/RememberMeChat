@@ -52,6 +52,8 @@ public struct ImportResult: Sendable, Equatable {
     public var overCap: Int
     public var mismatchNote: String?
     public var plan: ImportPlan
+    /// What this reply changed against the one it replaced; nil unless it replaced one.
+    public var changes: ImportChanges? = nil
 }
 
 /// What reading a paste gave (phase 2, section 6.3).
@@ -198,6 +200,9 @@ extension Vault {
             imports.append(ImportRecord(id: recordId, aiKey: key, aiLabel: prepared.aiLabel, importedAt: now,
                                         memoryAccess: reply.memoryAccess, complete: reply.complete, origin: origin))
         }
+        // What the replies this one replaces reported, for "what changed" (taken before their sources go).
+        let older = Set(imports.filter { $0.aiKey == key && $0.origin == origin && $0.id != recordId }.map(\.id))
+        let before = origin == .asked && reply.complete ? snapshot(of: older) : nil
         // A complete reply replaces the one before it now. A reply in parts does that when its last part arrives.
         var swapped = reply.complete && plan == .replace && swapIn(recordId, aiKey: key, origin: origin)
 
@@ -229,7 +234,9 @@ extension Vault {
         }
 
         if reply.complete && plan == .continuePart { swapped = swapIn(recordId, aiKey: key, origin: origin) }
+        if swapped, let before { recordChanges(importId: recordId, before: before, aiKey: key, now: now) }
         if swapped { pruneOrphans() }
+        if reply.complete && origin == .asked { recordHistory(importId: recordId, aiKey: key, now: now) }
         // Only a reply to the prompt re-checks a forget request; the settings screen is a different view.
         if reply.complete && origin == .asked {
             updateForgetStatuses(aiKey: key, importId: recordId, alsoReported: prepared.untickedKeys)
@@ -237,7 +244,8 @@ extension Vault {
         updatedAt = now
         return ImportResult(importId: recordId, aiKey: key, aiLabel: label(for: key), factCount: reply.facts.count,
                             newFacts: newFacts, complete: reply.complete, skippedSecrets: reply.skippedSecrets,
-                            overCap: reply.overCap, mismatchNote: prepared.mismatchNote, plan: plan)
+                            overCap: reply.overCap, mismatchNote: prepared.mismatchNote, plan: plan,
+                            changes: swapped && origin == .asked ? changes?[key] : nil)
     }
 
     /// Parses, cleans and applies a paste in one step (re-imports are applied without asking).

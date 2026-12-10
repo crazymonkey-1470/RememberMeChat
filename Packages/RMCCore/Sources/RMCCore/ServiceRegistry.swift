@@ -54,6 +54,8 @@ public struct ServiceInfo: Codable, Sendable, Equatable, Identifiable {
     public var controls: ServiceControls
     public var request: ServiceRequestInfo
     public var sources: [SourceLink]
+    /// Where this AI keeps more, for the "Get more" follow-up prompt; nil for a generic one.
+    public var more: String?
 
     public var id: String { key }
 }

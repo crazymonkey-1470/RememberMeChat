@@ -1,0 +1,3 @@
+That's only part of what you know about me. Go through every source again, one topic at a time: work, projects, money, health, family and friends, places, interests, plans and preferences.{{HINT}}
+
+Then send the full list again in exactly the same JSON format as before, including everything you already sent. If you run out of room, set "complete" to false, and when I say "continue", send the rest.

@@ -6,6 +6,8 @@ public struct Nudge: Sendable, Equatable, Identifiable {
         case backup
         case stillReported(aiKey: String)
         case overdue(requestId: String)
+        /// Several AIs, almost nothing in common: offer Tidy up duplicates.
+        case tidy
     }
     public var id: String
     public var kind: Kind
@@ -31,6 +33,10 @@ public enum Nudges {
                 list.append(Nudge(id: "backup", kind: .backup,
                                   text: "Back up your map. If you lose this iPhone, a backup is how you get it back."))
             }
+        }
+        if !isSample && vault.suggestsTidy {
+            list.append(Nudge(id: "tidy", kind: .tidy,
+                              text: "Your AIs may say the same things in different words. Tidy up duplicates to see what they have in common."))
         }
         for (ai, count) in vault.stillReportedCounts() {
             let name = vault.label(for: ai, registry: registry)
