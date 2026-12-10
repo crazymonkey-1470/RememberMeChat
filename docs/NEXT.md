@@ -40,3 +40,13 @@ Ideas and fixes waiting on evidence or on a later version. Nothing here is in th
 ## Add an AI: after pasting a long reply (Andrew, Dec 10, from using the TestFlight build)
 - **A jump-to-button.** After pasting, the reply fills the screen and the "Add to map" button is far below. Show a button that scrolls straight to it (or keep it pinned at the bottom).
 - **A short notice** that reading a long reply can take a moment.
+
+## A bigger map and a "page of pages" tab (Andrew, Dec 10)
+**Idea:** let the Map screen be only the map: bigger and fuller, with the connections easier to see. Move everything else to one tab of tiles, like ChatGPT's app menu, which is a page of pages:
+- **Profile:** its own page, dressed up to look like the profile the AI keeps on you.
+- **Privacy:** moves here instead of being its own tab.
+- **Settings:** the app's settings.
+
+**Today:** the tabs are Map, Grade, Add an AI and Privacy (Privacy appears after the first result). Profile is a sheet opened from the Map, and settings live in the Your Data sheet behind the gear on the Map.
+**Result:** four tabs: Map, Grade, Add an AI and the new tile tab (name to pick, e.g. "You"). The map gets the room the profile button and gear take now.
+**Touches:** `RootView` tabs, `MapScreen`/`MapHero`, `ProfileSheet` (becomes a page), `PrivacyScreen`, `YourDataSheet`, the UI tests that open these, and App Store screenshots 01 and 05+ (retake).
