@@ -109,7 +109,7 @@ struct MapHero: View {
         let pillSizes = groups.map { PillMetrics.size(title: $0.title, count: "\($0.facts.count)", typeSize: typeSize) }
         let layout = MapGeometry.layout(zip(groups, pillSizes).map { group, size in
             // A topic with more facts than fit draws a share for each AI that matches what it knows there.
-            let drawn = MapGeometry.drawnFacts(group.facts.map { vault.aiKeys(of: $0) }).map { group.facts[$0] }
+            let drawn = MapGeometry.drawnFacts(group.facts.map(\.aiKeys)).map { group.facts[$0] }
             return MapCategoryInput(id: group.id,
                                     pillSize: MapSize(width: Double(size.width / sx), height: Double(size.height / sy)),
                                     facts: drawn.map { MapFactInput(id: $0.id, aiCount: max(1, $0.aiKeys.count)) })
@@ -251,7 +251,10 @@ enum HeroDrawing {
                 // color in proportion to what it knows (an empty ring read as much less color, Dec 11).
                 context.fill(circle, with: .color(Tok.ground.opacity(dot.opacity)))
                 context.fill(circle, with: .color(dot.color.opacity(0.4 * dot.opacity)))
-                context.stroke(circle, with: .color(dot.color.opacity(dot.opacity)), lineWidth: 1.6 * unit)
+                // Keep the stroke inside the dot's footprint. A centered stroke would cover neighbouring dots.
+                let stroke = min(1.6 * unit, r * 0.65)
+                let ring = Path(ellipseIn: circle.boundingRect.insetBy(dx: stroke / 2, dy: stroke / 2))
+                context.stroke(ring, with: .color(dot.color.opacity(dot.opacity)), lineWidth: stroke)
             } else {
                 context.fill(circle, with: .color(dot.color.opacity(dot.opacity)))
             }

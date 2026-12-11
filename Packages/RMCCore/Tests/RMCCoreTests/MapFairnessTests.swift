@@ -78,6 +78,32 @@ final class MapFairnessTests: XCTestCase {
         }
     }
 
+    func testCrowdedClustersKeepPositiveDotsInsideTheirBox() {
+        // Custom AI names allow more than the six built-in services to share a fact.
+        for n in [16, 64, 160, 200, 1_000] {
+            let dots = MapGeometry.dots(count: n)
+            XCTAssertEqual(dots.count, n)
+            for i in dots.indices {
+                let dot = dots[i], other = dots[(i + 1) % n]
+                XCTAssertGreaterThan(dot.radius, 0, "\(n) providers")
+                XCTAssertLessThanOrEqual(hypot(dot.offset.x, dot.offset.y) + dot.radius,
+                                         MapGeometry.clusterBox + 0.000_001, "\(n) providers")
+                XCTAssertGreaterThanOrEqual(hypot(dot.offset.x - other.offset.x, dot.offset.y - other.offset.y),
+                                            dot.radius + other.radius)
+                if dot.radius <= 0 { break }
+            }
+        }
+    }
+
+    func testSamplingCountsAParticularAIOncePerFact() {
+        let normal = [["b"], ["a"], ["a", "b"], ["a"], ["b"], ["c"]]
+        let repeated = [["b"], ["a", "a", "a"], ["a", "b", "a"], ["a"], ["b"], ["c"]]
+        for limit in 0...normal.count {
+            XCTAssertEqual(MapGeometry.drawnFacts(repeated, limit: limit),
+                           MapGeometry.drawnFacts(normal, limit: limit), "limit \(limit)")
+        }
+    }
+
     /// The map's sample: every fact fits, so every AI's dots match its count exactly.
     func testTheSampleMapShowsEveryFact() {
         let v = SamplePerson.vault(now: Date(timeIntervalSince1970: 1_780_000_000))

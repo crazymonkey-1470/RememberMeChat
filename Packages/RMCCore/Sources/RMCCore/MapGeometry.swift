@@ -190,8 +190,8 @@ public enum MapGeometry {
         pill.rect.center.y = min(max(pill.rect.center.y, margin + h / 2), max(margin + h / 2, height - margin - h / 2))
     }
 
-    /// Dot offsets and radii for a fact known by n AIs. Dots never overlap, so no AI's color covers another's: from
-    /// 5 AIs up they get smaller, so the ring stays inside the cluster's box with a small gap between neighbours.
+    /// Dot offsets and radii within one fact's cluster. From four AIs up each dot is placed on a ring
+    /// inside the cluster's box. The gap may shrink with very large numbers of custom AIs.
     public static func dots(count n: Int) -> [MapDot] {
         switch n {
         case ...1: return [MapDot(offset: MapPoint(x: 0, y: 0), radius: 5.5)]
@@ -201,7 +201,8 @@ public enum MapGeometry {
         default:
             // Neighbours on a ring of radius d are d·s apart, centre to centre, with s = 2·sin(π/n). The largest
             // radius (up to 4) that leaves a 0.4 gap and keeps d + radius inside the box.
-            let s = 2 * sin(.pi / Double(n)), gap = 0.4
+            let s = 2 * sin(.pi / Double(n))
+            let gap = min(0.4, clusterBox * s / 4)
             let radius = min(4, (clusterBox - gap / s) / (2 / s + 1))
             let ring = max(6, (2 * radius + gap) / s)
             return (0..<n).map { k in
@@ -211,35 +212,50 @@ public enum MapGeometry {
         }
     }
 
-    /// Which of a topic's facts get drawn when there are more than `limit`. `aiKeys` holds the AIs that know each
-    /// fact, in the topic's order. Facts used to be drawn in order, so the AI added first filled the topic and an AI
-    /// that knows more could show less (Andrew, Dec 11). Now each AI's share of the dots follows its share of the
-    /// topic's facts, and every AI that knows anything there gets at least one dot. Returns indexes in their order.
+    /// Picks a bounded sample of facts so the map represents each AI approximately in proportion to its
+    /// contributions. Smaller contributors get a turn first when their represented fraction is lower.
+    /// With more disjoint contributors than available slots, some will necessarily be absent.
     public static func drawnFacts(_ aiKeys: [[String]], limit: Int = maxDotsPerCategory) -> [Int] {
+        guard limit > 0 else { return [] }
         guard aiKeys.count > limit else { return Array(aiKeys.indices) }
-        let keys = aiKeys.map { $0.isEmpty ? ["other"] : $0 }
+        let keys = aiKeys.map { list -> [String] in
+            guard !list.isEmpty else { return ["other"] }
+            var seen = Set<String>()
+            return list.filter { seen.insert($0).inserted }
+        }
+        // Index candidates once. Within an AI's queue, prefer facts with fewer co-reporters,
+        // then the earlier fact. This preserves the selection rule without rescanning all facts per AI and slot.
         var order: [String] = []
-        var total: [String: Int] = [:]
-        for list in keys {
+        var candidates: [String: [Int]] = [:]
+        for (index, list) in keys.enumerated() {
             for key in list {
-                if total[key] == nil { order.append(key) }
-                total[key, default: 0] += 1
+                if candidates[key] == nil { order.append(key) }
+                candidates[key, default: []].append(index)
             }
         }
+        for key in order {
+            candidates[key]!.sort { keys[$0].count != keys[$1].count ? keys[$0].count < keys[$1].count : $0 < $1 }
+        }
+        var cursor: [String: Int] = [:]
         var shown: [String: Int] = [:]
         var chosen = Set<Int>()
         while chosen.count < limit {
-            // The AI with the smallest share of its facts drawn so far; on a tie, the one that knows more.
-            let open = order.filter { key in keys.indices.contains { !chosen.contains($0) && keys[$0].contains(key) } }
-            guard let next = open.min(by: { a, b in
-                let ra = Double(shown[a, default: 0]) / Double(total[a]!), rb = Double(shown[b, default: 0]) / Double(total[b]!)
-                return ra != rb ? ra < rb : total[a]! > total[b]!
-            }) else { break }
-            // Its fact that adds the fewest dots for other AIs; then the earliest.
-            let pick = keys.indices.filter { !chosen.contains($0) && keys[$0].contains(next) }
-                .min { keys[$0].count != keys[$1].count ? keys[$0].count < keys[$1].count : $0 < $1 }!
-            chosen.insert(pick)
-            for key in keys[pick] { shown[key, default: 0] += 1 }
+            var next: (index: Int, fraction: Double, total: Int)?
+            for key in order {
+                guard let indices = candidates[key] else { continue }
+                var i = cursor[key, default: 0]
+                while i < indices.count && chosen.contains(indices[i]) { i += 1 }
+                cursor[key] = i
+                guard i < indices.count else { continue }
+                let fraction = Double(shown[key, default: 0]) / Double(indices.count)
+                if let next, next.fraction < fraction || (next.fraction == fraction && next.total >= indices.count) {
+                    continue
+                }
+                next = (indices[i], fraction, indices.count)
+            }
+            guard let next else { break }
+            chosen.insert(next.index)
+            for key in keys[next.index] { shown[key, default: 0] += 1 }
         }
         return chosen.sorted()
     }
