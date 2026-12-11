@@ -8,6 +8,12 @@ import Foundation
 public enum SensitiveKind: String, CaseIterable, Sendable, Identifiable {
     case health, money, home, contact, people, beliefs, legal
 
+    /// The one rule for what the app keeps out of text you copy elsewhere (the profile and the tidy-up prompt): a
+    /// sensitive topic, or sensitive words under any topic.
+    public static func isSensitive(_ fact: Fact) -> Bool {
+        fact.category.isSensitive || !kinds(of: fact).isEmpty
+    }
+
     public var id: String { rawValue }
 
     /// "Health", "Money", …

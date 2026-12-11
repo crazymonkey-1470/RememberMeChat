@@ -62,7 +62,7 @@ enum YouRoute: Hashable {
     case report
 }
 
-enum ToastAction: Equatable { case undoDelete(String), gradeThem }
+enum ToastAction: Equatable { case undoDelete(RemovedFact), gradeThem }
 
 struct Toast: Identifiable, Equatable {
     let id = UUID()
@@ -148,6 +148,8 @@ final class AppModel {
                 (real as? FileVaultStore).map { _ = $0.quarantine() }
             }
         }
+        // Facts an older version only hid when they were deleted leave the file now.
+        let purged = loaded.purgeDeleted() > 0
         if launch.gradeSample { SamplePerson.applyGradingScenario(to: &loaded, now: now) }
         if let j = launch.jurisdiction { loaded.settings.jurisdictionId = j }
         if launch.motion == false { loaded.settings.motion = false }
@@ -159,7 +161,7 @@ final class AppModel {
         #if DEBUG
         if let screen = launch.screen { DemoData.apply(screen: screen, to: self) }
         #endif
-        if sampleMode && launch.sample { saveNow() }
+        if (sampleMode && launch.sample) || purged { saveNow() }
     }
 
     /// The App Group store the share extension writes to. Debug builds fall back to a local folder when the
@@ -363,13 +365,15 @@ final class AppModel {
     func edit(_ factId: String, text: String) { mutate { $0.edit(factId: factId, text: text, now: Date()) } }
     func move(_ factId: String, to category: FactCategory) { mutate { $0.move(factId: factId, to: category, now: Date()) } }
 
+    /// The removed fact lives only in the toast, in memory, until Undo or the toast goes.
     func deleteFact(_ factId: String) {
-        mutate { $0.delete(factId: factId, now: Date()) }
-        showToast(Toast(message: "Deleted from this app", action: .undoDelete(factId)), seconds: 6)
+        var removed: RemovedFact?
+        mutate { removed = $0.delete(factId: factId, now: Date()) }
+        if let removed { showToast(Toast(message: "Deleted from this app", action: .undoDelete(removed)), seconds: 6) }
     }
 
-    func undoDelete(_ factId: String) {
-        mutate { $0.undoDelete(factId: factId, now: Date()) }
+    func undoDelete(_ removed: RemovedFact) {
+        mutate { $0.undoDelete(removed, now: Date()) }
         toast = nil
     }
 
@@ -388,7 +392,7 @@ final class AppModel {
 
     func performToastAction(_ action: ToastAction) {
         switch action {
-        case .undoDelete(let id): undoDelete(id)
+        case .undoDelete(let removed): undoDelete(removed)
         case .gradeThem:
             toast = nil
             tab = .grade

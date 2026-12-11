@@ -3,7 +3,10 @@ AI assistants remember things about you. What AI Knows shows you what they say t
 Copy one prompt into the AI assistants you use, paste their replies back, and see what each one says it remembers, all in one map. You can see which AI knows what, and which facts it guessed rather than heard from you.
 
 CHECK IT
-Swipe through each fact: right, wrong, out of date, or right but you never told it. Then compare with each AI's own memory settings to see what they don't list. Share your numbers without sharing anything about yourself.
+Grade what each AI guessed about you: right, wrong, out of date, or right but you never told it. What you told it yourself sits in its own list, to check whenever you like. Then compare with each AI's own memory settings to see what they don't list. Share your numbers without sharing anything about yourself.
+
+YOUR PROFILE
+See what changed since each AI's last reply, how your AIs compare, and a timeline of what they knew. Copy a profile to start a new chat from what's right, with sensitive things left out.
 
 FIX IT
 Ask an AI to forget something, follow a short cleanup checklist, then check on your next import whether it stopped reporting it.

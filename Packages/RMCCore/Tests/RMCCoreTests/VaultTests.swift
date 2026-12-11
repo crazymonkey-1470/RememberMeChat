@@ -123,23 +123,26 @@ final class VaultTests: XCTestCase {
     func testDeleteAndUndo() {
         var v = sampleVault()
         let f = v.fact(text: "Learning Spanish")!
-        v.delete(factId: f.id, now: day())
+        let removed = v.delete(factId: f.id, now: day())
+        XCTAssertNil(v.facts[f.id], "gone, not hidden")
         XCTAssertEqual(v.visibleFacts.count, 12)
         XCTAssertEqual(v.summaryLine(filter: "claude"), "Claude knows 5 of 12 facts")
-        v.undoDelete(factId: f.id, now: day())
+        v.undoDelete(removed!, now: day())
         XCTAssertEqual(v.visibleFacts.count, 13)
+        XCTAssertEqual(v.facts[f.id], f)
     }
 
     func testDeletedFactComesBackOnImportUnlessGradedNo() throws {
         var v = sampleVault()
         let spanish = v.fact(text: "Learning Spanish")!
         let news = v.fact(text: "Follows AI news")!
+        // A deleted fact is removed, so it can only be graded before. A "Not me" mark outlives it.
+        v.grade(factId: news.id, .no, now: day())
         v.delete(factId: spanish.id, now: day())
         v.delete(factId: news.id, now: day())
-        v.grade(factId: news.id, .no, now: day())
         try v.importReply(Fixture.text("claude.json"), pickedKey: "claude", now: day(1))
-        XCTAssertEqual(v.facts[spanish.id]?.deleted, false)
-        XCTAssertEqual(v.facts[news.id]?.deleted, true)
+        XCTAssertEqual(v.facts[spanish.id].map(v.isVisible), true)
+        XCTAssertEqual(v.facts[news.id].map(v.isVisible), false)
     }
 
     func testEditAndMove() {

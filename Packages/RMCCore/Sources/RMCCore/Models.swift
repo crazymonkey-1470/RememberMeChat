@@ -38,6 +38,8 @@ public struct Vault: Codable, Sendable, Equatable {
     public var privacyRequests: [PrivacyRequest]
     public var settings: Settings
     public var mergeUndo: [String: Fact]?               // M8 only
+    /// Fact keys the last merge copied a grade onto. Files saved before Dec 11 2026 have none.
+    public var mergeAddedGrades: [String]?
     /// What the latest fresh reply changed, by AI key. Files saved before Dec 10 2026 have none.
     public var changes: [String: ImportChanges]?
     /// A dated count after each complete reply, oldest first. Files saved before Dec 10 2026 have none.

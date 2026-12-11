@@ -39,6 +39,12 @@ public enum ImportPlan: Sendable, Equatable {
     case replace
 }
 
+/// A fact `delete` removed and the grade that went with it, for Undo.
+public struct RemovedFact: Sendable, Equatable {
+    public var fact: Fact
+    public var grade: Grade?
+}
+
 public struct ImportResult: Sendable, Equatable {
     public var importId: String
     public var aiKey: String
@@ -205,6 +211,7 @@ extension Vault {
         let origin = prepared.origin
         let plan = importPlan(for: key, origin: origin)
         let reply = prepared.reply
+        dropMergeUndo()
         let recordId: String
         switch plan {
         case .continuePart:
@@ -258,7 +265,9 @@ extension Vault {
         }
 
         if whole && plan == .continuePart { swapped = swapIn(recordId, aiKey: key, origin: origin) }
-        if swapped, let before { recordChanges(importId: recordId, before: before, aiKey: key, now: now) }
+        if swapped, let before {
+            recordChanges(importId: recordId, before: before, aiKey: key, now: now, alsoReported: prepared.untickedKeys)
+        }
         if swapped { pruneOrphans() }
         if reply.verifiable && origin == .asked { recordHistory(importId: recordId, aiKey: key, now: now) }
         // Only a reply to the prompt re-checks a forget request; the settings screen is a different view. A reply
@@ -388,6 +397,12 @@ extension Vault {
         facts.values.filter { !$0.deleted && $0.isReported(by: aiKey) }.sorted { $0.order < $1.order }
     }
 
+    /// The fact in this AI's own words, as it reported them: not the person's edit, and not another AI's wording after
+    /// a merge. A request to that AI's company quotes this (Codex audit, Dec 11).
+    public func reportedText(of fact: Fact, by aiKey: String) -> String {
+        fact.sources.first { $0.aiKey == aiKey }?.originalText ?? fact.text
+    }
+
     // MARK: Summary lines
 
     /// "13 facts from 3 AIs · 4 known by more than one", or "Claude knows 6 of 13 facts" when filtered.
@@ -429,11 +444,13 @@ extension Vault {
     public mutating func grade(factId: String, _ value: GradeValue?, now: Date) {
         guard let fact = facts[factId] else { return }
         if let value { grades[fact.key] = Grade(value: value, at: now) } else { grades.removeValue(forKey: fact.key) }
+        dropMergeUndo()
         updatedAt = now
     }
 
     public mutating func setGrade(key: String, _ grade: Grade?, now: Date) {
         grades[key] = grade
+        dropMergeUndo()
         updatedAt = now
     }
 
@@ -442,25 +459,50 @@ extension Vault {
         guard !trimmed.isEmpty, facts[factId] != nil else { return }
         facts[factId]!.text = String(trimmed.prefix(Cleanup.maxTextLength))
         facts[factId]!.edited = true
+        dropMergeUndo()
         updatedAt = now
     }
 
     public mutating func move(factId: String, to category: Category, now: Date) {
         guard facts[factId] != nil else { return }
         facts[factId]!.category = category
+        dropMergeUndo()
         updatedAt = now
     }
 
-    public mutating func delete(factId: String, now: Date) {
-        guard facts[factId] != nil else { return }
-        facts[factId]!.deleted = true
+    /// Removes a fact from the app: its text, every AI's wording of it and its grade go from the saved file and from
+    /// later backups. Only a "wrong" or "out of date" mark stays, under the fact's key, so the fact stays hidden if an AI
+    /// reports it again. It used to be hidden and kept (Codex audit, Dec 11). Returns what went, for Undo; keep that
+    /// in memory only.
+    @discardableResult
+    public mutating func delete(factId: String, now: Date) -> RemovedFact? {
+        guard let fact = facts.removeValue(forKey: factId) else { return nil }
+        var grade: Grade?
+        if let g = grades[fact.key], !g.value.isWrong { grade = g; grades[fact.key] = nil }
+        dropMergeUndo()
+        updatedAt = now
+        return RemovedFact(fact: fact, grade: grade)
+    }
+
+    /// Puts back a fact `delete` removed, unless a new reply has brought it back already.
+    public mutating func undoDelete(_ removed: RemovedFact, now: Date) {
+        guard facts[removed.fact.id] == nil else { return }
+        facts[removed.fact.id] = removed.fact
+        if let grade = removed.grade, grades[removed.fact.key] == nil { grades[removed.fact.key] = grade }
+        dropMergeUndo()
         updatedAt = now
     }
 
-    public mutating func undoDelete(factId: String, now: Date) {
-        guard facts[factId] != nil else { return }
-        facts[factId]!.deleted = false
-        updatedAt = now
+    /// Removes facts an older version only hid when they were deleted. Returns how many went.
+    @discardableResult
+    public mutating func purgeDeleted() -> Int {
+        let hidden = facts.values.filter(\.deleted)
+        for fact in hidden {
+            facts[fact.id] = nil
+            if grades[fact.key]?.value.isWrong == false { grades[fact.key] = nil }
+        }
+        if mergeUndo?.values.contains(where: \.deleted) == true { dropMergeUndo() }
+        return hidden.count
     }
 
     // MARK: Map groups

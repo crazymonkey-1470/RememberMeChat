@@ -96,6 +96,10 @@ struct RequestDetailView: View {
                             r.events.append(RequestEvent(at: now, kind: .extended, note: useDefault ? jurisdiction.extensionText : "\(extraDays) more days"))
                         }
                         extending = false
+                        if let due = model.request(request.id)?.dueAt {
+                            let id = request.id, company = model.vault.company(for: request.aiKey)
+                            Task { await Reminders.moveDue(requestId: id, company: company, due: due) }
+                        }
                     }
                     .buttonStyle(.secondary)
                 }

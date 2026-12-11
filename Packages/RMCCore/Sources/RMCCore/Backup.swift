@@ -35,7 +35,9 @@ public enum Backup {
     public static func encode(_ vault: Vault, exportedAt: Date) throws -> Data {
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withInternetDateTime]
-        return try encoder(pretty: true).encode(File(rmc_backup: 1, exportedAt: iso.string(from: exportedAt), vault: vault))
+        var clean = vault
+        clean.purgeDeleted()
+        return try encoder(pretty: true).encode(File(rmc_backup: 1, exportedAt: iso.string(from: exportedAt), vault: clean))
     }
 
     /// Rejects files without `rmc_backup: 1`, vaults with `schema > 1`, anything that fails to decode and vaults that
@@ -45,9 +47,10 @@ public enum Backup {
               case .number(let marker)? = top["rmc_backup"], marker == 1,
               case .number(let schema)? = top["vault"]?["schema"], schema <= 1,
               let file = try? decoder().decode(File.self, from: data),
-              let vault = checked(file.vault) else {
+              var vault = checked(file.vault) else {
             throw BackupError()
         }
+        vault.purgeDeleted()
         return vault
     }
 

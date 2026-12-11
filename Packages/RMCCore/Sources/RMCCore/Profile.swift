@@ -65,7 +65,7 @@ extension Vault {
     public func profileFacts(options: ProfileOptions = ProfileOptions()) -> [Fact] {
         visibleFacts.filter { fact in
             if !options.includeGuesses && displayState(of: fact) == .guessed { return false }
-            if !options.includeSensitive && (fact.category.isSensitive || !SensitiveKind.kinds(of: fact).isEmpty) { return false }
+            if !options.includeSensitive && SensitiveKind.isSensitive(fact) { return false }
             return true
         }
     }

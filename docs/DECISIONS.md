@@ -191,3 +191,21 @@ The home page screenshots in `site/assets/screens/` are copied from `docs/app-st
      - two facts share a key, or a fact is blank;
      - two imports share an id.
      The same checks run on the merge undo. A too-low insertion counter is repaired, not refused.
+- 2026-12-11 04:30: The rest of Codex's Dec 11 audit. Its table also rated three more findings High; all three were confirmed and are fixed. 221 core tests pass on Linux. The app-side lines are not built yet; that needs the Mac.
+  - **Delete only hid a fact.** The fact detail said "Delete removes it from this app only", yet the text stayed in the saved file and in every backup. Now Delete removes the fact: its text, each AI's wording of it, and a right grade. Undo keeps the removed fact in memory for the toast's 6 seconds and is never saved. A "wrong" or "out of date" mark stays under the fact's key, so the fact stays hidden if an AI reports it again. Facts an older version only hid are removed when the app opens and when a backup is made or restored.
+    - Test changes: `testDeleteAndUndo` now passes the removed fact to `undoDelete`. `testDeletedFactComesBackOnImportUnlessGradedNo` grades before deleting, because a removed fact can't be graded, and checks visibility, not the old flag.
+  - **Tidy up sent sensitive facts to an AI.** Its prompt now leaves out everything the Sensitive page flags, by the same rule as the profile (`SensitiveKind.isSensitive`), and says how many it left out. Those facts are never merged. `testListIsOneLinePerVisibleFactInDisplayOrder` now expects only the facts that aren't sensitive.
+  - **Edited wording went into requests.** A letter to a company, and the fact list it's built from, now quote that AI's own words (`reportedText(of:by:)`). That means neither the person's edit nor another AI's wording after a merge.
+  - **Medium items:**
+    - *What changed vs Forget:* both now use one rule. A fact the person unticked in review, or one the reply says in other words, isn't "dropped" and isn't "forgotten".
+    - *Merge undo:* any later edit, move, grade, delete or import ends the chance to undo a merge, so undo never erases later work. Undo also takes away a grade the merge copied onto a fact. The tidy-up text says so.
+    - *Extended deadline:* a reminder the person set moves to the new due date, or is set again if it already went off.
+    - *Preview edits:* going back to the details and returning no longer writes over the person's edits. The new letter waits behind "Rewrite it from my choices". Back also saves the draft.
+    - *App lock:* the app opens without Face ID or the passcode only when the phone has no passcode. Any other reason keeps it locked, with "can't be used right now. Try again".
+    - *Site check:* now fails when the home page is down, too. `scripts/tests/test-site-up.py` covers home, privacy and support.
+    - *Build pick:* the Release workflow passes the run's own build number (`asc.py --build N`). If that build is missing or still processing, nothing is attached, the step fails, and nothing is submitted. Before, the previous build was attached. Covered by `scripts/tests/test-asc-build.py`.
+    - *App Store description:* now says grading is of guesses, with told facts in their own list, and adds a Profile paragraph. The README and the site's screenshot caption say the same.
+  - **Not fixed yet:**
+    - *The historical map:* it shows a source before its date, and its stats don't follow the slider. That's UI work that needs the Mac to check.
+    - *Normalization:* "C", "C++" and "C#" share one key, and decimals lose their point. Changing the key changes every fact's id, so it needs a migration for saved files and backups. It's logged, not rushed.
+    - *App Store screenshots:* need a fresh run of `scripts/screenshots.sh` on the Mac.

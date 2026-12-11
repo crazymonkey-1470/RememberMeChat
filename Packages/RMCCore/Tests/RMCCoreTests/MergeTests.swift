@@ -7,9 +7,11 @@ final class MergeTests: XCTestCase {
     func testListIsOneLinePerVisibleFactInDisplayOrder() {
         let v = vault()
         let list = v.mergeList()
-        XCTAssertEqual(list.lines.count, v.visibleFacts.count)
+        // Sensitive facts stay out of a prompt sent to an AI (Codex audit, Dec 11).
+        let shared = v.visibleFacts.filter { !SensitiveKind.isSensitive($0) }
+        XCTAssertEqual(list.lines.count, shared.count)
         XCTAssertEqual(list.lines.first, "f1: Works in marketing")
-        XCTAssertEqual(Set(list.ids.values), Set(v.visibleFacts.map(\.id)))
+        XCTAssertEqual(Set(list.ids.values), Set(shared.map(\.id)))
         let prompt = Prompts.merge(lines: list.lines)
         XCTAssertTrue(prompt.contains("Facts:\nf1: Works in marketing\nf2: Manages a small team\n"))
         XCTAssertFalse(prompt.contains("{{FACTS}}"))

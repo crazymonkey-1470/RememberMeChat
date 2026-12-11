@@ -2,8 +2,8 @@
 """Checks that the public site answers: the home, privacy and support pages over HTTPS, and GitHub Pages' state.
 
 Usage: python3 scripts/site-check.py   (GH_TOKEN and GITHUB_REPOSITORY, when set, add GitHub Pages' own view)
-Runs from the Release workflow (release/request.txt, task "site"). Fails if the privacy or support page doesn't
-load, because App Review opens both.
+Runs from the Release workflow (release/request.txt, task "site"). Fails if any of the three pages doesn't load:
+App Review opens privacy and support, and the home page is the App Store's marketing link.
 """
 import json
 import os
@@ -36,14 +36,14 @@ def main():
         print(f"DNS {HOST}: {', '.join(addrs)}" + ("" if v4 and v4 <= PAGES_IPS else "  (not all GitHub Pages addresses)"))
     except socket.gaierror as e:
         print(f"DNS {HOST}: doesn't resolve ({e}). Run the 'dns' task, or add the records in docs/CUSTOM-DOMAIN.md.")
-    failed = False
+    failed = []
     for name, url in PAGES:
         status, body, final = fetch(url)
         ok = status == 200 and "What AI Knows" in body
         note = f"HTTP {status}" if status else f"no answer ({body})"
         print(f"{'ok' if ok else 'FAIL'}: {name} {url} -> {note}" + (f", ended at {final}" if final != url else ""))
-        if not ok and name in ("privacy", "support"):
-            failed = True
+        if not ok:
+            failed.append(name)
     status, body, final = fetch(f"http://{HOST}/")
     print(f"http://{HOST}/ -> " + (f"HTTP {status}, ended at {final}" if status else f"no answer ({body})"))
     repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GH_TOKEN")
@@ -59,7 +59,7 @@ def main():
         except urllib.error.HTTPError as e:
             print(f"GitHub Pages: couldn't read its settings (HTTP {e.code})")
     if failed:
-        sys.exit("The privacy or support page doesn't load yet. App Review needs both.")
+        sys.exit(f"Not up: the {' and '.join(failed)} page{'s' if len(failed) > 1 else ''} didn't load.")
     print("The site is up.")
 
 

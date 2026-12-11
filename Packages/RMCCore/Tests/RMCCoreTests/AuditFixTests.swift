@@ -166,4 +166,103 @@ final class AuditFixTests: XCTestCase {
         let highest = restored.facts.values.map(\.order).max()!
         XCTAssertEqual(restored.nextOrder, highest + 1)
     }
+
+    // MARK: Delete removes the fact
+
+    func testDeleteTakesTheTextOutOfTheFileAndBackups() throws {
+        var v = sampleVault()
+        let spanish = v.fact(text: "Learning Spanish")!
+        v.grade(factId: spanish.id, .yes, now: day())
+        let removed = v.delete(factId: spanish.id, now: day())
+        XCTAssertNil(v.grades[spanish.key], "a right mark goes with it")
+        for data in [try Backup.encodeVault(v), try Backup.encode(v, exportedAt: day())] {
+            XCTAssertFalse(String(decoding: data, as: UTF8.self).lowercased().contains("spanish"))
+        }
+        v.undoDelete(removed!, now: day())
+        XCTAssertEqual(v.fact(text: "Learning Spanish")?.id, spanish.id)
+        XCTAssertEqual(v.grades[spanish.key]?.value, .yes)
+    }
+
+    func testFactsAnOlderVersionHidWhenDeletedArePurged() throws {
+        var v = sampleVault()
+        let spanish = v.fact(text: "Learning Spanish")!
+        v.facts[spanish.id]!.deleted = true
+        let backup = String(decoding: try Backup.encode(v, exportedAt: day()), as: UTF8.self)
+        XCTAssertFalse(backup.contains("Learning Spanish"), "never exported")
+        XCTAssertEqual(v.purgeDeleted(), 1)
+        XCTAssertNil(v.facts[spanish.id])
+    }
+
+    // MARK: Tidy up leaves sensitive facts out
+
+    func testTheTidyUpPromptLeavesOutSensitiveFacts() throws {
+        var v = Vault(now: day())
+        try v.importReply(replyJSON("ChatGPT", [TestFact("Lives in Austin"), TestFact("Has asthma", category: "health"),
+                                                TestFact("Likes tea"), TestFact("Enjoys green tea")]),
+                          pickedKey: "chatgpt", now: day())
+        let prompt = Prompts.merge(lines: v.mergeList().lines)
+        XCTAssertFalse(prompt.contains("Austin"))
+        XCTAssertFalse(prompt.contains("asthma"))
+        XCTAssertTrue(prompt.contains("Likes tea"))
+        XCTAssertEqual(v.sensitiveLeftOutOfMerge, 2)
+    }
+
+    // MARK: Undoing a merge never erases later work
+
+    func testALaterEditEndsTheChanceToUndoAMerge() throws {
+        var v = sampleVault()
+        let list = v.mergeList()
+        let ids = Array(list.ids.keys.sorted().prefix(2))
+        try v.applyMerge(reply: "{\"groups\":[[\"\(ids[0])\",\"\(ids[1])\"]]}", list: list, now: day(1))
+        XCTAssertTrue(v.canUndoMerge)
+        v.edit(factId: v.visibleFacts[0].id, text: "Something I fixed", now: day(1))
+        XCTAssertFalse(v.canUndoMerge)
+    }
+
+    func testUndoTakesAwayTheGradeAMergeCopied() throws {
+        var v = sampleVault()
+        let list = v.mergeList()
+        let short = { (text: String) in list.lines.first { $0.hasSuffix(": " + text) }!.components(separatedBy: ":")[0] }
+        let cooks = short("Cooks on weekends"), enjoys = short("Enjoys cooking on weekends")
+        v.grade(factId: list.ids[enjoys]!, .yes, now: day())
+        let target = v.facts[list.ids[cooks]!]!
+        try v.applyMerge(reply: "{\"groups\":[[\"\(cooks)\",\"\(enjoys)\"]]}", list: list, now: day(1))
+        XCTAssertEqual(v.grades[target.key]?.value, .yes)
+        v.undoMerge(now: day(1))
+        XCTAssertNil(v.grades[target.key], "it was never graded")
+        XCTAssertEqual(v.grades[v.facts[list.ids[enjoys]!]!.key]?.value, .yes)
+    }
+
+    // MARK: A request quotes the AI's own words
+
+    func testARequestQuotesTheAIsWordingNotAnEdit() throws {
+        var v = sampleVault()
+        let spanish = v.fact(text: "Learning Spanish")!
+        v.edit(factId: spanish.id, text: "Fluent in Spanish", now: day())
+        let ai = spanish.sources[0].aiKey
+        let j = JurisdictionRegistry.shared.resolve(id: "us-nj")
+        let letter = RequestText.letter(vault: v, aiKey: ai, kinds: [.delete], jurisdiction: j, name: "Sam", email: "sam@example.com",
+                                        factKeys: [spanish.key], timeZone: utc)
+        XCTAssertTrue(letter.body.contains("Learning Spanish"))
+        XCTAssertFalse(letter.body.contains("Fluent"))
+        XCTAssertEqual(v.reportedText(of: v.facts[spanish.id]!, by: ai), "Learning Spanish")
+    }
+
+    // MARK: What changed agrees with the forget tracker
+
+    func testAnUntickedOrRewordedFactIsntCalledDropped() throws {
+        var (v, cat) = try catAndTea()
+        var p = try Importer.prepare(replyJSON("Gemini", [TestFact("Has a cat named Biscuit"), TestFact("Likes green tea")]),
+                                     pickedKey: "gemini", pickedLabel: "Gemini")
+        p.reply.facts.removeAll { $0.text == "Has a cat named Biscuit" }
+        p.untickedKeys = [cat.key]
+        v.apply(p, now: day(1))
+        XCTAssertEqual(v.forgetStatus(factKey: cat.key, aiKey: "gemini"), .stillReported)
+        XCTAssertEqual(v.latestChanges(for: "gemini")?.dropped, [], "the reply had it; the person left it out")
+
+        try v.importReply(replyJSON("Gemini", [TestFact("Has a cat called Biscuit"), TestFact("Likes green tea")]),
+                          pickedKey: "gemini", now: day(2))
+        XCTAssertEqual(v.forgetStatus(factKey: cat.key, aiKey: "gemini"), .stillReported)
+        XCTAssertEqual(v.latestChanges(for: "gemini")?.dropped, [], "said again in other words")
+    }
 }

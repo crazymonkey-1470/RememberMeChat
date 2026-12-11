@@ -36,6 +36,11 @@ struct RequestComposeSheet: View {
     /// another page). They're listed first and never folded away. The order doesn't change as you tick, so rows don't
     /// jump.
     @State private var leadingFacts: Set<String> = []
+    /// The letter as the app last wrote it, to tell the person's edits from it. Empty for a reopened draft, so its
+    /// words count as the person's.
+    @State private var written = RequestLetter(subject: "", body: "")
+    /// A letter from new choices, held back because the person had edited the one on screen.
+    @State private var rewrite: RequestLetter?
 
     var body: some View {
         ScrollView {
@@ -128,7 +133,8 @@ struct RequestComposeSheet: View {
     private func offeredFacts(for ai: String) -> [OfferedFact] {
         let vault = model.vault
         var out = vault.facts(reportedBy: ai).map {
-            OfferedFact(key: $0.key, text: $0.text, wrong: vault.isWrong($0.key), topic: $0.category.title)
+            // In the AI's own words, as the letter quotes them.
+            OfferedFact(key: $0.key, text: vault.reportedText(of: $0, by: ai), wrong: vault.isWrong($0.key), topic: $0.category.title)
         }
         let seen = Set(out.map(\.key))
         for entry in vault.forgetList() where !seen.contains(entry.key) && entry.asks.contains(where: { $0.aiKey == ai }) {
@@ -301,11 +307,24 @@ struct RequestComposeSheet: View {
         let keys = offeredFacts(for: aiKey).map(\.key).filter { factKeys.contains($0) }
         let letter = RequestText.letter(vault: model.vault, aiKey: aiKey, kinds: kinds, jurisdiction: jurisdiction,
                                         name: name, email: email, factKeys: keys)
-        subject = letter.subject
-        letterBody = letter.body
+        // Going back and coming here again never writes over the person's edits (Codex audit, Dec 11). The new
+        // letter waits behind "Rewrite it from my choices".
+        let edited = !letterBody.isEmpty && (subject != written.subject || letterBody != written.body)
+        if edited {
+            rewrite = letter.subject == subject && letter.body == letterBody ? nil : letter
+        } else {
+            use(letter)
+        }
         rememberDetails()
         saveDraft()
         stage = .preview
+    }
+
+    private func use(_ letter: RequestLetter) {
+        subject = letter.subject
+        letterBody = letter.body
+        written = letter
+        rewrite = nil
     }
 
     private func rememberDetails() {
@@ -364,6 +383,16 @@ struct RequestComposeSheet: View {
                 .accessibilityIdentifier("requestBody")
         }
         .card()
+        if let rewrite {
+            MetaText("Your edits are kept, so the letter doesn't show the choices you just changed.", color: Tok.text)
+                .accessibilityIdentifier("keptEdits")
+            Button("Rewrite it from my choices") {
+                use(rewrite)
+                saveDraft()
+            }
+            .buttonStyle(.textLink)
+            .accessibilityIdentifier("rewriteLetter")
+        }
         MetaText("This isn't legal advice. Edit anything you like.")
 
         switch channel {
@@ -387,7 +416,11 @@ struct RequestComposeSheet: View {
             copyButton("Copy request")
             BodyText(info.request.steps, color: Tok.muted)
         }
-        Button("Back") { stage = .details }.buttonStyle(.textLink)
+        Button("Back") {
+            saveDraft()
+            stage = .details
+        }
+        .buttonStyle(.textLink)
     }
 
     private func copyButton(_ title: String) -> some View {
@@ -460,11 +493,9 @@ struct RequestComposeSheet: View {
         if let request = model.request(requestId), let due = request.dueAt {
             BodyText("\(company) should answer by \(DateText.long(due)).")
             Button("Remind me when it's due") {
-                let at = Reminders.nineAM(on: due)
                 let id = request.id
                 Task { @MainActor in
-                    let ok = await Reminders.schedule(id: "due-\(id)", title: "\(company)'s answer is due",
-                                                      body: "Your privacy request to \(company) is due today.", at: at)
+                    let ok = await Reminders.scheduleDue(requestId: id, company: company, due: due)
                     reminderNote = ok ? "Reminder set for 9:00 on \(DateText.short(due))." : "Reminders are off for What AI Knows. Turn them on in Settings."
                 }
             }

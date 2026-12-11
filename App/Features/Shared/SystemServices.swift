@@ -60,6 +60,23 @@ enum Reminders {
         Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: date) ?? date
     }
 
+    /// The reminder for a request's due date. Both places that set it use this, so the wording stays the same.
+    static func scheduleDue(requestId: String, company: String, due: Date) async -> Bool {
+        await schedule(id: "due-\(requestId)", title: "\(company)'s answer is due",
+                       body: "Your privacy request to \(company) is due today.", at: nineAM(on: due))
+    }
+
+    /// When the due date moves, a reminder the person set moves with it (Codex audit, Dec 11). One that already went
+    /// off is set again for the new date; with none, nothing is asked or added.
+    static func moveDue(requestId: String, company: String, due: Date) async {
+        let id = "due-\(requestId)"
+        let center = UNUserNotificationCenter.current()
+        let pending = await center.pendingNotificationRequests().map(\.identifier)
+        let delivered = await center.deliveredNotifications().map(\.request.identifier)
+        guard pending.contains(id) || delivered.contains(id) else { return }
+        _ = await scheduleDue(requestId: requestId, company: company, due: due)
+    }
+
     static func cancel(ids: [String]) {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
     }

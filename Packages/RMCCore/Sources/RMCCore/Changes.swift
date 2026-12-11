@@ -53,13 +53,18 @@ extension Vault {
                         previousAt: imports.filter { older.contains($0.id) }.map(\.importedAt).max())
     }
 
-    /// Records what a complete reply changed against what the replies it replaced reported.
-    mutating func recordChanges(importId: String, before: Snapshot, aiKey: String, now: Date) {
+    /// Records what a complete reply changed against what the replies it replaced reported. A fact counts as dropped by
+    /// the same rule the forget tracker uses: not in the reply, not unticked in review (`alsoReported`), and not said
+    /// again in other words. So the two never disagree (Codex audit, Dec 11).
+    mutating func recordChanges(importId: String, before: Snapshot, aiKey: String, now: Date, alsoReported: Set<String> = []) {
         let beforeKeys = Set(before.facts.map(\.key))
         let after = facts.values.filter { fact in !fact.deleted && fact.sources.contains { $0.importId == importId } }
-        let afterKeys = Set(after.map(\.key))
+        let afterKeys = Set(after.map(\.key)).union(alsoReported)
+        let afterTexts = after.map(\.text) + Array(alsoReported)
         let added = after.filter { !beforeKeys.contains($0.key) }.sorted { $0.order < $1.order }.map(\.key)
-        let dropped = before.facts.filter { !afterKeys.contains($0.key) }.sorted { $0.order < $1.order }
+        let dropped = before.facts
+            .filter { old in !afterKeys.contains(old.key) && !afterTexts.contains { FactMatch.matches($0, old.text) } }
+            .sorted { $0.order < $1.order }
             .map { ImportChanges.DroppedFact(key: $0.key, text: $0.text) }
         var all = changes ?? [:]
         all[aiKey] = ImportChanges(aiKey: aiKey, at: now, previousAt: before.previousAt, added: added, dropped: dropped)

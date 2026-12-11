@@ -125,11 +125,18 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           WAIT_FOR_BUILD: ${{ needs.plan.outputs.testflight }}
+          TESTFLIGHT_RESULT: ${{ needs.testflight.result }}
+          BUILD_NUMBER: ${{ github.run_number }}
           SUBMIT: ${{ needs.plan.outputs.submit }}
         run: |
           # PyJWT signs the App Store Connect token (ES256). A throwaway venv on the runner; nothing ships in the app.
           python3 -m venv "$RUNNER_TEMP/asc" && "$RUNNER_TEMP/asc/bin/pip" install --quiet pyjwt cryptography
           args=()
-          [ "$WAIT_FOR_BUILD" = "yes" ] && args+=(--wait-for-build)
+          # This run uploaded build $BUILD_NUMBER (scripts/testflight.sh): attach that one, never an older build. If the
+          # upload failed, there's nothing to wait for, so the build step fails and nothing is submitted.
+          if [ "$WAIT_FOR_BUILD" = "yes" ]; then
+            args+=(--build "$BUILD_NUMBER")
+            [ "$TESTFLIGHT_RESULT" = "success" ] && args+=(--wait-for-build)
+          fi
           [ "$SUBMIT" = "yes" ] && args+=(--submit)
           "$RUNNER_TEMP/asc/bin/python" scripts/asc.py "${args[@]}"

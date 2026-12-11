@@ -59,11 +59,13 @@ public enum MergeParser {
 }
 
 extension Vault {
-    /// One "f{n}: text" line per visible fact, in display order.
+    /// One "f{n}: text" line per visible fact, in display order. The prompt goes to an AI of the person's choosing, so
+    /// sensitive facts stay out of it, by the same rule as the profile (Codex audit, Dec 11). They are never merged.
     public func mergeList() -> MergeList {
         var lines: [String] = []
         var ids: [String: String] = [:]
-        let ordered = Category.allCases.flatMap { category in visibleFacts.filter { $0.category == category } }
+        let shared = visibleFacts.filter { !SensitiveKind.isSensitive($0) }
+        let ordered = Category.allCases.flatMap { category in shared.filter { $0.category == category } }
         for (i, fact) in ordered.enumerated() {
             let id = "f\(i + 1)"
             ids[id] = fact.id
@@ -72,12 +74,17 @@ extension Vault {
         return MergeList(lines: lines, ids: ids)
     }
 
-    /// Merges the groups in an AI's reply. Saves what it changed in `mergeUndo` (replacing any earlier undo).
+    /// Sensitive facts the tidy-up prompt leaves out.
+    public var sensitiveLeftOutOfMerge: Int { visibleFacts.filter(SensitiveKind.isSensitive).count }
+
+    /// Merges the groups in an AI's reply. Saves what it changed in `mergeUndo` (replacing any earlier undo), and which
+    /// grades it copied onto a fact in `mergeAddedGrades`, so undo takes those away too.
     @discardableResult
     public mutating func applyMerge(reply: String, list: MergeList, now: Date) throws(MergeError) -> MergeResult {
         let groups = try MergeParser.groups(in: reply)
         var used = Set<String>()
         var undo: [String: Fact] = [:]
+        var addedGrades: [String] = []
         var result = MergeResult(groups: 0, merged: 0, skippedConflicts: 0)
         for group in groups {
             var members: [Fact] = []
@@ -104,6 +111,7 @@ extension Vault {
             }
             if grades[target.key] == nil, let grade = members.compactMap({ grades[$0.key] }).first {
                 grades[target.key] = grade
+                addedGrades.append(target.key)
             }
             undo[target.id] = target
             facts[target.id] = merged
@@ -112,17 +120,26 @@ extension Vault {
         }
         if result.groups > 0 {
             mergeUndo = undo
+            mergeAddedGrades = addedGrades.isEmpty ? nil : addedGrades
             updatedAt = now
         }
         return result
     }
 
-    /// Puts back every fact the last merge changed or removed.
+    /// Puts back every fact the last merge changed or removed, and takes away the grades it copied. Only offered until
+    /// the next change to the facts (`dropMergeUndo`), so it never erases a later edit or grade.
     public mutating func undoMerge(now: Date) {
         guard let undo = mergeUndo else { return }
         for (id, fact) in undo { facts[id] = fact }
-        mergeUndo = nil
+        for key in mergeAddedGrades ?? [] { grades[key] = nil }
+        dropMergeUndo()
         updatedAt = now
+    }
+
+    /// Any later change to the facts or grades ends the chance to undo a merge (Codex audit, Dec 11).
+    mutating func dropMergeUndo() {
+        mergeUndo = nil
+        mergeAddedGrades = nil
     }
 
     public var canUndoMerge: Bool { mergeUndo?.isEmpty == false }

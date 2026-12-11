@@ -178,6 +178,7 @@ struct ShieldView: View {
 struct LockView: View {
     @Environment(AppModel.self) private var model
     @State private var failed = false
+    @State private var unavailable = false
 
     var body: some View {
         ZStack {
@@ -185,7 +186,11 @@ struct LockView: View {
             VStack(spacing: 16) {
                 Wordmark()
                 H2("What AI Knows is locked")
-                if failed { MetaText("That didn't work. Try again.", color: Tok.danger) }
+                if unavailable {
+                    MetaText("Face ID and the passcode can't be used right now. Try again in a moment.", color: Tok.danger)
+                } else if failed {
+                    MetaText("That didn't work. Try again.", color: Tok.danger)
+                }
                 Button("Unlock") { Task { await unlock() } }
                     .buttonStyle(.primary)
                     .frame(maxWidth: 240)
@@ -199,10 +204,16 @@ struct LockView: View {
         let context = LAContext()
         var error: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
-            // No passcode set on this device, so there's nothing to lock with.
-            model.isLocked = false
+            // Only a phone with no passcode at all opens without one: there's nothing to lock with. Any other reason
+            // (Face ID locked out, the system busy) keeps the app locked (Codex audit, Dec 11).
+            if error?.domain == LAErrorDomain && error?.code == LAError.Code.passcodeNotSet.rawValue {
+                model.isLocked = false
+            } else {
+                unavailable = true
+            }
             return
         }
+        unavailable = false
         do {
             if try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock What AI Knows") {
                 model.isLocked = false

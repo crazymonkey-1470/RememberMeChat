@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """Syncs the App Store listing to App Store Connect through its API.
 
-Usage: python3 scripts/asc.py [--wait-for-build] [--submit]
+Usage: python3 scripts/asc.py [--build N [--wait-for-build]] [--submit]
 Runs from the Release workflow (release/request.txt, task "asc"), with the secrets ASC_KEY_ID, ASC_ISSUER_ID and
 ASC_KEY_P8 (an Admin team key) and PyJWT + cryptography in a throwaway venv on the runner.
 
 Sets, from the repo: content rights, categories, name, subtitle and privacy policy URL, the age rating answers
 (docs/app-store/age_rating.md), copyright, manual release, the description, keywords, promotional text, support
 and marketing URLs, the App Review notes (no sign-in), the 6.9-inch screenshots (docs/app-store-screenshots/),
-a free price, availability everywhere but China mainland, the newest processed build, and an internal TestFlight
-group with the account holder in it. Each step runs on its own and the end lists what failed and what's left.
-With --wait-for-build it waits up to 45 minutes for a just-uploaded build to finish processing. With --submit it
-then submits the version for App Review: only with Andrew's go-ahead.
+a free price, availability everywhere but China mainland, a processed build, and an internal TestFlight group
+with the account holder in it. Each step runs on its own and the end lists what failed and what's left.
+The build is the newest processed one, or with --build N, build N and no other: if N isn't there or isn't processed,
+nothing is attached and the step fails (an older build was attached in its place before; Codex audit, Dec 11).
+With --wait-for-build it waits up to 45 minutes for build N to appear and finish processing. With --submit it then
+submits the version for App Review, only if every step passed and a build was attached: only with Andrew's
+go-ahead.
 
 App Store Connect's API can't answer App Privacy or the EU trader question, and the reviewer contact details are
 Andrew's own: those stay in the web UI. Nothing secret or personal is printed.
@@ -132,6 +135,7 @@ def patch_dropping_unknown(rtype, rid, attributes):
 class Sync:
     def __init__(self):
         self.failed, self.todo = [], []
+        self.attached = False
 
     def step(self, name, fn):
         try:
@@ -141,7 +145,7 @@ class Sync:
             print(f"FAIL: {name}: {e}")
             self.failed.append(name)
 
-    def run(self, wait_for_build, submit):
+    def run(self, wait_for_build, submit, expected=None):
         for var in ("ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_P8"):
             if not os.environ.get(var):
                 sys.exit(f"error: the secret {var} isn't set (repo › Settings › Secrets and variables › Actions).")
@@ -177,12 +181,14 @@ class Sync:
         self.step("price: free", self.price)
         self.step("availability: everywhere but China mainland", self.availability)
         self.step("TestFlight internal group with the account holder", self.testflight_group)
-        self.step("build", lambda: self.build(wait_for_build))
+        self.step("build", lambda: self.build(wait_for_build, expected))
         self.todo.append("App Privacy › Get Started › 'No, we do not collect data from this app' › Publish (the API can't)")
         self.todo.append("Business › the EU trader question (Digital Services Act), your call (the API can't)")
         if submit:
             if self.failed:
                 print("Not submitting: a step above failed.")
+            elif not self.attached:
+                print("Not submitting: no build was attached.")
             else:
                 self.step("submit for App Review", self.submit)
         print()
@@ -380,25 +386,33 @@ class Sync:
             "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": group["id"]}]}}}})
         return f"added you to '{group['attributes'].get('name')}'; TestFlight emails you when a build is ready"
 
-    def build(self, wait):
+    def build(self, wait, expected=None):
         deadline = time.time() + (45 * 60 if wait else 0)
         while True:
-            builds = get("/v1/builds", **{"filter[app]": self.app, "filter[preReleaseVersion.version]": marketing_version(),
-                                          "sort": "-uploadedDate", "limit": "1"}).get("data", [])
-            b = builds[0] if builds else None
+            params = {"filter[app]": self.app, "filter[preReleaseVersion.version]": marketing_version(),
+                      "sort": "-uploadedDate", "limit": "1"}
+            if expected is not None:
+                params["filter[version]"] = str(expected)
+            b = pick_build(get("/v1/builds", **params).get("data", []), expected)
             state = b["attributes"].get("processingState") if b else None
             if state == "VALID" or time.time() >= deadline:
                 break
-            print(f"  waiting for the build to process ({state or 'not uploaded yet'})...")
+            which = f"build {expected}" if expected is not None else "the build"
+            print(f"  waiting for {which} to process ({state or 'not uploaded yet'})...")
             time.sleep(60)
         if not b:
+            if expected is not None:
+                raise RuntimeError(f"build {expected} isn't in App Store Connect, so nothing was attached")
             self.todo.append("A build: run the 'testflight' task (release/request.txt)")
             return "no build uploaded yet"
         number = b["attributes"].get("version")
         if state != "VALID":
+            if expected is not None:
+                raise RuntimeError(f"build {number} is still {state}, so nothing was attached; run 'asc' again once it's processed")
             self.todo.append(f"Build {number} is still {state}; run the 'asc' task again once it's processed")
             return f"build {number} is {state}"
         call("PATCH", f"/v1/appStoreVersions/{self.version}/relationships/build", rel("builds", b["id"]))
+        self.attached = True
         encryption = b["attributes"].get("usesNonExemptEncryption")
         return f"build {number} attached (non-exempt encryption: {encryption})"
 
@@ -411,12 +425,26 @@ class Sync:
         return "submitted"
 
 
+def pick_build(builds, expected=None):
+    """The build to attach from a newest-first list: the first, or with `expected`, that build number and no other."""
+    if expected is not None:
+        builds = [b for b in builds if str(b["attributes"].get("version")) == str(expected)]
+    return builds[0] if builds else None
+
+
 def main():
     args = sys.argv[1:]
+    expected = None
+    if "--build" in args:
+        i = args.index("--build")
+        if i + 1 >= len(args) or not args[i + 1].isdigit():
+            sys.exit(__doc__)
+        expected = args[i + 1]
+        del args[i:i + 2]
     unknown = [a for a in args if a not in ("--wait-for-build", "--submit")]
-    if unknown:
+    if unknown or ("--wait-for-build" in args and expected is None):
         sys.exit(__doc__)
-    sys.exit(Sync().run("--wait-for-build" in args, "--submit" in args))
+    sys.exit(Sync().run("--wait-for-build" in args, "--submit" in args, expected))
 
 
 if __name__ == "__main__":

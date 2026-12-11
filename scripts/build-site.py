@@ -35,7 +35,7 @@ OG_ALT = "What AI Knows: see what your AIs remember about you. whataiknows.app"
 RAIN_WORDS = ["likes", "lives_in", "remembered", "forgot", "0x3f", "stated", "inferred", "works_at", "0x7a",
               "prefers", "asked", "0x1c", "saved_memory", "past_chats", "not_me", "0xe2", "knows", "guessed"]
 SCREENS = [("01-map.png", "The map: everything your AIs reported, colored by which AI knows it"),
-           ("03-grade.png", "Grading: swipe each fact right or wrong"),
+           ("03-grade.png", "Grading what an AI guessed: right or wrong"),
            ("04-results-card.png", "A results card with numbers only, ready to share")]
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'none'; "
        "base-uri 'none'; form-action 'none'")

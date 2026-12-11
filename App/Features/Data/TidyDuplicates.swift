@@ -29,7 +29,13 @@ struct TidyDuplicatesSection: View {
             .accessibilityIdentifier("tidyDuplicates")
 
             if expanded {
-                MetaText("Different AIs often say the same thing in different words. Copy this prompt into any AI, paste its reply here, and What AI Knows merges the facts it grouped. Nothing changes until you tap Merge, and you can undo it.")
+                MetaText("Different AIs often say the same thing in different words. Copy this prompt into any AI, paste its reply here, and What AI Knows merges the facts it grouped. Nothing changes until you tap Merge, and you can undo it until you next change a fact or a grade.")
+                let leftOut = model.vault.sensitiveLeftOutOfMerge
+                if leftOut > 0 {
+                    // The prompt goes to an AI, so sensitive facts stay out of it (Codex audit, Dec 11).
+                    MetaText("The prompt leaves out \(Plural.things(leftOut)) about health, money, where you live, how to reach you, people, beliefs or legal matters. Those aren't merged.")
+                        .accessibilityIdentifier("tidySensitiveNote")
+                }
                 Button(copied ? "Copied" : "Copy the prompt") {
                     let current = model.vault.mergeList()
                     list = current

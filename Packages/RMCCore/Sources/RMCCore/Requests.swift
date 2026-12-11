@@ -175,6 +175,7 @@ public enum Deadlines {
 public struct RequestLetter: Sendable, Equatable {
     public var subject: String
     public var body: String
+    public init(subject: String, body: String) { self.subject = subject; self.body = body }
 }
 
 public enum RequestText {
@@ -236,7 +237,7 @@ public enum RequestText {
         var texts: [String] = []
         var used = Set<String>()
         for fact in vault.facts(reportedBy: aiKey) where selected.contains(fact.key) {
-            texts.append(fact.text); used.insert(fact.key)
+            texts.append(vault.reportedText(of: fact, by: aiKey)); used.insert(fact.key)
         }
         for entry in vault.forgetList() where selected.contains(entry.key) && !used.contains(entry.key)
             && entry.asks.contains(where: { $0.aiKey == aiKey }) {
