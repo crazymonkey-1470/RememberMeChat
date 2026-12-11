@@ -164,27 +164,7 @@ struct FactsPage: View {
             VStack(alignment: .leading, spacing: 16) {
                 PageHeader(title: "All facts", lead: "Search everything your AIs know, or clean up the old things they still keep.",
                            identifier: "factsTitle")
-                HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(Tok.muted).accessibilityHidden(true)
-                    TextField("", text: $query, prompt: Text("Search facts").foregroundStyle(Tok.muted))
-                        .font(Typo.body)
-                        .foregroundStyle(Tok.text)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-                        .submitLabel(.search)
-                        .accessibilityLabel("Search facts")
-                        .accessibilityIdentifier("factSearch")
-                    if searching {
-                        Button { query = "" } label: {
-                            Image(systemName: "xmark.circle.fill").foregroundStyle(Tok.muted).frame(width: 44, height: 44)
-                        }
-                        .accessibilityLabel("Clear search")
-                    }
-                }
-                .padding(.horizontal, 12)
-                .frame(minHeight: 48)
-                .background(RoundedRectangle(cornerRadius: 12).fill(Tok.surface))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Tok.pillBorder))
+                SearchField(prompt: "Search facts", text: $query, identifier: "factSearch")
 
                 if searching {
                     let found = model.vault.search(query)

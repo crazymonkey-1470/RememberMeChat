@@ -71,7 +71,7 @@ shot 20-review-plain-list -RMCScreen review -RMCPasteFixture 42-bulleted-list
 shot 21-grade-large-text   -RMCSample YES -RMCScreen grade -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 shot 22-privacy-large-text -RMCSample YES -RMCScreen privacy -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 shot 23-request-large-text -RMCSample YES -RMCJurisdiction us-nj -RMCScreen request-compose -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
-# Dec 10: the You tab and its pages, Round 2 of grading, and "What changed" after a made-up fresh ChatGPT reply.
+# Dec 10: the Profile tab (first called You) and its pages, Round 2 of grading, and "What changed" after a made-up fresh ChatGPT reply.
 shot 24-you               -RMCSample YES -RMCScreen you
 shot 25-timeline          -RMCSample YES -RMCScreen timeline
 shot 26-sensitive         -RMCSample YES -RMCScreen sensitive
@@ -80,5 +80,6 @@ shot 28-facts             -RMCSample YES -RMCScreen facts
 shot 29-changes           -RMCSample YES -RMCScreen changes
 shot 30-grade-caught-up   -RMCSample YES -RMCGradeSample YES -RMCScreen grade
 shot 31-you-large-text    -RMCSample YES -RMCScreen you -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+shot 32-request-facts     -RMCSample YES -RMCScreen request-details
 xcrun simctl terminate "$DEV" "$BUNDLE_ID" >/dev/null 2>&1 || true
 exit $fail

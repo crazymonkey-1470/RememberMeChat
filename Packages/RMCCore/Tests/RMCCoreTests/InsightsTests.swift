@@ -4,7 +4,8 @@ import XCTest
 /// Dec 10 2026 ideas: the Sensitive list, search, "Which AI knows you best", the timeline, the tidy-up nudge and
 /// the monthly check-up.
 final class InsightsTests: XCTestCase {
-    private func kinds(_ text: String, category: Category = .other) -> [SensitiveKind] {
+    // RMCCore.Category in full: on macOS a bare Category also matches the Objective-C runtime's Category type.
+    private func kinds(_ text: String, category: RMCCore.Category = .other) -> [SensitiveKind] {
         SensitiveKind.kinds(of: Fact(id: "f", key: "k", text: text, category: category, scope: .personal, order: 0, sources: [], createdAt: day()))
     }
 
@@ -61,6 +62,15 @@ final class InsightsTests: XCTestCase {
         XCTAssertEqual(v.search("chess claude").map(\.text), [])
         XCTAssertEqual(v.search("work").map(\.text), ["Runs a café"], "category names count")
         XCTAssertTrue(v.search("   ").isEmpty)
+    }
+
+    /// The same rule picks facts in a privacy request (Dec 10).
+    func testSearchTextMatchesEveryWordIgnoringCaseAndAccents() {
+        XCTAssertTrue(SearchText.matches("CAFE runs", "Runs a café · Work"))
+        XCTAssertTrue(SearchText.matches("  sister ", "Has a sister in Denver"))
+        XCTAssertFalse(SearchText.matches("sister boston", "Has a sister in Denver"), "every word must appear")
+        XCTAssertFalse(SearchText.matches("", "Has a sister in Denver"))
+        XCTAssertFalse(SearchText.matches("   ", "Has a sister in Denver"))
     }
 
     // MARK: Which AI knows you best

@@ -471,6 +471,37 @@ struct Banner: View {
     }
 }
 
+/// A search box: a magnifying glass, the field, and a clear button while there's text.
+struct SearchField: View {
+    var prompt: String
+    @Binding var text: String
+    var identifier: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(Tok.muted).accessibilityHidden(true)
+            TextField("", text: $text, prompt: Text(prompt).foregroundStyle(Tok.muted))
+                .font(Typo.body)
+                .foregroundStyle(Tok.text)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .submitLabel(.search)
+                .accessibilityLabel(prompt)
+                .accessibilityIdentifier(identifier)
+            if !text.trimmingCharacters(in: .whitespaces).isEmpty {
+                Button { text = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Tok.muted).frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Clear search")
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(minHeight: 48)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Tok.surface))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Tok.pillBorder))
+    }
+}
+
 /// A row that toggles a checkmark.
 struct CheckRow: View {
     var title: String

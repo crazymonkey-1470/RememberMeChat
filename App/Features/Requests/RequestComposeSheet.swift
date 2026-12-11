@@ -28,7 +28,14 @@ struct RequestComposeSheet: View {
     @State private var showMail = false
     @State private var copied = false
     @State private var reminderNote: String?
+    @State private var mailNote: String?
     @State private var started = false
+    @State private var factQuery = ""
+    @State private var showAllFacts = false
+    /// The facts already ticked when this company's list opened (ones marked wrong, on the Forget list, or sent from
+    /// another page). They're listed first and never folded away. The order doesn't change as you tick, so rows don't
+    /// jump.
+    @State private var leadingFacts: Set<String> = []
 
     var body: some View {
         ScrollView {
@@ -94,6 +101,7 @@ struct RequestComposeSheet: View {
             aiKey = draft.aiKey
             kinds = draft.kinds
             factKeys = Set(draft.factKeys)
+            leadingFacts = factKeys
             jurisdictionId = draft.jurisdictionId
             stateName = draft.stateName
             countryName = draft.countryName
@@ -103,6 +111,7 @@ struct RequestComposeSheet: View {
             return
         }
         factKeys = defaultFacts(for: aiKey).union(seed.factKeys)
+        leadingFacts = factKeys
         if seed.startAtPreview { goToPreview() }
     }
 
@@ -110,13 +119,17 @@ struct RequestComposeSheet: View {
         var key: String
         var text: String
         var wrong: Bool
+        /// The fact's topic, so a search for "health" finds health facts. Nil for a Forget-list item no AI reports now.
+        var topic: String?
         var id: String { key }
     }
 
     /// Facts this AI reported plus Forget-list items for it.
     private func offeredFacts(for ai: String) -> [OfferedFact] {
         let vault = model.vault
-        var out = vault.facts(reportedBy: ai).map { OfferedFact(key: $0.key, text: $0.text, wrong: vault.isWrong($0.key)) }
+        var out = vault.facts(reportedBy: ai).map {
+            OfferedFact(key: $0.key, text: $0.text, wrong: vault.isWrong($0.key), topic: $0.category.title)
+        }
         let seen = Set(out.map(\.key))
         for entry in vault.forgetList() where !seen.contains(entry.key) && entry.asks.contains(where: { $0.aiKey == ai }) {
             out.append(OfferedFact(key: entry.key, text: entry.text, wrong: vault.isWrong(entry.key)))
@@ -138,6 +151,9 @@ struct RequestComposeSheet: View {
             FlowChips(choices: companies, selected: aiKey, label: { model.vault.label(for: $0) }, color: { Tok.ai($0) }) { key in
                 aiKey = key
                 factKeys = defaultFacts(for: key)
+                leadingFacts = factKeys
+                factQuery = ""
+                showAllFacts = false
                 if model.vault.settings.rememberIdentity { email = model.vault.settings.emails[key] ?? email }
             }
             MetaText("\(product) · \(company)")
@@ -152,17 +168,13 @@ struct RequestComposeSheet: View {
                 .opacity(factKeys.isEmpty ? 0.45 : 1)
         }
 
-        let offered = offeredFacts(for: aiKey)
+        let offered = ordered(offeredFacts(for: aiKey))
         step(3, "Which facts?") {
             MetaText("Optional. Only facts \(product) reported are listed, so you never tell one company what another knows.")
-            if offered.isEmpty { MetaText("\(product) hasn't reported anything yet.") }
-            VStack(spacing: 0) {
-                ForEach(offered) { fact in
-                    CheckRow(title: fact.text, subtitle: fact.wrong ? "You said: wrong" : nil, checked: factKeys.contains(fact.key)) {
-                        if factKeys.contains(fact.key) { factKeys.remove(fact.key) } else { factKeys.insert(fact.key) }
-                        if factKeys.isEmpty { kinds.remove(.suppress) }
-                    }
-                }
+            if offered.isEmpty {
+                MetaText("\(product) hasn't reported anything yet.")
+            } else {
+                factPicker(offered)
             }
         }
 
@@ -183,6 +195,59 @@ struct RequestComposeSheet: View {
             .buttonStyle(.primary)
             .disabled(kinds.isEmpty)
             .accessibilityIdentifier("previewRequest")
+    }
+
+    /// How many facts show before "Show all", when there are enough to fold.
+    static let foldedRows = 5
+
+    /// The facts already ticked when the list opened come first; the rest keep the AI's order.
+    private func ordered(_ facts: [OfferedFact]) -> [OfferedFact] {
+        facts.filter { leadingFacts.contains($0.key) } + facts.filter { !leadingFacts.contains($0.key) }
+    }
+
+    /// Rows shown while folded: the first five, or all the facts ticked when the list opened if there are more. Every
+    /// row shows when folding would hide only one.
+    private func foldedCount(_ offered: [OfferedFact]) -> Int {
+        let count = max(Self.foldedRows, offered.filter { leadingFacts.contains($0.key) }.count)
+        return offered.count - count <= 1 ? offered.count : count
+    }
+
+    /// The facts to choose from, folded to a few rows with a search box (Andrew, Dec 10: with a long list you scrolled
+    /// forever to find the one thing you wanted forgotten). A search looks through every fact, folded or not.
+    @ViewBuilder
+    private func factPicker(_ offered: [OfferedFact]) -> some View {
+        let searching = !SearchText.words(factQuery).isEmpty
+        let folded = foldedCount(offered)
+        let shown = searching
+            ? offered.filter { SearchText.matches(factQuery, [$0.text, $0.topic ?? ""].joined(separator: " ")) }
+            : (showAllFacts ? offered : Array(offered.prefix(folded)))
+        let chosen = offered.filter { factKeys.contains($0.key) }.count
+        MetaText(chosen == 0 ? "None chosen · \(Plural.things(offered.count)) to choose from" : "\(chosen) of \(offered.count) chosen")
+            .accessibilityIdentifier("requestFactCount")
+        if offered.count > folded || searching {
+            SearchField(prompt: "Search \(product)'s facts", text: $factQuery, identifier: "requestFactSearch")
+        }
+        VStack(spacing: 0) {
+            ForEach(shown) { fact in
+                CheckRow(title: fact.text, subtitle: fact.wrong ? "You said: wrong" : nil, checked: factKeys.contains(fact.key)) {
+                    if factKeys.contains(fact.key) { factKeys.remove(fact.key) } else { factKeys.insert(fact.key) }
+                    if factKeys.isEmpty { kinds.remove(.suppress) }
+                }
+                .accessibilityIdentifier("requestFact")
+            }
+        }
+        if searching && shown.isEmpty {
+            MetaText("Nothing matches. Try one word.")
+        }
+        if !searching && offered.count > folded {
+            let hidden = offered.dropFirst(folded).filter { factKeys.contains($0.key) }.count
+            Button(showAllFacts ? "Show fewer"
+                   : "Show all \(offered.count)" + (hidden > 0 ? " · \(hidden) more chosen" : "")) {
+                showAllFacts.toggle()
+            }
+            .buttonStyle(.textLink)
+            .accessibilityIdentifier("requestFactsShowAll")
+        }
     }
 
     private func kindToggle(_ title: String, _ kind: RequestKind) -> some View {
@@ -294,6 +359,7 @@ struct RequestComposeSheet: View {
             Button("Send email") { sendEmail(address) }
                 .buttonStyle(.primary)
                 .accessibilityIdentifier("sendEmail")
+            if let mailNote { MetaText(mailNote, color: Tok.text).accessibilityIdentifier("mailNote") }
             copyButton("Copy")
         case .form(let portal):
             copyButton("Copy request")
@@ -327,13 +393,24 @@ struct RequestComposeSheet: View {
         .accessibilityIdentifier("copyRequest")
     }
 
+    /// Apple Mail's composer when Mail has an account; otherwise a mailto link, which opens the email app the person
+    /// chose as default (such as Gmail or Outlook). The app never sends anything itself: the person presses Send.
     private func sendEmail(_ address: String) {
         saveDraft()
+        mailNote = nil
         if MFMailComposeViewController.canSendMail() {
             showMail = true
         } else if let url = URL(string: RequestText.mailto(to: address, subject: subject, body: letterBody)) {
-            openURL(url)
-            stage = .confirm
+            // With no email app at all, nothing opens: say so here rather than asking "Did you send it?".
+            openURL(url) { opened in
+                if opened {
+                    stage = .confirm
+                } else {
+                    mailNote = "No email app opened. Tap Copy and send it to \(address) from any email."
+                }
+            }
+        } else {
+            mailNote = "Couldn't open an email for this. Tap Copy and send it to \(address) from any email."
         }
     }
 

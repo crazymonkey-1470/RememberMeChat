@@ -59,7 +59,7 @@ final class AccessibilityAuditTests: XCTestCase {
             top += tabScreen ? 54 : 120
             let sampleBar = app.buttons["clearSample"]
             if tabScreen, sampleBar.exists { top = max(top, sampleBar.frame.maxY) }
-            // A page pushed on the You tab has a navigation bar; what scrolls under it is hidden.
+            // A page pushed on the Profile tab has a navigation bar; what scrolls under it is hidden.
             let navBar = app.navigationBars.firstMatch
             if navBar.exists, !navBar.frame.isEmpty { top = max(top, navBar.frame.maxY) }
         }
@@ -161,7 +161,7 @@ final class AccessibilityAuditTests: XCTestCase {
         try audit(app, "grade")
     }
 
-    // Dec 10: the You tab and its pages.
+    // Dec 10: the Profile tab and its pages.
 
     @MainActor
     func testYou() throws {

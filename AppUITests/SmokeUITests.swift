@@ -68,11 +68,11 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(text(app, containing: "2 of 5").waitForExistence(timeout: 5))
     }
 
-    // 5. Privacy is a page of the You tab (Dec 10).
+    // 5. Privacy is a page of the Profile tab (Dec 10).
     @MainActor
     func testPrivacyRequestReachesPreview() {
         let app = launch(["-RMCSample", "YES"])
-        app.tabBars.buttons["You"].tap()
+        app.tabBars.buttons["Profile"].tap()
         let privacy = app.buttons["tile-privacy"]
         XCTAssertTrue(privacy.waitForExistence(timeout: 5))
         privacy.tap()
@@ -86,6 +86,47 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(preview.waitForExistence(timeout: 5))
         preview.tap()
         XCTAssertTrue(text(app, containing: "dsar@openai.com").waitForExistence(timeout: 5))
+    }
+
+    // Dec 10 (Andrew): a request's list of facts folds to five, with a search box, so you don't scroll forever to
+    // find the one thing you want forgotten. A search looks through every fact.
+    @MainActor
+    func testRequestFactsFoldAndSearch() {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "request-details"])
+        let showAll = app.buttons["requestFactsShowAll"]
+        XCTAssertTrue(showAll.waitForExistence(timeout: 10))
+        XCTAssertEqual(showAll.label, "Show all 7")
+        let rows = app.buttons.matching(identifier: "requestFact")
+        XCTAssertEqual(rows.count, 5, "ChatGPT's 7 sample facts fold to 5")
+        let search = app.textFields["requestFactSearch"]
+        search.tap()
+        search.typeText("marketing\n")
+        expectation(for: NSPredicate(format: "count == 1"), evaluatedWith: rows)
+        waitForExpectations(timeout: 5)
+        XCTAssertTrue(rows.firstMatch.label.contains("Works in marketing"), rows.firstMatch.label)
+        rows.firstMatch.tap()
+        XCTAssertTrue(text(app, containing: "1 of 7 chosen").waitForExistence(timeout: 5))
+        app.buttons["Clear search"].tap()
+        XCTAssertTrue(showAll.waitForExistence(timeout: 5))
+        showAll.tap()
+        expectation(for: NSPredicate(format: "count == 7"), evaluatedWith: rows)
+        waitForExpectations(timeout: 5)
+        XCTAssertEqual(showAll.label, "Show fewer")
+    }
+
+    // Send email opens Mail's composer, or the default email app through a mailto link. With neither (as in the
+    // Simulator), the sheet says so and offers Copy, instead of asking "Did you send it?" (Dec 10).
+    @MainActor
+    func testSendEmailWithNoEmailAppSaysSo() {
+        let app = launch(["-RMCSample", "YES", "-RMCJurisdiction", "us-nj", "-RMCScreen", "request-compose"])
+        let send = app.buttons["sendEmail"]
+        XCTAssertTrue(send.waitForExistence(timeout: 10))
+        send.tap()
+        let note = app.descendants(matching: .any)["mailNote"]
+        XCTAssertTrue(note.waitForExistence(timeout: 10), "no email app in the Simulator, so the sheet says so")
+        XCTAssertTrue(note.label.contains("dsar@openai.com"), note.label)
+        XCTAssertTrue(app.buttons["copyRequest"].exists)
+        XCTAssertFalse(app.buttons["yesSent"].exists)
     }
 
     // fix/trust 2f: "Finish and send" reopens the saved draft. Before, it wrote a new letter over the person's edits
@@ -108,11 +149,11 @@ final class SmokeUITests: XCTestCase {
         XCTAssertEqual(rows.count, 4, "three sent requests and the one draft, not a copy of it")
     }
 
-    // 6. Settings (Your data) is at the bottom of the You tab.
+    // 6. Settings (Your data) is at the bottom of the Profile tab.
     @MainActor
     func testYourDataSaysNoInternetCode() {
         let app = launch(["-RMCSample", "YES"])
-        let you = app.tabBars.buttons["You"]
+        let you = app.tabBars.buttons["Profile"]
         XCTAssertTrue(you.waitForExistence(timeout: 10))
         you.tap()
         let button = app.buttons["yourDataButton"]
@@ -161,7 +202,7 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(text(app, containing: "2 of 2").waitForExistence(timeout: 5))
         XCTAssertTrue(text(app, containing: "6 things · 0 wrong").exists)
         XCTAssertTrue(app.buttons["checkSettings-chatgpt"].exists)
-        XCTAssertTrue(app.tabBars.buttons["You"].exists)
+        XCTAssertTrue(app.tabBars.buttons["Profile"].exists)
     }
 
     // Phase 2, S1: a reply shared from another app opens Review, as the AI the reply names.
@@ -174,8 +215,8 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(text(app, containing: "Claude thinks it knows").waitForExistence(timeout: 5))
         app.buttons["Close"].tap()
         XCTAssertTrue(app.staticTexts["6 facts from 1 AI"].waitForExistence(timeout: 5))
-        // The You tab comes with the first map.
-        XCTAssertTrue(app.tabBars.buttons["You"].exists)
+        // The Profile tab comes with the first map.
+        XCTAssertTrue(app.tabBars.buttons["Profile"].exists)
     }
 
     // Dec 10: the time slider fills the map in, month by month, from when each AI says it learned each thing.
@@ -193,7 +234,7 @@ final class SmokeUITests: XCTestCase {
         XCTAssertFalse(app.buttons["pill-Goals"].exists)
     }
 
-    // Dec 10: search across every fact, on the You tab's All facts page.
+    // Dec 10: search across every fact, on the Profile tab's All facts page.
     @MainActor
     func testSearchFindsAFact() {
         let app = launch(["-RMCSample", "YES", "-RMCScreen", "facts"])
@@ -205,7 +246,7 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(text(app, containing: "Comfortable with Python").exists)
     }
 
-    // Dec 10: the You tab's tiles open their pages.
+    // Dec 10: the Profile tab's tiles open their pages.
     @MainActor
     func testYouTabOpensItsPages() {
         let app = launch(["-RMCSample", "YES", "-RMCScreen", "you"])

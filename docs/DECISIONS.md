@@ -164,3 +164,15 @@ The home page screenshots in `site/assets/screens/` are copied from `docs/app-st
   - The audit test now prints each issue's detail and frame, and it attaches a screenshot when an issue has no element.
 
   After the fixes, these all pass on the Mac: the 6 audits, the Facts, Changes and Privacy audits, and the search, time slider and You tab smoke tests.
+- 2026-12-11 01:33: Andrew's three asks from Dec 10.
+  - **The You tab is now "Profile".** This covers the tab bar, the page title, the UI tests, comments and docs. The code still calls it `you` (`AppTab.you`, `YouScreen`, the `you` debug screen and the `youTitle` identifier), so nothing else had to change. "Your AI profile" stays the first tile.
+  - **"Which facts?" in a new privacy request is shorter, and it has search.**
+    - Only the first five facts show, with "Show all 7" under them. That button says how many hidden facts are ticked ("Show all 40 · 2 more chosen"). If folding would hide only one fact, every fact shows.
+    - Facts already ticked when the list opens come first and are never folded away: ones marked wrong, ones on the Forget list, or ones sent from another page. The order doesn't change as you tick, so rows don't jump.
+    - The search box looks through every fact and its topic, folded or not. It uses the same rule as All facts: every word must appear, and case and accents are ignored. That rule now lives in one place, `SearchText` in RMCCore.
+    - A count line reads "2 of 7 chosen".
+    - All facts uses the same search box as before (`SearchField`).
+  - **Email.** The request email is unchanged: Mail's own composer opens when Mail has an account, and otherwise a mailto link opens the default email app. Either way the person presses Send; the app never sends anything itself. One gap is fixed: with no email app at all, Send email used to jump to "Did you send it?" anyway. Now the sheet says no email app opened and points to Copy with the address.
+  - **New UI tests:** `testRequestFactsFoldAndSearch` and `testSendEmailWithNoEmailAppSaysSo`. The `request-details` debug screen opens a new ChatGPT request at its first step, and screenshot 32 shows it.
+  - **Open:** an accessibility audit of that first step was never in the suite (only the preview step is audited). One written today found 4 issues on the Mac. Three are older than today's work: contrast on the "Delete it" toggle, contrast on the "Stop stating these facts about me" toggle (dimmed while no fact is chosen), and clipped text in the email field. The fourth is new: clipped text in the new search field. The audit stays out of the suite until those are fixed, so the suite stays green; it is not committed yet.
+  - Running the core tests on Andrew's Mac (`swift test`, Xcode 27.2) found that `InsightsTests` doesn't compile on macOS. Its bare `Category` type clashes with the Objective-C runtime's `Category`, the same clash as at 20:26. It never showed up because Linux has no such type and GitHub's macOS runs since then have had no runner. The test now spells `RMCCore.Category` in full. With that, 198 core tests pass on the Mac.

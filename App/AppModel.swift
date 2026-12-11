@@ -1,7 +1,7 @@
 import SwiftUI
 import RMCCore
 
-/// The tabs. "You" is the page of pages (Andrew, Dec 10): profile, timeline, privacy, settings and the rest.
+/// The tabs. "Profile" (first called "You") is the page of pages (Andrew, Dec 10): profile, timeline, privacy, settings and the rest.
 enum AppTab: Hashable { case map, grade, add, you }
 
 /// What a privacy request sheet starts with. A new request only asks to see the data: deleting it is the person's own
@@ -44,7 +44,7 @@ enum ActiveSheet: Identifiable, Equatable {
     }
 }
 
-/// The pages of the You tab. The privacy pages open from the Privacy page, so a path to one of them starts with
+/// The pages of the Profile tab. The privacy pages open from the Privacy page, so a path to one of them starts with
 /// `.privacy`.
 enum YouRoute: Hashable {
     case profile
@@ -187,10 +187,10 @@ final class AppModel {
 
     var store: any VaultStore { isSample ? sampleStore : realStore }
 
-    /// The You tab shows once there's a map: before that, the app is just: add an AI, see the result, check it.
+    /// The Profile tab shows once there's a map: before that, the app is just: add an AI, see the result, check it.
     var showsYouTab: Bool { hasFacts }
 
-    /// Opens a page of the You tab.
+    /// Opens a page of the Profile tab.
     func open(_ route: YouRoute) {
         sheet = nil
         tab = .you
@@ -203,7 +203,7 @@ final class AppModel {
         sheet = .data
     }
 
-    /// Opens the Privacy page of the You tab, and `routes` from there.
+    /// Opens the Privacy page of the Profile tab, and `routes` from there.
     func openPrivacy(_ routes: [YouRoute] = []) {
         tab = .you
         youPath = [.privacy] + routes

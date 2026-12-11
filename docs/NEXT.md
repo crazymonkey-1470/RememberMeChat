@@ -58,7 +58,7 @@ Ideas and fixes waiting on evidence or on a later version. **Built** marks what'
 **Result:** four tabs: Map, Grade, Add an AI and the new tile tab (name to pick, e.g. "You"). The map gets the room the profile button and gear take now.
 **Touches:** `RootView` tabs, `MapScreen`/`MapHero`, `ProfileSheet` (becomes a page), `PrivacyScreen`, `YourDataSheet`, the UI tests that open these, and App Store screenshots 01, 02, 06, 07 and 08 (retake).
 
-**Built:** the tab is "You" (my pick; easy to rename): Profile, Timeline, Sensitive things, Which AI knows you best, All facts, What changed, Privacy and Settings. It shows once there's a map. The map fills the free height (stretched up to 1.45× its usual height), and a picked topic's lines are brighter. **Still to do:** retake the App Store screenshots for the build that has this.
+**Built:** the tab is "Profile" (it was "You" until Andrew renamed it on Dec 10): Profile, Timeline, Sensitive things, Which AI knows you best, All facts, What changed, Privacy and Settings. It shows once there's a map. The map fills the free height (stretched up to 1.45× its usual height), and a picked topic's lines are brighter. **Still to do:** retake the App Store screenshots for the build that has this.
 
 ## Add Meta AI (Andrew, Dec 10)
 **Update Dec 10:** Andrew meant **Muse**, Meta's personal agent app (not the Meta AI assistant), and it's now in build 2 as a sixth AI (DECISIONS, 17:20). The Meta AI assistant below is still not in the app.

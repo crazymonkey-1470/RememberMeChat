@@ -4,7 +4,7 @@ Test the master prompt on the real AIs, on **personal** accounts (not work ones)
 
 ## Which build
 - **Build 2** (TestFlight): the prompt asks for `since` (when the AI first learned each fact). "Open Grok", "Open Copilot" and "Open Gemini" try to start a chat with the prompt in it. Muse is the sixth AI.
-- **Newest** (build 3 once it's uploaded, or a Debug build of `claude/ios-v1-x5yw7z`): prompt v2 also asks for the AI's **memory summary**, **connected apps** (like Google Search and YouTube history) and how often each thing came up (`mentions`). It adds Get more, What changed, the timeline, the time slider and the You tab. **Test this one if you can:** it's the one that ships next.
+- **Newest** (build 3 once it's uploaded, or a Debug build of `claude/ios-v1-x5yw7z`): prompt v2 also asks for the AI's **memory summary**, **connected apps** (like Google Search and YouTube history) and how often each thing came up (`mentions`). It adds Get more, What changed, the timeline, the time slider and the Profile tab. **Test this one if you can:** it's the one that ships next.
 
 ## For each AI: ChatGPT, Claude, Gemini, Grok, Copilot, Muse
 1. **Check memory is on** in that AI's settings. Only look: don't turn anything on or off, and don't delete anything.

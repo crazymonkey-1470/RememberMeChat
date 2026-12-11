@@ -65,6 +65,10 @@ enum DemoData {
             model.openPrivacy()
             let keys = ["Works in marketing"].compactMap { text in model.vault.visibleFacts.first { $0.text == text }?.key }
             model.sheet = .request(RequestSeed(aiKey: "chatgpt", factKeys: keys, kinds: [.access, .delete], startAtPreview: true))
+        case "request-details":
+            // A new request at its first step: ChatGPT's 7 sample facts fold to 5, with a search box (Dec 10).
+            model.openPrivacy()
+            model.sheet = .request(RequestSeed(aiKey: "chatgpt"))
         case "requests":
             addRequests(model)
             model.openPrivacy([.requests])

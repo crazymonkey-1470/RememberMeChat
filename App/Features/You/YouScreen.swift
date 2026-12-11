@@ -1,7 +1,7 @@
 import SwiftUI
 import RMCCore
 
-/// The You tab (Andrew's idea, Dec 10): a page of pages, like a phone's app menu. Profile, the timeline, privacy and
+/// The Profile tab (Andrew's idea, Dec 10): a page of pages, like a phone's app menu. Profile, the timeline, privacy and
 /// settings live here, so the Map tab can be only the map.
 struct YouScreen: View {
     @Environment(AppModel.self) private var model
@@ -60,7 +60,7 @@ struct YouHome: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
                     Wordmark()
-                    H1("You").accessibilityIdentifier("youTitle")
+                    H1("Profile").accessibilityIdentifier("youTitle")
                     MetaText("What your AIs know about you, from every side.")
                 }
 

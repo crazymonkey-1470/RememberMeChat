@@ -24,7 +24,7 @@ struct RootView: View {
                 // The page of pages (profile, timeline, privacy, settings…) waits until there's a map (Stage 1).
                 if model.showsYouTab {
                     YouScreen()
-                        .tabItem { Label("You", systemImage: "person.crop.circle") }
+                        .tabItem { Label("Profile", systemImage: "person.crop.circle") }
                         .tag(AppTab.you)
                 }
             }

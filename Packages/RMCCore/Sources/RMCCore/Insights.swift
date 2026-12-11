@@ -8,14 +8,29 @@ extension Vault {
     /// Visible facts whose text, category or AI names contain every word of `query` (case and accents ignored),
     /// in import order. An empty query matches nothing.
     public func search(_ query: String, registry: ServiceRegistry = .shared) -> [Fact] {
-        let words = query.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-            .split(whereSeparator: { $0.isWhitespace }).map(String.init)
-        guard !words.isEmpty else { return [] }
+        guard !SearchText.words(query).isEmpty else { return [] }
         return visibleFacts.filter { fact in
-            let haystack = [fact.text, fact.category.title, aiNames(of: fact, registry: registry)].joined(separator: " ")
-                .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-            return words.allSatisfy { haystack.contains($0) }
+            SearchText.matches(query, [fact.text, fact.category.title, aiNames(of: fact, registry: registry)].joined(separator: " "))
         }
+    }
+}
+
+/// How the app searches everywhere (All facts, and the facts in a privacy request): every word of the query appears
+/// in the text, case and accents ignored. An empty query matches nothing.
+public enum SearchText {
+    public static func words(_ query: String) -> [String] {
+        fold(query).split(whereSeparator: { $0.isWhitespace }).map(String.init)
+    }
+
+    public static func matches(_ query: String, _ text: String) -> Bool {
+        let words = words(query)
+        guard !words.isEmpty else { return false }
+        let haystack = fold(text)
+        return words.allSatisfy { haystack.contains($0) }
+    }
+
+    static func fold(_ text: String) -> String {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
     }
 }
 

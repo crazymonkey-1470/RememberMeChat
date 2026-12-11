@@ -123,7 +123,7 @@ struct MapContent: View {
 
 struct MapHeader: View {
     var body: some View {
-        // Profile and settings moved to the You tab (Dec 10), so the map gets the room.
+        // Profile and settings moved to the Profile tab (Dec 10), so the map gets the room.
         VStack(alignment: .leading, spacing: 6) {
             Wordmark()
             H1("What your AIs know")
