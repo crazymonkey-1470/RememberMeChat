@@ -209,3 +209,9 @@ The home page screenshots in `site/assets/screens/` are copied from `docs/app-st
     - *The historical map:* it shows a source before its date, and its stats don't follow the slider. That's UI work that needs the Mac to check.
     - *Normalization:* "C", "C++" and "C#" share one key, and decimals lose their point. Changing the key changes every fact's id, so it needs a migration for saved files and backups. It's logged, not rushed.
     - *App Store screenshots:* need a fresh run of `scripts/screenshots.sh` on the Mac.
+  - **Checked on Andrew's Mac (Xcode 27.2, iPhone 18 Pro Simulator).** The code of `18c3984` was applied to the Mac's working copy. These all pass:
+    - the 221 core tests (`swift test`);
+    - the 37 app unit tests;
+    - the 17 accessibility audits;
+    - the 16 smoke UI tests (1 skipped, as before).
+    One UI test was added after that run, `testGoingBackFromThePreviewKeepsEdits`. It goes from the preview back to the details, then to the preview again, and finds the edit still there. It also checks that "Rewrite it from my choices" writes a new letter. It passes there.

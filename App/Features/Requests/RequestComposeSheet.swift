@@ -421,6 +421,7 @@ struct RequestComposeSheet: View {
             stage = .details
         }
         .buttonStyle(.textLink)
+        .accessibilityIdentifier("previewBack")
     }
 
     private func copyButton(_ title: String) -> some View {

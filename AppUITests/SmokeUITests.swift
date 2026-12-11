@@ -129,6 +129,30 @@ final class SmokeUITests: XCTestCase {
         XCTAssertFalse(app.buttons["yesSent"].exists)
     }
 
+    // Codex audit, Dec 11: going back from the preview and returning wrote a new letter over the person's edits. Now
+    // the edits stay, and the new letter waits behind "Rewrite it from my choices".
+    @MainActor
+    func testGoingBackFromThePreviewKeepsEdits() {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "request-draft"])
+        let finish = app.buttons["finishAndSend"]
+        XCTAssertTrue(finish.waitForExistence(timeout: 10))
+        finish.tap()
+        let body = app.textViews["requestBody"]
+        XCTAssertTrue(body.waitForExistence(timeout: 5))
+        let back = app.buttons["previewBack"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        let preview = app.buttons["previewRequest"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 5))
+        preview.tap()
+        XCTAssertTrue(body.waitForExistence(timeout: 5))
+        XCTAssertTrue((body.value as? String ?? "").contains("I wrote this line myself."), "the edit is kept")
+        let rewrite = app.buttons["rewriteLetter"]
+        XCTAssertTrue(rewrite.waitForExistence(timeout: 5))
+        rewrite.tap()
+        XCTAssertFalse((body.value as? String ?? "").contains("I wrote this line myself."), "rewritten on request")
+    }
+
     // fix/trust 2f: "Finish and send" reopens the saved draft. Before, it wrote a new letter over the person's edits
     // and saved it as a second request.
     @MainActor
