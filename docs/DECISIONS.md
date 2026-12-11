@@ -215,3 +215,15 @@ The home page screenshots in `site/assets/screens/` are copied from `docs/app-st
     - the 17 accessibility audits;
     - the 16 smoke UI tests (1 skipped, as before).
     One UI test was added after that run, `testGoingBackFromThePreviewKeepsEdits`. It goes from the preview back to the details, then to the preview again, and finds the edit still there. It also checks that "Rewrite it from my choices" writes a new letter. It passes there.
+- 2026-12-11 13:35: Andrew, after the audit fixes: leave the map's time slider and its "back to now" button as they are; make the timeline clear about when each AI started learning about you and started guessing; then a build to test on his phone.
+  - **Timeline.**
+    - Chips switch the chart between "Everything", "You told it" and "It guessed" (`learnedTimeline(now:filter:)`). The axis stays the same whichever is picked.
+    - Each AI's line begins at a dot, the month it says it first learned something. Before that it has no line, so lines that haven't started don't lie on top of each other at zero.
+    - A "When it started" card gives, for each AI: "Started learning about you in {month}. First guess about you: {month}. Learned the most in {month} ({n} things)." (`timelineMilestones()`, `TimelineTests`).
+    - A guess means the AI reported the fact only as a guess.
+  - **Checked on the Mac** (Xcode 27.2, iPhone 18 Pro Simulator), on the code of `6b5ec15`. These all pass:
+    - the 223 core tests;
+    - the 37 app unit tests;
+    - the 17 accessibility audits (Timeline now scrolls 3 times, since the page is longer);
+    - the 18 smoke UI tests (1 skipped), including the new `testTimelineShowsWhenEachAIStartedGuessing`.
+  - **TestFlight is blocked on secrets.** Release run 4, on `704db39` with "testflight at 6b5ec15", stopped at preflight: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 and APPLE_TEAM_ID are all missing from the repository's Actions secrets, as on Dec 10. Nothing was built or uploaded. Andrew's Mac has no iPhone paired, and it doesn't let this session use its signing keys, so the upload is Andrew's to do: add the secrets and push the request again, or archive in Xcode (LAUNCH-CHECKLIST step 7).
