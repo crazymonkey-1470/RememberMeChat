@@ -36,7 +36,6 @@ struct RootView: View {
         .sheet(item: $model.sheet) { sheet in
             SheetContent(sheet: sheet)
                 .environment(model)
-                .preferredColorScheme(model.colorScheme)
         }
         .onChange(of: scenePhase) { _, phase in
             model.scenePhaseChanged(phase)
@@ -44,7 +43,8 @@ struct RootView: View {
         }
         .onChange(of: model.isLocked || model.isCovered, initial: true) { _, _ in Shield.shared.update(model: model) }
         .onChange(of: model.colorScheme, initial: true) { _, scheme in
-            // Set on the windows as well: going back to the iPhone's setting (nil) doesn't always take otherwise.
+            // Light or dark is set on the windows, so sheets follow too. SwiftUI's preferredColorScheme isn't used:
+            // a sheet kept the old mode after going back to Match iPhone (nil) with it (smoke test, Dec 11).
             for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
                 for window in scene.windows { window.overrideUserInterfaceStyle = Shield.style(scheme) }
             }
