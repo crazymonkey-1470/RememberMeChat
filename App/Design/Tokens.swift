@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import RMCCore
 
 extension Color {
@@ -13,36 +14,60 @@ extension Color {
 
     /// A color from "#RRGGBB"; gray when the string isn't valid.
     init(hex: String) {
-        let cleaned = hex.trimmingCharacters(in: CharacterSet(charactersIn: "# "))
-        self.init(hex: UInt32(cleaned, radix: 16) ?? 0xB8C2D0)
+        self.init(hex: Color.hexValue(hex))
+    }
+
+    /// One color for dark mode and one for light mode; iOS picks by the mode in effect, so every screen follows the
+    /// iPhone's setting or the choice in Settings (light mode, Dec 11 2026).
+    init(dark: UInt32, light: UInt32) {
+        self.init(uiColor: UIColor { traits in
+            UIColor(hex: traits.userInterfaceStyle == .light ? light : dark)
+        })
+    }
+
+    /// "#RRGGBB" as 0xRRGGBB; gray when the string isn't valid.
+    static func hexValue(_ hex: String) -> UInt32 {
+        UInt32(hex.trimmingCharacters(in: CharacterSet(charactersIn: "# ")), radix: 16) ?? 0xB8C2D0
     }
 }
 
-/// Design tokens (section 9.1).
-enum Tok {
-    static let ground = Color(hex: 0x0D1117)
-    static let surface = Color(hex: 0x141A23)
-    /// Cards and tiles: one step above `surface`, so a card stands out on the ground and inside a sheet alike.
-    static let raised = Color(hex: 0x1A212C)
-    static let border = Color(hex: 0x232B38)
-    static let pillBorder = Color(hex: 0x2A3342)
-    static let divider = Color(hex: 0x1C2430)
-    static let text = Color(hex: 0xE8EDF4)
-    static let heading = Color(hex: 0xF2F5F9)
-    static let onHeading = Color(hex: 0x0D1117)
-    static let muted = Color(hex: 0xA9B3C1)
-    static let guessBg = Color(hex: 0x3A2A12)
-    static let guessText = Color(hex: 0xF5C26B)
-    static let danger = Color(hex: 0xFF8A80)
-    /// The grading card's tint and stamp as it's swiped right ("Right") and left ("Wrong").
-    static let yes = Color(hex: 0x7BE3A8)
-    static let no = Color(hex: 0xFF8A80)
-    static let net = Color(hex: 0x7F93B0)
-    static let web = Color(hex: 0xA9B8CC)
-    static let thread = Color(hex: 0xC9D4E3)
+extension UIColor {
+    /// A color from 0xRRGGBB.
+    convenience init(hex: UInt32) {
+        self.init(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                  blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    }
+}
 
-    /// An AI's color from services.json.
-    static func ai(_ key: String) -> Color { Color(hex: ServiceRegistry.shared.color(for: key)) }
+/// Design tokens (section 9.1), each with its dark value (the original design) and its light value.
+/// Light values keep text at 4.5:1 or more on the ground, surface and cards (DECISIONS, Dec 11).
+enum Tok {
+    static let ground = Color(dark: 0x0D1117, light: 0xF4F6F9)
+    static let surface = Color(dark: 0x141A23, light: 0xFAFBFC)
+    /// Cards and tiles: one step above `surface`, so a card stands out on the ground and inside a sheet alike.
+    static let raised = Color(dark: 0x1A212C, light: 0xFFFFFF)
+    static let border = Color(dark: 0x232B38, light: 0xDCE2EA)
+    static let pillBorder = Color(dark: 0x2A3342, light: 0xC3CCD8)
+    static let divider = Color(dark: 0x1C2430, light: 0xE4E8EE)
+    static let text = Color(dark: 0xE8EDF4, light: 0x1A212C)
+    static let heading = Color(dark: 0xF2F5F9, light: 0x0D1117)
+    static let onHeading = Color(dark: 0x0D1117, light: 0xFFFFFF)
+    static let muted = Color(dark: 0xA9B3C1, light: 0x586374)
+    static let guessBg = Color(dark: 0x3A2A12, light: 0xFBEBC6)
+    static let guessText = Color(dark: 0xF5C26B, light: 0x8A5300)
+    static let danger = Color(dark: 0xFF8A80, light: 0xC0262D)
+    /// The grading card's tint and stamp as it's swiped right ("Right") and left ("Wrong").
+    static let yes = Color(dark: 0x7BE3A8, light: 0x1A7F4B)
+    static let no = Color(dark: 0xFF8A80, light: 0xC0262D)
+    static let net = Color(dark: 0x7F93B0, light: 0x5C6F8C)
+    static let web = Color(dark: 0xA9B8CC, light: 0x6A7B93)
+    static let thread = Color(dark: 0xC9D4E3, light: 0x46556B)
+
+    /// An AI's color from services.json: `color` in dark mode, the darker `colorLight` in light mode.
+    static func ai(_ key: String) -> Color {
+        let registry = ServiceRegistry.shared
+        return Color(dark: Color.hexValue(registry.color(for: key)), light: Color.hexValue(registry.colorLight(for: key)))
+    }
 }
 
 /// Type (section 9.2). Space Grotesk 500 for headings, Inter 400 and 500 for everything else.

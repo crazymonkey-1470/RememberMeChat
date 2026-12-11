@@ -9,27 +9,37 @@ final class ShareViewController: UIViewController {
     private let bodyLabel = UILabel()
     private let doneButton = UIButton(type: .system)
 
+    /// The app's colors (Tokens.swift), one for each mode.
+    private static func color(dark: UInt32, light: UInt32) -> UIColor {
+        UIColor { traits in
+            let hex = traits.userInterfaceStyle == .light ? light : dark
+            return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                           blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        }
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(red: 0x14 / 255, green: 0x1A / 255, blue: 0x23 / 255, alpha: 1)
-        overrideUserInterfaceStyle = .dark
+        // Follows the iPhone's light or dark setting (light mode, Dec 11). The app's own choice in Settings lives
+        // in its encrypted file, which the extension can't read.
+        view.backgroundColor = Self.color(dark: 0x141A23, light: 0xFAFBFC)
 
         titleLabel.font = .preferredFont(forTextStyle: .title2)
         titleLabel.adjustsFontForContentSizeCategory = true
-        titleLabel.textColor = UIColor(red: 0xF2 / 255, green: 0xF5 / 255, blue: 0xF9 / 255, alpha: 1)
+        titleLabel.textColor = Self.color(dark: 0xF2F5F9, light: 0x0D1117)
         titleLabel.numberOfLines = 0
         titleLabel.accessibilityTraits = .header
         titleLabel.text = "Saving…"
 
         bodyLabel.font = .preferredFont(forTextStyle: .body)
         bodyLabel.adjustsFontForContentSizeCategory = true
-        bodyLabel.textColor = UIColor(red: 0xE8 / 255, green: 0xED / 255, blue: 0xF4 / 255, alpha: 1)
+        bodyLabel.textColor = Self.color(dark: 0xE8EDF4, light: 0x1A212C)
         bodyLabel.numberOfLines = 0
 
         var config = UIButton.Configuration.filled()
         config.title = "Done"
-        config.baseBackgroundColor = UIColor(red: 0xF2 / 255, green: 0xF5 / 255, blue: 0xF9 / 255, alpha: 1)
-        config.baseForegroundColor = UIColor(red: 0x0D / 255, green: 0x11 / 255, blue: 0x17 / 255, alpha: 1)
+        config.baseBackgroundColor = Self.color(dark: 0xF2F5F9, light: 0x0D1117)
+        config.baseForegroundColor = Self.color(dark: 0x0D1117, light: 0xFFFFFF)
         config.cornerStyle = .capsule
         doneButton.configuration = config
         doneButton.addAction(UIAction { [weak self] _ in self?.finish() }, for: .primaryActionTriggered)

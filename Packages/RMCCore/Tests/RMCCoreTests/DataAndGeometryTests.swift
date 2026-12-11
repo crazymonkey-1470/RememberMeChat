@@ -16,6 +16,20 @@ final class DataFileTests: XCTestCase {
         return try XCTUnwrap(JSONValue.parse(String(decoding: Data(contentsOf: url), as: UTF8.self)))
     }
 
+    /// WCAG contrast ratio between two "#RRGGBB" colors.
+    static func contrast(_ a: String, _ b: String) -> Double {
+        func luminance(_ hex: String) -> Double {
+            let v = UInt32(hex.dropFirst(), radix: 16) ?? 0
+            let c = [(v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF].map { channel -> Double in
+                let s = Double(channel) / 255
+                return s <= 0.04045 ? s / 12.92 : pow((s + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+        }
+        let (x, y) = (luminance(a), luminance(b))
+        return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+    }
+
     func testServicesFile() throws {
         let reg = ServiceRegistry.shared
         XCTAssertEqual(reg.lastVerified, "2026-12-05")
@@ -23,7 +37,17 @@ final class DataFileTests: XCTestCase {
         for s in reg.services {
             XCTAssertTrue(s.sources.contains { $0.url.hasPrefix("https://") }, s.key)
             XCTAssertNotNil(s.color.range(of: "^#[0-9A-Fa-f]{6}$", options: .regularExpression), s.key)
+            // Light mode (Dec 11): every AI has its own light color, and its dots keep 3:1 against the light
+            // background and white cards (WCAG non-text contrast).
+            let light = try XCTUnwrap(s.colorLight, s.key)
+            XCTAssertNotNil(light.range(of: "^#[0-9A-Fa-f]{6}$", options: .regularExpression), s.key)
+            XCTAssertEqual(reg.colorLight(for: s.key), light)
+            for ground in ["#F4F6F9", "#FFFFFF"] {
+                XCTAssertGreaterThanOrEqual(Self.contrast(light, ground), 3, "\(s.key) on \(ground)")
+            }
         }
+        // No two AIs share a light color.
+        XCTAssertEqual(Set(reg.services.compactMap(\.colorLight)).count, reg.services.count)
         for source in reg.general.sources { XCTAssertTrue(source.url.hasPrefix("https://")) }
         var all: [(String, String)] = []
         strings(try load("services"), into: &all)

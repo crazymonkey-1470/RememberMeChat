@@ -328,4 +328,47 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(text(app, containing: "This reply wasn't in the usual format, so check each item before adding.").exists)
         XCTAssertEqual(app.buttons["reviewAdd"].label, "Add 5 facts")
     }
+
+    // Light mode (Dec 11)
+
+    /// How bright the screen is at a point of plain background (0 black, 1 white), from a screenshot.
+    @MainActor
+    private func brightness(_ app: XCUIApplication, x: Double = 0.01, y: Double = 0.5) -> Double {
+        Thread.sleep(forTimeInterval: 1) // let the change finish
+        guard let image = app.screenshot().image.cgImage,
+              let pixel = image.cropping(to: CGRect(x: Int(Double(image.width) * x), y: Int(Double(image.height) * y),
+                                                    width: 1, height: 1)) else { return -1 }
+        var rgba = [UInt8](repeating: 0, count: 4)
+        let drawn = rgba.withUnsafeMutableBytes { bytes -> Bool in
+            guard let context = CGContext(data: bytes.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                          space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            return true
+        }
+        return drawn ? Double(Int(rgba[0]) + Int(rgba[1]) + Int(rgba[2])) / (3 * 255) : -1
+    }
+
+    /// Appearance in Settings: Match iPhone at first, then Light and Dark change the whole screen, and Match iPhone
+    /// goes back to the iPhone's own setting.
+    @MainActor
+    func testAppearanceSwitchesBetweenLightAndDark() throws {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "data"])
+        let system = app.buttons["pick-Match iPhone"]
+        XCTAssertTrue(system.waitForExistence(timeout: 10))
+        XCTAssertTrue(system.isSelected)
+        let iPhone = brightness(app)
+
+        app.buttons["pick-Light"].tap()
+        XCTAssertTrue(app.buttons["pick-Light"].isSelected)
+        XCTAssertGreaterThan(brightness(app), 0.8, "Light should give a light background")
+
+        app.buttons["pick-Dark"].tap()
+        XCTAssertTrue(app.buttons["pick-Dark"].isSelected)
+        XCTAssertLessThan(brightness(app), 0.2, "Dark should give a dark background")
+
+        system.tap()
+        XCTAssertTrue(system.isSelected)
+        XCTAssertEqual(brightness(app), iPhone, accuracy: 0.05, "Match iPhone should go back to the iPhone's setting")
+    }
 }
