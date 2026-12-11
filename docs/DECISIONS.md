@@ -266,3 +266,4 @@ The home page screenshots in `site/assets/screens/` are copied from `docs/app-st
     - On the Mac (iPhone 18 Pro Simulator), the 17 accessibility audits and 18 smoke UI tests pass (35 in all, TEST SUCCEEDED).
     - A simulator screenshot of the sample map matches the old one, except that the three-AI fact is now an even triangle.
     - Heavy maps were checked as pictures drawn from the same layout code on Linux. A temporary heavy-data switch in the app, to screenshot them on the Mac, was refused by the session's safety check, so it wasn't added.
+- 2026-12-11 20:52 (Andrew, looking at the map): **the Map tab's heading is "Map of AI's Knowledge",** with no "What AI Knows" label above it, as he worded it. Only the Map tab changes. Grade, Add an AI, Profile and the first screen keep the label. The map gets the ~21 points the label took (`heroHeight` keeps 57, not 78, for the heading).

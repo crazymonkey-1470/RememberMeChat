@@ -101,7 +101,7 @@ struct MapContent: View {
     private func heroHeight(width: CGFloat, height: CGFloat, slider: Bool) -> CGFloat? {
         guard !typeSize.isAccessibilitySize, width > 0 else { return nil }
         let usual: CGFloat = width * CGFloat(MapGeometry.height / MapGeometry.width)
-        let others: CGFloat = 78 + 52 + 58 + 64 + (slider ? 52 : 0)
+        let others: CGFloat = 57 + 52 + 58 + 64 + (slider ? 52 : 0)
         return min(max(usual, height - others), usual * MapHero.maxStretch)
     }
 
@@ -123,14 +123,12 @@ struct MapContent: View {
 
 struct MapHeader: View {
     var body: some View {
-        // Profile and settings moved to the Profile tab (Dec 10), so the map gets the room.
-        VStack(alignment: .leading, spacing: 6) {
-            Wordmark()
-            H1("What your AIs know")
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 20)
-        .padding(.top, 20)
+        // Profile and settings moved to the Profile tab (Dec 10), so the map gets the room. Just the title, no
+        // "What AI Knows" label above it (Andrew, Dec 11).
+        H1("Map of AI's Knowledge")
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.top, 20)
     }
 }
 
