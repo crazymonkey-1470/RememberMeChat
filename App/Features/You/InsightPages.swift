@@ -37,7 +37,7 @@ struct SensitivePage: View {
                         .card()
                 } else if groups.count > 1 {
                     let all = Set(groups.map(\.kind.rawValue))
-                    OpenAllButton(allOpen: open == all) { open = open == all ? [] : all }
+                    OpenAllButton(allOpen: open.isSuperset(of: all)) { open = open.isSuperset(of: all) ? [] : all }
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .accessibilityIdentifier("sensitiveOpenAll")
                 }

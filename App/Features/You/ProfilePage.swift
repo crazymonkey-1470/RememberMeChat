@@ -74,8 +74,9 @@ struct ProfileDossier: View {
 
     var body: some View {
         let vault = model.vault
-        let groups = vault.topicGroups()
         let visible = vault.visibleFacts
+        let groups = vault.topicGroups(facts: visible)
+        let all = Set(groups.map(\.id))
         let guesses = visible.filter { vault.isGuess($0) }.count
         let shared = visible.filter { Set($0.sources.map(\.aiKey)).count > 1 }.count
         VStack(alignment: .leading, spacing: 0) {
@@ -114,8 +115,8 @@ struct ProfileDossier: View {
                     HStack {
                         MetaText("Tap a topic to see what's in it.")
                         Spacer(minLength: 8)
-                        OpenAllButton(allOpen: open.count == groups.count) {
-                            open = open.count == groups.count ? [] : Set(groups.map(\.id))
+                        OpenAllButton(allOpen: open.isSuperset(of: all)) {
+                            open = open.isSuperset(of: all) ? [] : all
                         }
                         .accessibilityIdentifier("profileOpenAll")
                     }
@@ -168,7 +169,7 @@ struct ProfileLine: View {
                         .accessibilityLabel("Confirmed")
                 }
             }
-            .frame(minHeight: 32)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

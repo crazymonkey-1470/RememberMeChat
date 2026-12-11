@@ -317,6 +317,34 @@ final class SmokeUITests: XCTestCase {
     }
 
     @MainActor
+    func testProfileAndSensitiveDisclosuresExposeTheirState() {
+        let profile = launch(["-RMCSample", "YES", "-RMCScreen", "profile"])
+        let work = profile.buttons["profileTopic-work"]
+        XCTAssertTrue(work.waitForExistence(timeout: 10))
+        XCTAssertEqual(work.value as? String, "Closed")
+        let fact = profile.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Manages a small team")).firstMatch
+        XCTAssertFalse(fact.exists)
+        if !work.isHittable { profile.swipeUp() }
+        work.tap()
+        XCTAssertEqual(work.value as? String, "Open")
+        XCTAssertTrue(fact.waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(fact.frame.height, 44, "The expanded profile fact needs a full-sized hit area")
+        work.tap()
+        XCTAssertEqual(work.value as? String, "Closed")
+        XCTAssertFalse(fact.exists)
+
+        let sensitive = launch(["-RMCSample", "YES", "-RMCScreen", "sensitive"])
+        let people = sensitive.buttons["sensitiveGroup-people"]
+        XCTAssertTrue(people.waitForExistence(timeout: 10))
+        XCTAssertEqual(people.value as? String, "Closed")
+        people.tap()
+        XCTAssertEqual(people.value as? String, "Open")
+        XCTAssertTrue(sensitive.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Has a sister in Denver")).firstMatch.exists)
+        people.tap()
+        XCTAssertEqual(people.value as? String, "Closed")
+    }
+
+    @MainActor
     func testPlainListReviewShowsTheBanner() {
         let app = pasteAndReview("42-bulleted-list")
         XCTAssertTrue(app.staticTexts["5 facts from ChatGPT"].waitForExistence(timeout: 5))
