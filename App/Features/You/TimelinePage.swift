@@ -109,7 +109,9 @@ struct TimelinePage: View {
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("timelineReadout")
         Chart {
-            ForEach(timeline.points) { point in
+            // Each line begins at its dot, where the AI says it first learned something; before that there's no line,
+            // so lines that haven't started don't lie on top of each other at zero.
+            ForEach(timeline.points.filter { $0.total > 0 }) { point in
                 LineMark(x: .value("Month", Self.plotDate(point.month)), y: .value("Things", point.total))
                     .foregroundStyle(by: .value("AI", model.vault.label(for: point.aiKey)))
                     .lineStyle(StrokeStyle(lineWidth: 2, dash: dash(for: point.aiKey, in: ais)))
