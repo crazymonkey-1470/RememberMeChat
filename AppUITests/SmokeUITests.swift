@@ -312,6 +312,11 @@ final class SmokeUITests: XCTestCase {
         let open = app.buttons["openAI"]
         XCTAssertTrue(open.waitForExistence(timeout: 5))
         XCTAssertEqual(open.label, "Open ChatGPT")
+        // The wait note sits above the buttons, so it's read before they're tapped.
+        let wait = app.staticTexts["waitNote"]
+        XCTAssertTrue(wait.exists)
+        XCTAssertTrue(wait.label.contains("ChatGPT can take a minute or two to answer"))
+        XCTAssertLessThan(wait.frame.minY, app.buttons["copyPrompt"].frame.minY)
         XCTAssertTrue(text(app, containing: "copies the prompt and starts a new chat with it").exists)
         XCTAssertTrue(text(app, containing: "Share › What AI Knows").exists)
     }

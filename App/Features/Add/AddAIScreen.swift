@@ -60,6 +60,9 @@ struct AddAIScreen: View {
                 }
 
                 step(2, "Copy the prompt") {
+                    // Read before the buttons: the reply is long, so the AI can be slow (Andrew, Dec 11).
+                    MetaText("\(aiLabel) can take a minute or two to answer. Wait until it has finished before you copy the reply.")
+                        .accessibilityIdentifier("waitNote")
                     Button(copied ? "Copied" : "Copy the prompt") { copyPrompt() }
                         .buttonStyle(.primary)
                         .accessibilityIdentifier("copyPrompt")
