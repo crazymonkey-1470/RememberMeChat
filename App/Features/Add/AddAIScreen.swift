@@ -39,7 +39,6 @@ struct AddAIScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Wordmark()
                 H1("Add an AI")
 
                 step(1, "Which AI?") {

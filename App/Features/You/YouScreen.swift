@@ -59,7 +59,6 @@ struct YouHome: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Wordmark()
                     H1("Profile").accessibilityIdentifier("youTitle")
                     MetaText("What your AIs know about you, from every side.")
                 }

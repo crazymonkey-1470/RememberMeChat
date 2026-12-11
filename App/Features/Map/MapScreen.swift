@@ -22,7 +22,6 @@ struct FirstRunView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Wordmark()
                 MapHero(groups: [], vault: model.vault, filter: nil, selectedGroupId: nil, firstRun: true,
                         animate: model.motionEnabled)
                     .padding(.horizontal, -20)
