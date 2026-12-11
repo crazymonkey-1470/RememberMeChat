@@ -38,15 +38,37 @@ public enum Backup {
         return try encoder(pretty: true).encode(File(rmc_backup: 1, exportedAt: iso.string(from: exportedAt), vault: vault))
     }
 
-    /// Rejects files without `rmc_backup: 1`, vaults with `schema > 1` and anything that fails to decode.
+    /// Rejects files without `rmc_backup: 1`, vaults with `schema > 1`, anything that fails to decode and vaults that
+    /// don't hold together (see `checked`).
     public static func decode(_ data: Data) throws(BackupError) -> Vault {
         guard let top = try? JSONDecoder().decode(JSONValue.self, from: data),
               case .number(let marker)? = top["rmc_backup"], marker == 1,
               case .number(let schema)? = top["vault"]?["schema"], schema <= 1,
-              let file = try? decoder().decode(File.self, from: data) else {
+              let file = try? decoder().decode(File.self, from: data),
+              let vault = checked(file.vault) else {
             throw BackupError()
         }
-        return file.vault
+        return vault
+    }
+
+    /// The vault if it holds together, so a damaged or hand-edited backup can't replace good data: every fact is
+    /// filed under its own id, that id comes from its key, no two facts share a key, no fact is blank and no two imports
+    /// share an id. The one thing repaired is an insertion counter that would give a new fact an order already used.
+    public static func checked(_ vault: Vault) -> Vault? {
+        func holds(_ facts: [String: Fact]) -> Bool {
+            var keys = Set<String>()
+            return facts.allSatisfy { id, fact in
+                id == fact.id && !fact.key.isEmpty && fact.id == Normalize.factId(forKey: fact.key)
+                    && !fact.text.allSatisfy(\.isWhitespace) && keys.insert(fact.key).inserted
+            }
+        }
+        guard holds(vault.facts), holds(vault.mergeUndo ?? [:]),
+              Set(vault.imports.map(\.id)).count == vault.imports.count else { return nil }
+        var v = vault
+        let orders = v.facts.values.map(\.order) + (v.mergeUndo ?? [:]).values.map(\.order)
+        let lowest = (orders.max() ?? -1) + 1
+        if v.nextOrder < lowest { v.nextOrder = lowest }
+        return v
     }
 
     /// The vault file written to Application Support.

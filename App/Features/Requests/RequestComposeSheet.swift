@@ -154,14 +154,24 @@ struct RequestComposeSheet: View {
                 leadingFacts = factKeys
                 factQuery = ""
                 showAllFacts = false
-                if model.vault.settings.rememberIdentity { email = model.vault.settings.emails[key] ?? email }
+                // Another company's account email never carries over to this one (Codex audit, Dec 11).
+                email = model.vault.settings.rememberIdentity ? (model.vault.settings.emails[key] ?? "") : ""
             }
             MetaText("\(product) · \(company)")
         }
 
         step(2, "What do you want?") {
             kindToggle("Show me what you have", .access)
-            kindToggle("Delete it", .delete)
+            // The switch says what the letter will ask: only the chosen facts, or everything (Codex audit, Dec 11).
+            kindToggle(factKeys.isEmpty ? "Delete all my data" : "Delete the chosen facts", .delete)
+                .accessibilityIdentifier("deleteToggle")
+            if kinds.contains(.delete) {
+                MetaText(factKeys.isEmpty
+                         ? "Asks \(company) to delete your conversations, saved memories and other data. To delete only certain facts, choose them in step 3."
+                         : "Asks \(company) to delete only the facts you chose in step 3, not your account or other conversations.",
+                         color: factKeys.isEmpty ? Tok.text : Tok.muted)
+                    .accessibilityIdentifier("deleteScope")
+            }
             kindToggle("Stop training on my data", .noTraining)
             kindToggle("Stop stating these facts about me", .suppress)
                 .disabled(factKeys.isEmpty)
@@ -224,7 +234,9 @@ struct RequestComposeSheet: View {
         let chosen = offered.filter { factKeys.contains($0.key) }.count
         MetaText(chosen == 0 ? "None chosen · \(Plural.things(offered.count)) to choose from" : "\(chosen) of \(offered.count) chosen")
             .accessibilityIdentifier("requestFactCount")
-        if offered.count > folded || searching {
+        // By the whole list, not the folded part: with most facts already chosen, nothing folds, but a long list
+        // still needs a search (Codex audit, Dec 11).
+        if offered.count > Self.foldedRows || searching {
             SearchField(prompt: "Search \(product)'s facts", text: $factQuery, identifier: "requestFactSearch")
         }
         VStack(spacing: 0) {

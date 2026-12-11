@@ -117,6 +117,22 @@ final class ProfileTests: XCTestCase {
         XCTAssertFalse(sensitive.contains("Works in marketing"))
     }
 
+    /// The copy leaves out everything the Sensitive page lists, not only the people, health and values topics
+    /// (Codex audit, Dec 11: an address, a salary and a contact detail filed under other topics were copied).
+    func testSensitiveWordsAreLeftOutWhateverTheTopic() throws {
+        var v = Vault(now: day())
+        try v.importReply(#"{"ai":"Claude","facts":[{"text":"Lives in Austin","category":"other","basis":"stated"},{"text":"Earns a salary of about 90k","category":"work","basis":"stated"},{"text":"Prefers a phone number over email for work","category":"preferences","basis":"stated"},{"text":"Likes tea","category":"preferences","basis":"stated"}]}"#, pickedKey: "claude", now: day())
+        let text = v.profileText(date: day(), timeZone: utc)
+        XCTAssertTrue(text.hasSuffix("\nPreferences: Likes tea."), text)
+        XCTAssertFalse(text.contains("Austin"))
+        XCTAssertFalse(text.contains("salary"))
+        XCTAssertFalse(text.contains("phone number"))
+        XCTAssertEqual(v.sensitiveLeftOut(options: ProfileOptions()), 3)
+        let all = v.profileText(options: ProfileOptions(includeSensitive: true), date: day(), timeZone: utc)
+        XCTAssertTrue(all.contains("Lives in Austin"))
+        XCTAssertEqual(v.sensitiveLeftOut(options: ProfileOptions(includeSensitive: true)), 0)
+    }
+
     func testTrailingPeriodStrippedAndRejectedLeftOut() throws {
         var v = Vault(now: day())
         try v.importReply(#"{"ai":"Claude","facts":[{"text":"Likes tea.","category":"preferences","basis":"stated"},{"text":"Hates jazz","category":"preferences","basis":"stated"}]}"#, pickedKey: "claude", now: day())

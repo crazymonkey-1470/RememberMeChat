@@ -67,10 +67,25 @@ final class LetterTests: XCTestCase {
 
     func testWithFactsAndAllKinds() {
         let l = letter("us-ca", kinds: [.access, .delete, .suppress, .noTraining], facts: ["Works in marketing", "Has a sister in Denver"])
-        XCTAssertTrue(l.body.contains("2. Deletion: please delete the personal data you hold about me, including my conversations and saved memories. This includes these items ChatGPT told me it knows about me on December 5, 2026:\n   • Works in marketing\n   • Has a sister in Denver\n3. Please stop ChatGPT from stating these items about me in its responses.\n4. Please stop using my personal data and conversations to train or improve your models.\n5. Please confirm what you did"))
+        // With facts chosen, the deletion is of those facts only, never the whole account (Codex audit, Dec 11).
+        XCTAssertTrue(l.body.contains("2. Deletion: please delete these items ChatGPT told me it knows about me on December 5, 2026, from my saved memories and from any profile or inferences you hold about me:\n   • Works in marketing\n   • Has a sister in Denver\nThis request is only about these items. Please don't delete my account, my other conversations or my other memories.\n3. Please stop ChatGPT from stating these items about me in its responses.\n4. Please stop using my personal data and conversations to train or improve your models.\n5. Please confirm what you did"))
+        XCTAssertFalse(l.body.contains("including my conversations and saved memories."))
         XCTAssertTrue(l.body.contains("The CCPA gives you 45 days to respond."))
         XCTAssertTrue(l.body.contains("a resident of California. Under the California Consumer Privacy Act (CCPA), I'm"))
-        XCTAssertEqual(l.subject, "Request to access and delete my personal data – CCPA")
+        XCTAssertEqual(l.subject, "Request to access my personal data and delete certain facts – CCPA")
+    }
+
+    /// One fact to forget makes a letter about that fact, not one that deletes everything (Codex audit, Dec 11).
+    func testDeletingOneFactAsksOnlyForThatFact() {
+        let one = letter("eu", kinds: [.delete, .suppress], facts: ["Works in marketing"])
+        XCTAssertEqual(one.subject, "Request to delete certain facts about me – GDPR")
+        XCTAssertTrue(one.body.contains("1. Deletion: please delete these items ChatGPT told me it knows about me on December 5, 2026, from my saved memories and from any profile or inferences you hold about me (Article 17):\n   • Works in marketing\nThis request is only about these items."))
+        XCTAssertFalse(one.body.contains("including my conversations"))
+        // With no fact chosen, "Delete" still means all of it.
+        let all = letter("eu", kinds: [.delete])
+        XCTAssertTrue(all.body.contains("1. Deletion: please delete the personal data you hold about me, including my conversations and saved memories (Article 17)."))
+        XCTAssertEqual(all.subject, "Request to delete my personal data – GDPR")
+        XCTAssertEqual(RequestText.kindsText([.access, .delete], specificFacts: true), "send me a copy of my personal data and delete certain facts about me")
     }
 
     func testOnlyThisAIsFacts() {

@@ -11,8 +11,9 @@ struct ProfilePage: View {
     @State private var showText = false
 
     var body: some View {
-        let text = model.vault.profileText(options: ProfileOptions(includeGuesses: includeGuesses, includeSensitive: includeSensitive),
-                                           date: Date())
+        let options = ProfileOptions(includeGuesses: includeGuesses, includeSensitive: includeSensitive)
+        let text = model.vault.profileText(options: options, date: Date())
+        let leftOut = model.vault.sensitiveLeftOut(options: options)
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 ProfileDossier()
@@ -22,8 +23,13 @@ struct ProfilePage: View {
                     BodyText("Paste it into a new chat or your AI's custom instructions, so it starts from what's right.")
                     Toggle("Include guesses I haven't graded", isOn: $includeGuesses)
                         .font(Typo.body).foregroundStyle(Tok.text)
-                    Toggle("Include people, health and values", isOn: $includeSensitive)
+                    Toggle("Include sensitive things", isOn: $includeSensitive)
                         .font(Typo.body).foregroundStyle(Tok.text)
+                        .accessibilityIdentifier("includeSensitive")
+                    MetaText(includeSensitive
+                             ? "Health, money, where you live, how to reach you, the people close to you, beliefs and legal matters are in the text. Check it before you paste it anywhere."
+                             : (leftOut == 0 ? "Nothing sensitive found to leave out." : "Leaves out \(Plural.things(leftOut)) about health, money, where you live, how to reach you, people, beliefs or legal matters."))
+                        .accessibilityIdentifier("sensitiveNote")
                     Button(copied ? "Copied" : "Copy") {
                         Clipboard.copy(text, sensitive: true)
                         copied = true

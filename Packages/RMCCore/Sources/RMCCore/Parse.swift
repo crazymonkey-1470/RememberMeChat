@@ -305,6 +305,9 @@ public enum ParseError: Error, Equatable, Sendable {
     case templateOnly
     /// Longer than `ReplyParser.maxBytes`: refused before it's read.
     case tooLong
+    /// Replies from more than one AI in one paste (their names, in order). Joined, every fact would count as the first
+    /// AI's, and a privacy request to that company could list another AI's facts (Codex audit, Dec 11).
+    case mixedAIs([String])
 }
 
 /// What reading a paste found, before cleanup.
@@ -325,6 +328,11 @@ public enum ReplyParser {
     /// What to say about a paste over the limit.
     public static func tooLongMessage(ai: String) -> String {
         "That paste is too long to be one reply (the limit is about 3.9 MB). Copy only the code block from \(ai), not the whole chat, and paste it here."
+    }
+
+    /// What to say about a paste with replies from more than one AI.
+    public static func mixedMessage(_ names: [String]) -> String {
+        "This paste has replies from \(RequestText.joinList(names)). Add one AI's reply at a time, so each AI only gets its own facts."
     }
 
     /// True when a paste is over `maxBytes` (counted in UTF-8 bytes, which a Swift string knows without reading it).
@@ -354,9 +362,17 @@ public enum ReplyParser {
         }
         consider(fenced)
         if kept.isEmpty { consider(spanned) }
-        if !kept.isEmpty { return .reply(join(kept)) }
+        if !kept.isEmpty {
+            let names = distinctAIs(kept.compactMap(\.ai))
+            if names.count > 1 { return .failure(.mixedAIs(names)) }
+            return .reply(join(kept))
+        }
 
-        if let salvaged = salvage(text) { return .reply(salvaged) }
+        if let salvaged = salvage(text) {
+            let names = distinctAIs(aiNames(in: text))
+            if names.count > 1 { return .failure(.mixedAIs(names)) }
+            return .reply(salvaged)
+        }
         if sawTemplate { return .failure(.templateOnly) }
 
         let refused = isRefusal(text)
@@ -712,6 +728,17 @@ public enum ReplyParser {
         return fact
     }
 
+    /// The AIs that `names` mean, one name each, in order: "ChatGPT" and "chatgpt (GPT-5)" are one AI.
+    static func distinctAIs(_ names: [String], registry: ServiceRegistry = .shared) -> [String] {
+        var seen = Set<String>()
+        var out: [String] = []
+        for name in names {
+            let match = registry.match(name)
+            if seen.insert(match.key).inserted { out.append(match.label) }
+        }
+        return out
+    }
+
     /// Several replies (a cut-off reply and its "continue"): facts join in order, the last part decides
     /// completeness, and the first part that names its AI decides the AI.
     static func join(_ parts: [ParsedReply]) -> ParsedReply {
@@ -785,6 +812,16 @@ public enum ReplyParser {
         guard let name = firstMatch(#""ai"\s*:\s*"([^"]+)""#, in: text, group: 1)?.trimmingCharacters(in: .whitespaces),
               !name.isEmpty, !FieldValues.isPlaceholder(name) else { return nil }
         return name
+    }
+
+    /// Every AI name a damaged paste gives, in order.
+    static func aiNames(in text: String) -> [String] {
+        guard let regex = try? NSRegularExpression(pattern: #""ai"\s*:\s*"([^"]+)""#) else { return [] }
+        let ns = text as NSString
+        return regex.matches(in: text, range: NSRange(location: 0, length: ns.length)).compactMap { m in
+            let name = ns.substring(with: m.range(at: 1)).trimmingCharacters(in: .whitespaces)
+            return name.isEmpty || FieldValues.isPlaceholder(name) ? nil : name
+        }
     }
 
     static func firstMatch(_ pattern: String, in text: String, group: Int = 0) -> String? {

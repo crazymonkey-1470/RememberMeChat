@@ -201,25 +201,29 @@ public enum RequestText {
         }
     }
 
-    /// "send me a copy of my personal data and delete my personal data"
-    public static func kindsText(_ kinds: Set<RequestKind>) -> String {
+    /// "send me a copy of my personal data and delete my personal data". With `specificFacts`, a deletion is of
+    /// certain facts only ("delete certain facts about me"), as the letter asks.
+    public static func kindsText(_ kinds: Set<RequestKind>, specificFacts: Bool = false) -> String {
         joinList(RequestKind.allCases.filter(kinds.contains).map {
             switch $0 {
             case .access: return "send me a copy of my personal data"
-            case .delete: return "delete my personal data"
+            case .delete: return specificFacts ? "delete certain facts about me" : "delete my personal data"
             case .noTraining: return "stop using my data to train your models"
             case .suppress: return "stop stating certain facts about me"
             }
         })
     }
 
-    public static func subject(kinds: Set<RequestKind>, jurisdiction: ResolvedJurisdiction) -> String {
+    /// With `specificFacts`, a deletion is of certain facts only, as the letter asks.
+    public static func subject(kinds: Set<RequestKind>, jurisdiction: ResolvedJurisdiction, specificFacts: Bool = false) -> String {
         let base: String
-        switch (kinds.contains(.access), kinds.contains(.delete)) {
-        case (true, true): base = "Request to access and delete my personal data"
-        case (true, false): base = "Request for a copy of my personal data"
-        case (false, true): base = "Request to delete my personal data"
-        case (false, false): base = "Request about how you use my personal data"
+        switch (kinds.contains(.access), kinds.contains(.delete), specificFacts) {
+        case (true, true, false): base = "Request to access and delete my personal data"
+        case (true, true, true): base = "Request to access my personal data and delete certain facts"
+        case (true, false, _): base = "Request for a copy of my personal data"
+        case (false, true, false): base = "Request to delete my personal data"
+        case (false, true, true): base = "Request to delete certain facts about me"
+        case (false, false, _): base = "Request about how you use my personal data"
         }
         if let law = jurisdiction.lawShort { return "\(base) – \(law)" }
         return base
@@ -264,13 +268,17 @@ public enum RequestText {
             items.append("Access: please send me a copy of the personal data you hold about me, including my conversations, saved memories and any profile or inferences about me, along with where it came from, who you've shared it with, and how long you'll keep it\(gdpr ? " (Article 15)" : "").")
         }
         if kinds.contains(.delete) {
-            var item = "Deletion: please delete the personal data you hold about me, including my conversations and saved memories\(gdpr ? " (Article 17)" : "")."
-            if !facts.isEmpty {
+            // With facts chosen, only those facts: a person who picked one fact to forget hasn't asked to lose their
+            // conversations and memories (Codex audit, Dec 11). With none chosen, the whole of it, as the switch says.
+            if facts.isEmpty {
+                items.append("Deletion: please delete the personal data you hold about me, including my conversations and saved memories\(gdpr ? " (Article 17)" : "").")
+            } else {
                 let date = vault.latestImport(for: aiKey).map { DateText.long($0.importedAt, timeZone: timeZone) } ?? DateText.long(Date(), timeZone: timeZone)
-                item += " This includes these items \(product) told me it knows about me on \(date):"
+                var item = "Deletion: please delete these items \(product) told me it knows about me on \(date), from my saved memories and from any profile or inferences you hold about me\(gdpr ? " (Article 17)" : ""):"
                 item += facts.map { "\n   • \($0)" }.joined()
+                item += "\nThis request is only about these items. Please don't delete my account, my other conversations or my other memories."
+                items.append(item)
             }
-            items.append(item)
         }
         if kinds.contains(.suppress) && !facts.isEmpty {
             var item = "Please stop \(product) from stating these items about me in its responses."
@@ -297,7 +305,7 @@ public enum RequestText {
         Thank you,
         \(nameText)
         """
-        return RequestLetter(subject: subject(kinds: kinds, jurisdiction: jurisdiction), body: body)
+        return RequestLetter(subject: subject(kinds: kinds, jurisdiction: jurisdiction, specificFacts: !facts.isEmpty), body: body)
     }
 
     /// How a request is sent: the service's email, its form, or manual for unknown AIs.
@@ -340,7 +348,7 @@ public enum RequestText {
         let body = """
         Hello \(company) privacy team,
 
-        On \(DateText.long(sentAt, timeZone: timeZone)) I asked you to \(kindsText(request.kinds)). \(outcomeLine)
+        On \(DateText.long(sentAt, timeZone: timeZone)) I asked you to \(kindsText(request.kinds, specificFacts: !request.factKeys.isEmpty)). \(outcomeLine)
 
         \(cite), I'm appealing that decision. Please review it and tell me the result within \(jurisdiction.appealDays) days.
 
@@ -386,7 +394,7 @@ public enum RequestText {
         let events = request.events.map { "\(DateText.ymd($0.at, timeZone: timeZone)): \(eventLabel($0.kind))\($0.note.map { " (\($0))" } ?? "")" }
         return """
         Company: \(company) (\(product))
-        My request: \(kindsText(request.kinds)). Sent \(sent) by \(how).
+        My request: \(kindsText(request.kinds, specificFacts: !request.factKeys.isEmpty)). Sent \(sent) by \(how).
         Law: \(jurisdiction.lawName ?? "No specific law"). Response was due \(due).
         What happened:
         \(events.joined(separator: "\n"))

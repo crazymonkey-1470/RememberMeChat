@@ -39,6 +39,8 @@ public enum DateText {
 
 public struct ProfileOptions: Sendable, Equatable {
     public var includeGuesses: Bool = false
+    /// Off: anything the Sensitive page lists is left out (health, money, where you live, how to reach you, the people
+    /// close to you, beliefs and legal matters), found the same way, by topic and by the words in the fact.
     public var includeSensitive: Bool = false
     public init(includeGuesses: Bool = false, includeSensitive: Bool = false) {
         self.includeGuesses = includeGuesses; self.includeSensitive = includeSensitive
@@ -49,17 +51,31 @@ extension Vault {
     /// The "Copy my profile" text (section 7).
     public func profileText(options: ProfileOptions = ProfileOptions(), date: Date, timeZone: TimeZone = .current) -> String {
         var lines = ["About me (from my What AI Knows profile, updated \(DateText.ymd(date, timeZone: timeZone))). Use it to tailor your answers, and ask me if something seems out of date."]
-        let included = visibleFacts.filter { fact in
-            if !options.includeGuesses && displayState(of: fact) == .guessed { return false }
-            if !options.includeSensitive && fact.category.isSensitive { return false }
-            return true
-        }
+        let included = profileFacts(options: options)
         for category in Category.allCases {
             let items = included.filter { $0.category == category }.map { stripPeriod($0.text) }
             guard !items.isEmpty else { continue }
             lines.append("\(category.title): \(items.joined(separator: "; ")).")
         }
         return lines.joined(separator: "\n")
+    }
+
+    /// The facts the profile text holds. It used to leave out only the people, health and values topics, so an
+    /// address, an email or a salary filed under another topic was copied (Codex audit, Dec 11).
+    public func profileFacts(options: ProfileOptions = ProfileOptions()) -> [Fact] {
+        visibleFacts.filter { fact in
+            if !options.includeGuesses && displayState(of: fact) == .guessed { return false }
+            if !options.includeSensitive && (fact.category.isSensitive || !SensitiveKind.kinds(of: fact).isEmpty) { return false }
+            return true
+        }
+    }
+
+    /// How many sensitive facts the profile text leaves out with these options (guesses counted as the options say).
+    public func sensitiveLeftOut(options: ProfileOptions) -> Int {
+        guard !options.includeSensitive else { return 0 }
+        var all = options
+        all.includeSensitive = true
+        return profileFacts(options: all).count - profileFacts(options: options).count
     }
 
     private func stripPeriod(_ text: String) -> String {

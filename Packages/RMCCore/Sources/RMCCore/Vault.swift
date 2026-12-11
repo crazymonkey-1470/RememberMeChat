@@ -177,7 +177,28 @@ extension Vault {
         return latest.complete ? .replace : .continuePart
     }
 
-    /// Applies a prepared import. A `.replace` plan should be confirmed by the person first.
+    /// True when applying this import takes the place of what the AI told you before (confirm it with the person first).
+    public func replaces(_ prepared: PreparedImport) -> Bool {
+        Self.isWhole(prepared.reply, origin: prepared.origin) && importPlan(for: prepared.aiKey, origin: prepared.origin) == .replace
+    }
+
+    /// A reply that can take the place of an older one: `verifiable`. A settings paste is copied from the screen that
+    /// lists every saved memory, so any whole one under the cap does.
+    static func isWhole(_ reply: CleanReply, origin: ImportOrigin) -> Bool {
+        origin == .settings ? reply.complete && !reply.capped : reply.verifiable
+    }
+
+    /// True when this complete import may be missing items, so the AI's older reply stays beside it.
+    public func keepsOlder(_ prepared: PreparedImport) -> Bool {
+        guard prepared.reply.complete, !Self.isWhole(prepared.reply, origin: prepared.origin) else { return false }
+        switch importPlan(for: prepared.aiKey, origin: prepared.origin) {
+        case .new: return false
+        case .replace: return true
+        case .continuePart: return imports.filter { $0.aiKey == prepared.aiKey && $0.origin == prepared.origin }.count > 1
+        }
+    }
+
+    /// Applies a prepared import. When `replaces` is true, confirm with the person first.
     @discardableResult
     public mutating func apply(_ prepared: PreparedImport, now: Date, importId: String? = nil) -> ImportResult {
         let key = prepared.aiKey
@@ -202,9 +223,12 @@ extension Vault {
         }
         // What the replies this one replaces reported, for "what changed" (taken before their sources go).
         let older = Set(imports.filter { $0.aiKey == key && $0.origin == origin && $0.id != recordId }.map(\.id))
-        let before = origin == .asked && reply.complete ? snapshot(of: older) : nil
+        let whole = Self.isWhole(reply, origin: origin)
+        let before = origin == .asked && whole ? snapshot(of: older) : nil
         // A complete reply replaces the one before it now. A reply in parts does that when its last part arrives.
-        var swapped = reply.complete && plan == .replace && swapIn(recordId, aiKey: key, origin: origin)
+        // A reply that may be missing items (over the cap, rebuilt from damage, or a plain list) is added beside the
+        // older one instead, so nothing it left out is taken away or counted as dropped.
+        var swapped = whole && plan == .replace && swapIn(recordId, aiKey: key, origin: origin)
 
         var newFacts = 0
         for clean in reply.facts {
@@ -233,12 +257,13 @@ extension Vault {
             }
         }
 
-        if reply.complete && plan == .continuePart { swapped = swapIn(recordId, aiKey: key, origin: origin) }
+        if whole && plan == .continuePart { swapped = swapIn(recordId, aiKey: key, origin: origin) }
         if swapped, let before { recordChanges(importId: recordId, before: before, aiKey: key, now: now) }
         if swapped { pruneOrphans() }
-        if reply.complete && origin == .asked { recordHistory(importId: recordId, aiKey: key, now: now) }
-        // Only a reply to the prompt re-checks a forget request; the settings screen is a different view.
-        if reply.complete && origin == .asked {
+        if reply.verifiable && origin == .asked { recordHistory(importId: recordId, aiKey: key, now: now) }
+        // Only a reply to the prompt re-checks a forget request; the settings screen is a different view. A reply
+        // that may be missing items can't show that something is gone.
+        if reply.verifiable && origin == .asked {
             updateForgetStatuses(aiKey: key, importId: recordId, alsoReported: prepared.untickedKeys)
         }
         updatedAt = now
@@ -283,13 +308,16 @@ extension Vault {
 
     /// When an AI's reply is complete, every forget ask to that AI is checked against everything in the reply: what was
     /// added and what the person unticked (`alsoReported`). Gone means "not reported"; back after that, "came back".
+    /// A fact reworded in the new reply ("Has a dog called Rex" for "Has a dog named Rex") still counts as reported,
+    /// so the app never says an AI forgot something it only said differently.
     mutating func updateForgetStatuses(aiKey: String, importId: String, alsoReported: Set<String> = []) {
-        let present = Set(facts.values.filter { $0.sources.contains { $0.importId == importId } }.map(\.key))
-            .union(alsoReported)
+        let inReply = facts.values.filter { $0.sources.contains { $0.importId == importId } }
+        let present = Set(inReply.map(\.key)).union(alsoReported)
+        let texts = inReply.map(\.text) + Array(alsoReported)
         for (factKey, request) in forgetRequests {
             var changed = request
+            let reported = present.contains(factKey) || texts.contains { FactMatch.matches($0, request.text) }
             for i in changed.asks.indices where changed.asks[i].aiKey == aiKey {
-                let reported = present.contains(factKey)
                 switch changed.asks[i].status {
                 case .asked, .stillReported: changed.asks[i].status = reported ? .stillReported : .notReported
                 case .notReported, .cameBack: changed.asks[i].status = reported ? .cameBack : .notReported

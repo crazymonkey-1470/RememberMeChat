@@ -291,6 +291,7 @@ struct AddAIScreen: View {
         case .templateOnly: return Importer.templateMessage(aiLabel: ai)
         case .broken: return "Part of the reply is missing or broken. Copy the whole code block again."
         case .tooLong: return ReplyParser.tooLongMessage(ai: ai)
+        case .mixedAIs(let names): return ReplyParser.mixedMessage(names)
         }
     }
 

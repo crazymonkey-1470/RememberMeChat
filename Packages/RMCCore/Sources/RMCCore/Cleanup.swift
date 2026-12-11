@@ -39,6 +39,10 @@ public struct CleanReply: Sendable, Equatable {
 
     /// Only the first 2,000 facts are kept.
     public var capped: Bool { overCap > 0 }
+
+    /// Whole, in the usual format and under the cap, so a fact missing from it really wasn't reported. Only such a
+    /// reply replaces an older one, says what changed, or marks a forget request "not reported".
+    public var verifiable: Bool { complete && overCap == 0 && shape == .json }
 }
 
 public enum Cleanup {

@@ -89,7 +89,7 @@ public struct RequestReceipt: Sendable, Equatable {
                             registry: ServiceRegistry = .shared) -> RequestReceipt {
         let company = vault.company(for: request.aiKey, registry: registry)
         let date = request.sentAt ?? request.createdAt
-        let headline = "I asked \(company) to \(RequestText.kindsText(request.kinds)) on \(DateText.long(date, timeZone: timeZone))"
+        let headline = "I asked \(company) to \(RequestText.kindsText(request.kinds, specificFacts: !request.factKeys.isEmpty)) on \(DateText.long(date, timeZone: timeZone))"
         let outcome: String
         if request.events.contains(where: { $0.kind == .partlyCompleted }) {
             outcome = "Partly done"

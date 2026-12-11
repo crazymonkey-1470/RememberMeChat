@@ -38,7 +38,7 @@ struct ReviewSheet: View {
     /// "7 facts from ChatGPT".
     var summary: String { Self.summary(item) }
     var notes: [String] { Self.notes(reply) }
-    var banners: [String] { Self.banners(item, registry: model.registry) }
+    var banners: [String] { Self.banners(item, registry: model.registry, keepsOlder: model.vault.keepsOlder(item.prepared)) }
 
     static func summary(_ item: ReviewItem) -> String {
         let n = item.prepared.reply.facts.count
@@ -54,7 +54,8 @@ struct ReviewSheet: View {
         return out
     }
 
-    static func banners(_ item: ReviewItem, registry: ServiceRegistry) -> [String] {
+    /// `keepsOlder`: this reply may be missing items, so it goes beside the AI's older reply instead of replacing it.
+    static func banners(_ item: ReviewItem, registry: ServiceRegistry, keepsOlder: Bool = false) -> [String] {
         let reply = item.prepared.reply
         let ai = item.prepared.aiLabel
         var out: [String] = []
@@ -73,6 +74,9 @@ struct ReviewSheet: View {
         if !reply.complete {
             let more = "\(ai) has more. Type continue in that chat, then paste the next reply here."
             out.append(item.kind == .partial ? "\(ai)'s reply was cut off, so only the complete items are listed. \(more)" : more)
+        }
+        if keepsOlder {
+            out.append("This reply may be missing items, so it's added beside what \(ai) told you before instead of replacing it.")
         }
         return out
     }
@@ -189,7 +193,7 @@ struct ReviewSheet: View {
         }
         // Unticked facts stay off the map but are still in the reply, so the forget check sees them. Never saved.
         p.untickedKeys = Set(unticked.compactMap { reply.facts.indices.contains($0) ? Normalize.factKey(reply.facts[$0].text) : nil })
-        if model.vault.importPlan(for: p.aiKey) == .replace {
+        if model.vault.replaces(p) {
             pendingReplace = p
         } else {
             onAdd(p)
