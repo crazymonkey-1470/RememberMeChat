@@ -250,13 +250,19 @@ The home page screenshots in `site/assets/screens/` are copied from `docs/app-st
     - At the smallest size the topics take turns until the map is full. So the facts left out are the last ones of the biggest topics.
     - Within a topic they go in `fairOrder`: each AI's share of the dots still matches its share of the facts, as in the 16:52 entry.
   - **On the Map tab the map is drawn taller.** The layout knows that, so clusters can sit closer vertically and still look round and apart.
-  - **How much fits** (7 topics, Map tab shape):
+  - **How much fits** (7 topics, on the Map tab's taller shape):
     - the sample's 13 facts, in their usual places;
-    - 78 facts at the usual size (today's cap would have allowed 112, overlapping);
-    - 234 with dots one step smaller;
-    - about 540 at the smallest size.
+    - 78 facts, all at the usual size, none touching (before, topics of 15 and 16 crowded their arcs);
+    - 234 facts, all shown, with dots two steps smaller;
+    - 544 of 624 at the smallest size.
   - **Threads.** A full map has hundreds of threads, so each one is fainter. The picked topic's threads are still bright.
   - **Tests.**
+    - `MapRoomTests` (new, 7 tests): heavy maps fit, clusters never touch, a full map takes turns, a taller map holds more, small topics keep their places.
     - `testEightCategoriesBySixteenFactsStayInside` is now `testEightCategoriesByTwentyFactsAllFitInside`: all 160 are drawn, not 128.
     - `testDotClusters` pins the three-dot cluster's new shape: an even triangle. The old triangle reached 11.3 from the middle, past its 10-unit box, so two neighbouring three-AI facts could touch.
     - `drawnFacts` takes its limit explicitly, and `fairOrder` is the order it picks in.
+  - **Checked** on `d2136e7`'s code:
+    - 252 core tests pass on Linux.
+    - On the Mac (iPhone 18 Pro Simulator), the 17 accessibility audits and 18 smoke UI tests pass (35 in all, TEST SUCCEEDED).
+    - A simulator screenshot of the sample map matches the old one, except that the three-AI fact is now an even triangle.
+    - Heavy maps were checked as pictures drawn from the same layout code on Linux. A temporary heavy-data switch in the app, to screenshot them on the Mac, was refused by the session's safety check, so it wasn't added.
