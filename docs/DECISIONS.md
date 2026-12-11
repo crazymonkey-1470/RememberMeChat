@@ -215,14 +215,14 @@ The home page screenshots in `site/assets/screens/` are copied from `docs/app-st
     - the 17 accessibility audits;
     - the 16 smoke UI tests (1 skipped, as before).
     One UI test was added after that run, `testGoingBackFromThePreviewKeepsEdits`. It goes from the preview back to the details, then to the preview again, and finds the edit still there. It also checks that "Rewrite it from my choices" writes a new letter. It passes there.
-- 2026-12-11 13:35: Andrew, after the audit fixes: leave the map's time slider and its "back to now" button as they are; make the timeline clear about when each AI started learning about you and started guessing; then a build to test on his phone.
+- 2026-12-11 13:00: Andrew, after the audit fixes: leave the map's time slider and its "back to now" button as they are; make the timeline clear about when each AI started learning about you and started guessing; then a build to test on his phone.
   - **Timeline.**
     - Chips switch the chart between "Everything", "You told it" and "It guessed" (`learnedTimeline(now:filter:)`). The axis stays the same whichever is picked.
     - Each AI's line begins at a dot, the month it says it first learned something. Before that it has no line, so lines that haven't started don't lie on top of each other at zero.
     - A "When it started" card gives, for each AI: "Started learning about you in {month}. First guess about you: {month}. Learned the most in {month} ({n} things)." (`timelineMilestones()`, `TimelineTests`).
     - A guess means the AI reported the fact only as a guess.
   - **Checked on the Mac** (Xcode 27.2, iPhone 18 Pro Simulator), on the code of `6b5ec15`. These all pass:
-    - the 223 core tests;
+    - the 223 core tests (run on Linux; the Mac last ran them at 221, before the 2 timeline tests);
     - the 37 app unit tests;
     - the 17 accessibility audits (Timeline now scrolls 3 times, since the page is longer);
     - the 18 smoke UI tests (1 skipped), including the new `testTimelineShowsWhenEachAIStartedGuessing`.
