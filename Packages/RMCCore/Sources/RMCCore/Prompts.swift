@@ -83,14 +83,12 @@ public enum SamplePerson {
 public enum PromptLink {
     /// Links that may carry a prompt. ChatGPT and Claude worked on Andrew's iPhone (Dec 10); Claude's `/new` is one of
     /// the paths its app claims (claude.ai's apple-app-site-association, read Dec 11). Grok's is known from user reports;
-    /// Copilot's was reported broken in late 2025. Gemini is no longer here: Google documents no such link and it
-    /// didn't fill the prompt on Andrew's iPhone (Dec 11), so "Open Gemini" opens the app and the prompt is pasted.
+    /// Gemini did not accept the prompt on-device, and Copilot's new-chat prefill is unverified. Both use paste.
     /// Where a link drops the prompt, nothing is lost: the prompt is copied too, and the help line says to paste it.
     static let prefill: [String: String] = [
         "chatgpt": "https://chatgpt.com/?q=",
         "claude": "https://claude.ai/new?q=",
         "grok": "https://grok.com/?q=",
-        "copilot": "https://copilot.microsoft.com/?q=",
     ]
 
     /// RFC 3986 unreserved characters; everything else is percent-encoded (ASCII only, so it's the same on every platform).
@@ -110,43 +108,38 @@ public enum PromptLink {
     static func encode(_ text: String) -> String? { text.addingPercentEncoding(withAllowedCharacters: unreserved) }
 }
 
-/// One way into an AI's app. A universal link is an https address the AI's app claims: tried "app only", it opens the
-/// installed app or does nothing. A scheme (chatgpt://) opens the app if one answers to it, else does nothing.
+/// A universal link only opens a registered app when tried in app-only mode. A custom scheme can be claimed
+/// by more than one app, so only the vendor-documented bare Claude scheme is used as a fallback.
 public enum AppLink: Sendable, Equatable {
     case universal(URL)
     case scheme(URL)
 }
 
-/// How "Open ChatGPT" reaches the AI (Andrew, Dec 11: it opened the website though the ChatGPT app was installed, and
-/// "Open Gemini" didn't open the Gemini app). The app tries each of `app` in turn and stops at the first that opens an
-/// app; if none does, it opens `web` in the browser. Every way in that doesn't work does nothing, so a wrong guess
-/// costs nothing, but each is noted with how sure it is. Checked Dec 11; DEVICE-TEST covers each on a real iPhone.
+/// Orders the app links before the web fallback. The system opens the app or website.
 public struct AppLinks: Sendable, Equatable {
     public var app: [AppLink]
     public var web: URL?
 
     public init(app: [AppLink], web: URL?) { self.app = app; self.web = web }
 
-    /// Universal links and schemes that open each AI's app, for a new chat and for opening the app.
-    /// - chatgpt.com: `/?q=` opened the app with the prompt for Andrew (Dec 10) and in a 2025 report; the bare address
-    ///   opened the website (Dec 11), so the app is reached by its `chatgpt://` scheme (community reports, not OpenAI).
-    /// - claude.ai: the app claims `/new` with any query (its apple-app-site-association), not the bare address.
-    ///   `claude://` is documented for the mobile apps by Anthropic; `claude.ai/new` under it only for the desktop app.
-    /// - Gemini, Grok, Copilot: their apple-app-site-association files couldn't be read from here, and none of the
-    ///   three documents a scheme. `googlegemini://`, `grok://` and `ms-copilot://` are unconfirmed guesses.
+    /// Consumer iOS routes claimed by the vendors' apple-app-site-association files, checked Dec 11, 2026.
+    /// Copilot's standalone app claims shares, referrals, joining conversations and tasks, but no new-chat route.
+    /// copilot.com is associated with Microsoft 365's app, so don't use it to launch the standalone app.
     static func paths(_ key: String, prompt: String?) -> (universal: [String], schemes: [String], web: String?) {
-        let q = prompt.flatMap(PromptLink.encode).map { "?q=\($0)" } ?? ""
+        let q = prompt.flatMap(PromptLink.encode).flatMap { $0.isEmpty ? nil : "?q=\($0)" } ?? ""
         switch key {
         case "chatgpt":
-            return (["https://chatgpt.com/\(q)"], ["chatgpt://"], "https://chatgpt.com/\(q)")
+            let root = "https://chatgpt.com/"
+            let native = root + "#native"
+            return (q.isEmpty ? [native] : [root + q, native], [], root + q)
         case "claude":
-            return (["https://claude.ai/new\(q)"], ["claude://claude.ai/new\(q)", "claude://"], "https://claude.ai/new\(q)")
+            return (["https://claude.ai/new\(q)"], ["claude://"], "https://claude.ai/new\(q)")
         case "gemini":
-            return (["https://gemini.google.com/app"], ["googlegemini://"], "https://gemini.google.com/app")
+            return (["https://gemini.google.com/chat"], [], "https://gemini.google.com/app")
         case "grok":
-            return (["https://grok.com/\(q)"], ["grok://"], "https://grok.com/\(q)")
+            return (["https://grok.com/\(q)"], [], "https://grok.com/\(q)")
         case "copilot":
-            return (["https://copilot.microsoft.com/\(q)"], ["ms-copilot://"], "https://copilot.microsoft.com/\(q)")
+            return ([], [], "https://copilot.microsoft.com/")
         default:
             return ([], [], nil)
         }

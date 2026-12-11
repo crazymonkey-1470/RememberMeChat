@@ -41,13 +41,14 @@ struct SettingsCheckSheet: View {
                             .accessibilityIdentifier("settingsPath")
                         MetaText("Can't find it? Search \(label)'s settings for \u{201C}Memory\u{201D}. Menus change often. Checked \(VerifiedDate.text(model.registry.lastVerified)).")
                         if !info.website.isEmpty {
+                            let links = AppLinks.open(aiKey, website: info.website)
                             Button("Open \(label)") {
-                                let links = AppLinks.open(aiKey, website: info.website)
                                 Task { await AppOpener.open(links) }
                             }
                             .buttonStyle(.secondary)
                             .accessibilityIdentifier("openAISettings")
-                            MetaText("Opens the \(label) app if it's on this iPhone, or its website if not. Then follow the path above.")
+                            MetaText(links.app.isEmpty ? "Opens \(label)'s website. Then follow the path above."
+                                     : "Tries the \(label) app first, then its website. Follow the path above.")
                         }
                     }
 

@@ -18,13 +18,18 @@ enum Clipboard {
 
 /// Opens an AI's app (Andrew, Dec 11: "Open ChatGPT" went to the website though the app was installed). Tries each
 /// of `links.app` in turn: a universal link only if an installed app claims it, a scheme only if an app answers to it.
-/// The first that opens an app wins; if none does, `links.web` opens in the browser. A link that doesn't work does
-/// nothing, so trying several is safe. Opening a link is the system's job: What AI Knows itself still sends nothing.
+/// Stop at the first successful handoff. The website fallback lets iOS handle the HTTPS link normally.
+@MainActor
 enum AppOpener {
+    private static var opening = false
+
     /// Returns true if an app opened (false: the website opened, or nothing did).
-    @MainActor
     @discardableResult
     static func open(_ links: AppLinks) async -> Bool {
+        // A rapid second tap during UIKit's first handoff should not trigger another fallback.
+        guard !opening else { return false }
+        opening = true
+        defer { opening = false }
         for link in links.app {
             switch link {
             case .universal(let url):

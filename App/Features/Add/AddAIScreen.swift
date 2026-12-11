@@ -309,7 +309,9 @@ struct AddAIScreen: View {
         if PromptLink.fillsPrompt(pickedKey) {
             return "Open \(aiLabel) copies the prompt and starts a new chat with it, in the \(aiLabel) app if it's on this iPhone. If the prompt isn't there, paste it. Then send. \(account)"
         }
-        return "Open \(aiLabel) copies the prompt and opens the \(aiLabel) app, or its website if the app isn't on this iPhone. Start a new chat, paste the prompt, and send. \(account)"
+        let appLinks = AppLinks.open(pickedKey, website: model.registry.info(for: pickedKey).website)
+        let destination = appLinks.app.isEmpty ? "opens its website" : "tries the app first, then its website"
+        return "Open \(aiLabel) copies the prompt and \(destination). Start a new chat, paste the prompt, and send. \(account)"
     }
 
     /// "Having trouble?" (phase 2, 6.3), for the AI picked.
