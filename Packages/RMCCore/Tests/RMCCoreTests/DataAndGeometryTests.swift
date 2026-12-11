@@ -174,10 +174,11 @@ final class GeometryTests: XCTestCase {
         XCTAssertTrue(p3.intersects(p4))
     }
 
-    func testEightCategoriesBySixteenFactsStayInside() {
+    func testEightCategoriesByTwentyFactsAllFitInside() {
+        // Each topic used to stop at 16 dots; now all 160 fit (Andrew, Dec 11: "fit more on the map").
         let names = ["Identity", "Work", "Skills", "Projects", "Goals", "Preferences", "People", "More"]
         let layout = MapGeometry.layout(input(names, facts: 20))
-        XCTAssertEqual(layout.clusters.count, 8 * 16)
+        XCTAssertEqual(layout.clusters.count, 8 * 20)
         assertNoOverlaps(layout)
         for c in layout.clusters {
             for d in c.dots {
@@ -218,7 +219,7 @@ final class GeometryTests: XCTestCase {
     func testDotClusters() {
         XCTAssertEqual(MapGeometry.dots(count: 1), [MapDot(offset: MapPoint(x: 0, y: 0), radius: 5.5)])
         XCTAssertEqual(MapGeometry.dots(count: 2).map(\.offset.x), [-5.5, 5.5])
-        XCTAssertEqual(MapGeometry.dots(count: 3).map(\.offset.y), [-5.5, 4, 4])
+        XCTAssertEqual(MapGeometry.dots(count: 3).map(\.offset.y), [-5.427, 2.7135, 2.7135])
         XCTAssertEqual(MapGeometry.dots(count: 5).count, 5)
         XCTAssertTrue(MapGeometry.dots(count: 4).allSatisfy { $0.radius == 4 })
     }

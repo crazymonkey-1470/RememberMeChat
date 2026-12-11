@@ -107,14 +107,17 @@ struct MapHero: View {
         let sy = firstRun ? sx : min(max(sx, size.height / MapGeometry.height), sx * Self.maxStretch)
         let origin = CGPoint(x: (size.width - MapGeometry.width * sx) / 2, y: (size.height - MapGeometry.height * sy) / 2)
         let pillSizes = groups.map { PillMetrics.size(title: $0.title, count: "\($0.facts.count)", typeSize: typeSize) }
+        // How much taller than its usual shape the map is drawn: clusters can sit closer in design units vertically.
+        let stretch = Double(sy / sx)
         let layout = MapGeometry.layout(zip(groups, pillSizes).map { group, size in
-            // A topic with more facts than fit draws a share for each AI that matches what it knows there.
-            let drawn = MapGeometry.drawnFacts(group.facts.map { vault.aiKeys(of: $0) }).map { group.facts[$0] }
+            // Most important first, so if the map fills up, each AI's share of a topic's dots still matches what it
+            // knows there.
+            let ordered = MapGeometry.fairOrder(group.facts.map { vault.aiKeys(of: $0) }).map { group.facts[$0] }
             return MapCategoryInput(id: group.id,
                                     pillSize: MapSize(width: Double(size.width / sx), height: Double(size.height / sy)),
-                                    facts: drawn.map { MapFactInput(id: $0.id, aiCount: max(1, $0.aiKeys.count)) })
-        })
-        let scene = makeScene(layout: layout, left: -origin.x / sx, right: (size.width - origin.x) / sx)
+                                    facts: ordered.map { MapFactInput(id: $0.id, aiCount: max(1, $0.aiKeys.count)) })
+        }, stretch: stretch)
+        let scene = makeScene(layout: layout, stretch: stretch, left: -origin.x / sx, right: (size.width - origin.x) / sx)
         ZStack(alignment: .topLeading) {
             TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animating)) { timeline in
                 let t = animating ? timeline.date.timeIntervalSinceReferenceDate : 0
@@ -146,7 +149,7 @@ struct MapHero: View {
     }
 
     /// `left` and `right` are the visible edges in design units; the net covers them even while it drifts 120 units left.
-    private func makeScene(layout: MapLayout, left: Double, right: Double) -> HeroScene {
+    private func makeScene(layout: MapLayout, stretch: Double, left: Double, right: Double) -> HeroScene {
         var scene = HeroScene()
         let from = min(-120, left - 130), through = max(510, right + 10)
         scene.netAcross = (0..<10).map { HeroDrawing.path(MapGeometry.netAcross($0, from: from, through: through)) }
@@ -161,13 +164,15 @@ struct MapHero: View {
             scene.pillBoxes.append(CGRect(x: pill.rect.minX, y: pill.rect.minY, width: pill.rect.size.width, height: pill.rect.size.height))
         }
         // The picked topic's threads are brighter and drawn last, the others quieter, so its connections stand out.
+        // A full map has many threads, so each is fainter.
         var picked: [HeroScene.Thread] = []
+        let fade = min(1, max(0.45, (40 / Double(max(1, layout.clusters.count))).squareRoot()))
         for cluster in layout.clusters {
             guard let fact = factsById[cluster.factId] else { continue }
             let point = CGPoint(x: cluster.point.x, y: cluster.point.y)
             let known = filter.map { fact.isReported(by: $0) } ?? true
             if let from = pillCenters[cluster.categoryId] {
-                let base = known ? 0.55 : 0.12
+                let base = (known ? 0.55 : 0.12) * fade
                 if selectedGroupId == nil {
                     scene.threads.append(.init(from: from, to: point, opacity: base))
                 } else if cluster.categoryId == selectedGroupId {
@@ -181,12 +186,13 @@ struct MapHero: View {
             let drawKeys = keys.isEmpty ? ["other"] : keys
             for (i, dot) in cluster.dots.enumerated() where i < drawKeys.count {
                 let key = drawKeys[i]
-                scene.dots.append(.init(center: CGPoint(x: point.x + dot.offset.x, y: point.y + dot.offset.y),
+                // Offsets are in drawn units, so a cluster stays round on a stretched map.
+                scene.dots.append(.init(center: CGPoint(x: point.x + dot.offset.x, y: point.y + dot.offset.y / stretch),
                                         radius: dot.radius, color: Tok.ai(key), hollow: state == .guessed,
                                         opacity: filter == nil || filter == key ? 1 : 0.15))
             }
-            scene.clusterBoxes.append(CGRect(x: point.x - MapGeometry.clusterBox, y: point.y - MapGeometry.clusterBox,
-                                             width: MapGeometry.clusterBox * 2, height: MapGeometry.clusterBox * 2))
+            scene.clusterBoxes.append(CGRect(x: point.x - layout.box, y: point.y - layout.box / stretch,
+                                             width: layout.box * 2, height: layout.box * 2 / stretch))
         }
         scene.threads += picked
         return scene

@@ -240,3 +240,23 @@ The home page screenshots in `site/assets/screens/` are copied from `docs/app-st
   - Gemini reads Search and YouTube history, Gmail, Photos and others only through Personal Intelligence. It's opt-in, each app is connected on its own (Settings › Personal Intelligence › Connected apps), and Google says it doesn't use them for every answer. So Gemini's prompt adds: "Before you answer, if Personal Intelligence is on, go through each Google app I've connected, one at a time (like Search, YouTube, Gmail and Photos), and our past chats. Include what they show about me."
   - Each addition is an `ask` line in services.json, placed after the prompt's paragraph on sources (`Prompts.master(for:)`). Every other AI's prompt and the reply format are unchanged, and `PromptPerAITests` pins both lines. Add an AI also shows a `tip` for each of the two: what decides how much it can see.
   - What Google keeps isn't the same as what Gemini can see. Search and AI Mode activity is saved in the Google account (Web & App Activity, Search history), but Gemini uses it only through Personal Intelligence, only for the apps connected, and looks things up for a question rather than listing everything. So even the new prompt won't produce the whole history.
+- 2026-12-11 20:04 (Andrew, after seeing mockups of branches and a zoomed topic: "I dont like any of the mock ups, lets just keep what we have now for the map but fit more on the map"): **the map fits more facts, and looks the same.**
+  - Each topic used to stop at 16 facts, and 16 on its arc overlapped. The brief's "draw at most 16 dots per category" (OVERNIGHT-PROMPT 8.x) no longer applies. Andrew's request overrides it.
+  - **What the map does now** (`MapGeometry.layout`):
+    - Each fact still tries its usual place on the fact ring, or a spot just beside it, as before.
+    - If those are taken, it goes to the nearest free place outside the ring of topics, on a honeycomb grid. A big topic spreads into the outer band and the corners.
+    - Clusters never touch each other, a pill or the edge (`MapRoomTests`). Before, a topic could cover a neighbour's dots.
+  - **When it can't all fit,** the dots get smaller, a step at a time (`clusterBoxes`).
+    - At the smallest size the topics take turns until the map is full. So the facts left out are the last ones of the biggest topics.
+    - Within a topic they go in `fairOrder`: each AI's share of the dots still matches its share of the facts, as in the 16:52 entry.
+  - **On the Map tab the map is drawn taller.** The layout knows that, so clusters can sit closer vertically and still look round and apart.
+  - **How much fits** (7 topics, Map tab shape):
+    - the sample's 13 facts, in their usual places;
+    - 78 facts at the usual size (today's cap would have allowed 112, overlapping);
+    - 234 with dots one step smaller;
+    - about 540 at the smallest size.
+  - **Threads.** A full map has hundreds of threads, so each one is fainter. The picked topic's threads are still bright.
+  - **Tests.**
+    - `testEightCategoriesBySixteenFactsStayInside` is now `testEightCategoriesByTwentyFactsAllFitInside`: all 160 are drawn, not 128.
+    - `testDotClusters` pins the three-dot cluster's new shape: an even triangle. The old triangle reached 11.3 from the middle, past its 10-unit box, so two neighbouring three-AI facts could touch.
+    - `drawnFacts` takes its limit explicitly, and `fairOrder` is the order it picks in.
