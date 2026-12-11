@@ -1,4 +1,5 @@
 import SwiftUI
+import RMCCore
 import UniformTypeIdentifiers
 @preconcurrency import UserNotifications
 
@@ -12,6 +13,28 @@ enum Clipboard {
         } else {
             UIPasteboard.general.string = text
         }
+    }
+}
+
+/// Opens an AI's app (Andrew, Dec 11: "Open ChatGPT" went to the website though the app was installed). Tries each
+/// of `links.app` in turn: a universal link only if an installed app claims it, a scheme only if an app answers to it.
+/// The first that opens an app wins; if none does, `links.web` opens in the browser. A link that doesn't work does
+/// nothing, so trying several is safe. Opening a link is the system's job: What AI Knows itself still sends nothing.
+enum AppOpener {
+    /// Returns true if an app opened (false: the website opened, or nothing did).
+    @MainActor
+    @discardableResult
+    static func open(_ links: AppLinks) async -> Bool {
+        for link in links.app {
+            switch link {
+            case .universal(let url):
+                if await UIApplication.shared.open(url, options: [.universalLinksOnly: true]) { return true }
+            case .scheme(let url):
+                if await UIApplication.shared.open(url) { return true }
+            }
+        }
+        if let web = links.web { _ = await UIApplication.shared.open(web) }
+        return false
     }
 }
 

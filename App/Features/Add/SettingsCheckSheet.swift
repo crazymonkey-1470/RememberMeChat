@@ -15,7 +15,6 @@ struct SettingsCheckSheet: View {
     var aiKey: String
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
     @State private var paste = ""
     @State private var error: String?
     @State private var checked = false
@@ -41,8 +40,14 @@ struct SettingsCheckSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("settingsPath")
                         MetaText("Can't find it? Search \(label)'s settings for \u{201C}Memory\u{201D}. Menus change often. Checked \(VerifiedDate.text(model.registry.lastVerified)).")
-                        if let url = URL(string: info.website) {
-                            Button("Open \(label)") { openURL(url) }.buttonStyle(.secondary)
+                        if !info.website.isEmpty {
+                            Button("Open \(label)") {
+                                let links = AppLinks.open(aiKey, website: info.website)
+                                Task { await AppOpener.open(links) }
+                            }
+                            .buttonStyle(.secondary)
+                            .accessibilityIdentifier("openAISettings")
+                            MetaText("Opens the \(label) app if it's on this iPhone, or its website if not. Then follow the path above.")
                         }
                     }
 

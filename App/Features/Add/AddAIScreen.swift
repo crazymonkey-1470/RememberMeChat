@@ -4,7 +4,6 @@ import RMCCore
 /// Add an AI (section 8.2): pick the AI, copy the prompt, paste the reply.
 struct AddAIScreen: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.openURL) private var openURL
     @State private var picked: String?
     @State private var otherName = ""
     @State private var reply = ""
@@ -64,10 +63,11 @@ struct AddAIScreen: View {
                     Button(copied ? "Copied" : "Copy the prompt") { copyPrompt() }
                         .buttonStyle(.primary)
                         .accessibilityIdentifier("copyPrompt")
-                    if pickedKey != "other", let url = PromptLink.url(for: pickedKey, website: model.registry.info(for: pickedKey).website) {
+                    if pickedKey != "other", !model.registry.info(for: pickedKey).website.isEmpty {
                         Button("Open \(aiLabel)") {
                             copyPrompt()
-                            openURL(url)
+                            let links = AppLinks.newChat(pickedKey, website: model.registry.info(for: pickedKey).website)
+                            Task { await AppOpener.open(links) }
                         }
                         .buttonStyle(.secondary)
                         .accessibilityIdentifier("openAI")
@@ -295,14 +295,15 @@ struct AddAIScreen: View {
         }
     }
 
-    /// Step 2's helper. "Open ChatGPT" copies the prompt too, and for the AIs in `PromptLink.prefill` the link carries it.
+    /// Step 2's helper. "Open ChatGPT" copies the prompt and opens the AI's app (its website if the app isn't on this
+    /// iPhone); for the AIs in `PromptLink.prefill` the link carries the prompt too.
     private var openHelp: String {
         let account = "Use a personal account, not a work one."
         if pickedKey == "other" { return "Open a new chat in \(aiLabel), paste it, and send. \(account)" }
         if PromptLink.fillsPrompt(pickedKey) {
-            return "Open \(aiLabel) copies the prompt and starts a new chat with it. If the prompt isn't there, paste it. Then send. \(account)"
+            return "Open \(aiLabel) copies the prompt and starts a new chat with it, in the \(aiLabel) app if it's on this iPhone. If the prompt isn't there, paste it. Then send. \(account)"
         }
-        return "Open \(aiLabel) copies the prompt too. Start a new chat, paste it, and send. \(account)"
+        return "Open \(aiLabel) copies the prompt and opens the \(aiLabel) app, or its website if the app isn't on this iPhone. Start a new chat, paste the prompt, and send. \(account)"
     }
 
     /// "Having trouble?" (phase 2, 6.3), for the AI picked.

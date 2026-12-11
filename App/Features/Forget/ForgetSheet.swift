@@ -5,7 +5,6 @@ import RMCCore
 struct ForgetSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
     var initialAI: String?
     var preselected: [String]
 
@@ -96,7 +95,7 @@ struct ForgetSheet: View {
         // 3. Then clean up
         step(3, "Then clean up") {
             VStack(spacing: 0) {
-                checkRow(ai, "paste", "Paste it into \(label)", button: known ? ("Open \(label)", { open(info.website) }) : nil)
+                checkRow(ai, "paste", "Paste it into \(label)", button: known ? ("Open \(label)", { open(ai, website: info.website) }) : nil)
                 if known {
                     checkRow(ai, "memory", "Check \(label)'s memory settings: \(info.controls.memory)")
                     checkRow(ai, "chats", "Delete the chats it came from: \(info.controls.chats)")
@@ -157,8 +156,10 @@ struct ForgetSheet: View {
         copied = true
     }
 
-    private func open(_ website: String) {
-        if let url = URL(string: website) { openURL(url) }
+    /// The AI's app if it's on this iPhone, else its website.
+    private func open(_ ai: String, website: String) {
+        let links = AppLinks.open(ai, website: website)
+        Task { await AppOpener.open(links) }
     }
 
     private func remind(_ ai: String, label: String) {
