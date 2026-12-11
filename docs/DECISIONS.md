@@ -283,3 +283,9 @@ The home page screenshots in `site/assets/screens/` are copied from `docs/app-st
   - **Two fixes from the first Mac run.**
     - A disabled primary button (Compare on the settings check, before anything is pasted) measured 3.7:1 in light mode: muted text on `pillBorder`. It now uses `border`: 4.7:1 in light mode, 6.7:1 in dark (was 6.0).
     - Light or dark is now set on the app's windows, not with SwiftUI's `preferredColorScheme`. With that, a sheet stayed dark after Dark then Match iPhone, and the smoke test caught it.
+  - **Checked** on `9524f82`'s code, on the Mac (iPhone 18 Pro Simulator):
+    - 19 smoke tests pass, including the new Appearance test.
+    - 17 accessibility audits pass in dark mode.
+    - In light mode, 15 pass and the large-text grade card check is skipped, as intended. Your data failed once in the full run, with 12 "font sizes partially unsupported" findings after scrolling. None was about color. It then passed 3 times in a row on its own, and it passed in the first full light run. Watch it on CI. If it fails again, look at that sheet's scrolled rows when the audit changes the text size.
+    - Light screenshots of the map, Grade, Profile, Add an AI, Your data and the first screen look right. The results card stays dark in light mode.
+    - 253 core tests pass on Linux.
