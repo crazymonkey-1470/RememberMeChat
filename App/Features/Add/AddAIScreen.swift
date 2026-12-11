@@ -66,19 +66,22 @@ struct AddAIScreen: View {
                     if pickedKey != "other", !model.registry.info(for: pickedKey).website.isEmpty {
                         Button("Open \(aiLabel)") {
                             copyPrompt()
-                            let links = AppLinks.newChat(pickedKey, website: model.registry.info(for: pickedKey).website)
+                            let links = AppLinks.newChat(pickedKey, website: model.registry.info(for: pickedKey).website, prompt: prompt)
                             Task { await AppOpener.open(links) }
                         }
                         .buttonStyle(.secondary)
                         .accessibilityIdentifier("openAI")
                     }
                     MetaText(openHelp)
+                    if pickedKey != "other", let tip = model.registry.info(for: pickedKey).tip {
+                        MetaText(tip).accessibilityIdentifier("aiTip")
+                    }
                     MetaText("Using \(aiLabel) on a Mac? Copy the prompt here and paste it there. With the same Apple Account on both, what you copy on one pastes on the other.")
                     if model.vault.importedAIs.contains(pickedKey) {
                         getMore
                     }
                     DisclosureGroup(isExpanded: $showPrompt) {
-                        Text(Prompts.master)
+                        Text(prompt)
                             .font(Typo.mono)
                             .foregroundStyle(Tok.text)
                             .textSelection(.enabled)
@@ -238,7 +241,7 @@ struct AddAIScreen: View {
     }
 
     private func copyPrompt() {
-        Clipboard.copy(Prompts.master, sensitive: false)
+        Clipboard.copy(prompt, sensitive: false)
         copied = true
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(2))
@@ -294,6 +297,9 @@ struct AddAIScreen: View {
         case .mixedAIs(let names): return ReplyParser.mixedMessage(names)
         }
     }
+
+    /// The prompt for the AI picked: the master prompt, with where to look for the AIs that need telling.
+    private var prompt: String { Prompts.master(for: pickedKey, registry: model.registry) }
 
     /// Step 2's helper. "Open ChatGPT" copies the prompt and opens the AI's app (its website if the app isn't on this
     /// iPhone); for the AIs in `PromptLink.prefill` the link carries the prompt too.

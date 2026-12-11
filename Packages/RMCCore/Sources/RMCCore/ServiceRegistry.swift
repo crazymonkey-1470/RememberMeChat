@@ -56,6 +56,11 @@ public struct ServiceInfo: Codable, Sendable, Equatable, Identifiable {
     public var sources: [SourceLink]
     /// Where this AI keeps more, for the "Get more" follow-up prompt; nil for a generic one.
     public var more: String?
+    /// An extra paragraph for this AI's first prompt, telling it where to look (Andrew, Dec 11: Claude and Gemini said
+    /// much less than ChatGPT). Nil for the plain prompt.
+    public var ask: String?
+    /// One line on Add an AI about a setting that decides how much this AI can see. Nil for none.
+    public var tip: String?
 
     public var id: String { key }
 }

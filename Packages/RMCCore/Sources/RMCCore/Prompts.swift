@@ -9,6 +9,16 @@ public enum Prompts {
     }
 
     public static let master: String = load("master-prompt")
+
+    /// The master prompt for one AI: with its `ask` paragraph (services.json) after the paragraph on sources, where
+    /// it has one. Claude doesn't search past chats unless asked to, and Gemini uses connected Google apps only when a
+    /// question calls for them, so each gets told where to look (Andrew, Dec 11). Every other AI gets `master`.
+    public static func master(for aiKey: String, registry: ServiceRegistry = .shared) -> String {
+        guard registry.isKnown(aiKey), let ask = registry.info(for: aiKey).ask, !ask.isEmpty,
+              let sources = master.range(of: "Use every source"),
+              let end = master.range(of: "\n\n", range: sources.upperBound..<master.endIndex) else { return master }
+        return String(master[..<end.lowerBound]) + "\n\n" + ask + String(master[end.lowerBound...])
+    }
     public static let forgetTemplate: String = load("forget-prompt")
     public static let mergeTemplate: String = load("merge-prompt")
     public static let moreTemplate: String = load("more-prompt")
