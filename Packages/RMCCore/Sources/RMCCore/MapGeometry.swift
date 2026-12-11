@@ -190,7 +190,8 @@ public enum MapGeometry {
         pill.rect.center.y = min(max(pill.rect.center.y, margin + h / 2), max(margin + h / 2, height - margin - h / 2))
     }
 
-    /// Dot offsets and radii for a fact known by n AIs.
+    /// Dot offsets and radii for a fact known by n AIs. Dots never overlap, so no AI's color covers another's: from
+    /// 5 AIs up they get smaller, so the ring stays inside the cluster's box with a small gap between neighbours.
     public static func dots(count n: Int) -> [MapDot] {
         switch n {
         case ...1: return [MapDot(offset: MapPoint(x: 0, y: 0), radius: 5.5)]
@@ -198,11 +199,49 @@ public enum MapGeometry {
         case 3: return [MapDot(offset: MapPoint(x: 0, y: -5.5), radius: 4.5), MapDot(offset: MapPoint(x: -5.5, y: 4), radius: 4.5),
                         MapDot(offset: MapPoint(x: 5.5, y: 4), radius: 4.5)]
         default:
+            // Neighbours on a ring of radius d are d·s apart, centre to centre, with s = 2·sin(π/n). The largest
+            // radius (up to 4) that leaves a 0.4 gap and keeps d + radius inside the box.
+            let s = 2 * sin(.pi / Double(n)), gap = 0.4
+            let radius = min(4, (clusterBox - gap / s) / (2 / s + 1))
+            let ring = max(6, (2 * radius + gap) / s)
             return (0..<n).map { k in
                 let a = -Double.pi / 2 + 2 * .pi * Double(k) / Double(n)
-                return MapDot(offset: MapPoint(x: 6 * cos(a), y: 6 * sin(a)), radius: 4)
+                return MapDot(offset: MapPoint(x: ring * cos(a), y: ring * sin(a)), radius: radius)
             }
         }
+    }
+
+    /// Which of a topic's facts get drawn when there are more than `limit`. `aiKeys` holds the AIs that know each
+    /// fact, in the topic's order. Facts used to be drawn in order, so the AI added first filled the topic and an AI
+    /// that knows more could show less (Andrew, Dec 11). Now each AI's share of the dots follows its share of the
+    /// topic's facts, and every AI that knows anything there gets at least one dot. Returns indexes in their order.
+    public static func drawnFacts(_ aiKeys: [[String]], limit: Int = maxDotsPerCategory) -> [Int] {
+        guard aiKeys.count > limit else { return Array(aiKeys.indices) }
+        let keys = aiKeys.map { $0.isEmpty ? ["other"] : $0 }
+        var order: [String] = []
+        var total: [String: Int] = [:]
+        for list in keys {
+            for key in list {
+                if total[key] == nil { order.append(key) }
+                total[key, default: 0] += 1
+            }
+        }
+        var shown: [String: Int] = [:]
+        var chosen = Set<Int>()
+        while chosen.count < limit {
+            // The AI with the smallest share of its facts drawn so far; on a tie, the one that knows more.
+            let open = order.filter { key in keys.indices.contains { !chosen.contains($0) && keys[$0].contains(key) } }
+            guard let next = open.min(by: { a, b in
+                let ra = Double(shown[a, default: 0]) / Double(total[a]!), rb = Double(shown[b, default: 0]) / Double(total[b]!)
+                return ra != rb ? ra < rb : total[a]! > total[b]!
+            }) else { break }
+            // Its fact that adds the fewest dots for other AIs; then the earliest.
+            let pick = keys.indices.filter { !chosen.contains($0) && keys[$0].contains(next) }
+                .min { keys[$0].count != keys[$1].count ? keys[$0].count < keys[$1].count : $0 < $1 }!
+            chosen.insert(pick)
+            for key in keys[pick] { shown[key, default: 0] += 1 }
+        }
+        return chosen.sorted()
     }
 
     // MARK: Decoration

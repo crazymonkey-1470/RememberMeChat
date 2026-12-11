@@ -47,7 +47,7 @@ final class SmokeUITests: XCTestCase {
         let sample = app.buttons["trySample"]
         XCTAssertTrue(sample.waitForExistence(timeout: 10))
         sample.tap()
-        XCTAssertTrue(app.staticTexts["13 facts from 3 AIs · 4 known by more than one"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["13 facts from 3 AIs"].waitForExistence(timeout: 5))
         app.buttons["chip-Claude"].tap()
         XCTAssertTrue(app.staticTexts["Claude knows 6 of 13 facts"].waitForExistence(timeout: 5))
     }

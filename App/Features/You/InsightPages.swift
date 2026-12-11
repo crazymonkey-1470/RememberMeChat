@@ -21,20 +21,33 @@ struct PageHeader: View {
 /// way to ask an AI to forget each group.
 struct SensitivePage: View {
     @Environment(AppModel.self) private var model
+    /// The groups tapped open. All start closed, so the page is the list of groups with their counts.
+    @State private var open: Set<String> = []
 
     var body: some View {
         let groups = model.vault.sensitiveGroups()
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 12) {
                 PageHeader(title: "Sensitive things",
-                           lead: "About your health, money, home, how to reach you, the people close to you, beliefs and legal matters. Found on this iPhone by the words in each fact, so check the list: a few may not be sensitive, and some may be missed.",
+                           lead: "About your health, money, home, how to reach you, the people close to you, beliefs and legal matters. Found on this iPhone by the words in each fact, so check the list: a few may not be sensitive, and some may be missed. Tap a group to see what's in it.",
                            identifier: "sensitiveTitle")
+                    .padding(.bottom, 4)
                 if groups.isEmpty {
                     BodyText("Nothing on your map looks sensitive.", color: Tok.muted)
                         .card()
+                } else if groups.count > 1 {
+                    let all = Set(groups.map(\.kind.rawValue))
+                    Button(open == all ? "Close all" : "Open all") { open = open == all ? [] : all }
+                        .font(Typo.metaMedium)
+                        .foregroundStyle(Tok.text)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .trailing)
+                        .accessibilityIdentifier("sensitiveOpenAll")
                 }
                 ForEach(groups) { group in
-                    CardSection(group.kind.title, icon: group.kind.symbol, trailing: "\(group.facts.count)") {
+                    FoldingSection(title: group.kind.title, icon: group.kind.symbol, count: group.facts.count,
+                                   identifier: "sensitiveGroup-\(group.kind.rawValue)",
+                                   expanded: Binding(get: { open.contains(group.kind.rawValue) },
+                                                     set: { if $0 { open.insert(group.kind.rawValue) } else { open.remove(group.kind.rawValue) } })) {
                         ForEach(group.facts) { fact in
                             FactRow(fact: fact, dimmed: false) { model.sheet = .detail(factId: fact.id) }
                         }

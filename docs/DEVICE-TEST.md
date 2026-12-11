@@ -28,7 +28,7 @@ Do these in order on your iPhone, with the TestFlight build. Each step says what
 
 1. **Install.** TestFlight app › What AI Knows › Install. *The app installs and opens to "What do your AIs know about you?".*
 2. **First run.** Look at the first screen. *The map animates in; "Add your first AI" and "Try a sample person" are there.*
-3. **Sample person.** Tap **Try a sample person**. *"13 facts from 3 AIs · 4 known by more than one" and a "Sample person · Clear sample" bar.* Tap **Clear sample**. *Back to the first screen.*
+3. **Sample person.** Tap **Try a sample person**. *"13 facts from 3 AIs" and a "Sample person · Clear sample" bar.* Tap **Clear sample**. *Back to the first screen.*
 4. **Airplane mode on** (Control Center). Use the app for the rest of this list in airplane mode, except step 9's Mail. *Everything works offline.*
 5. **Import from one real AI.** Follow steps 1 to 5 of `REAL-AI-TEST.md` for one AI. *Review before adding lists the facts; Add puts them on the map.*
 6. **Encryption.** Map › the gear at the top right (**Your data**; in the newest build, **You › Settings**) › scroll to **Troubleshooting**. *"Encrypted when your iPhone is locked: Yes". If it says "No", note what Lock says.*

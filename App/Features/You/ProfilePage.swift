@@ -69,10 +69,12 @@ struct ProfilePage: View {
 /// marked, so it reads the way the AIs see you, not as settled fact.
 struct ProfileDossier: View {
     @Environment(AppModel.self) private var model
+    /// The topics tapped open. All start closed, so the profile reads as its topics and their counts first.
+    @State private var open: Set<String> = []
 
     var body: some View {
         let vault = model.vault
-        let groups = vault.mapGroups()
+        let groups = vault.topicGroups()
         let visible = vault.visibleFacts
         let guesses = visible.filter { vault.isGuess($0) }.count
         let shared = visible.filter { Set($0.sources.map(\.aiKey)).count > 1 }.count
@@ -108,22 +110,30 @@ struct ProfileDossier: View {
                                 Stat(value: "\(shared)", label: "in common")],
                         summary: "\(Plural.things(visible.count)), \(guesses) guessed, \(shared) known by more than one AI")
 
-                ForEach(groups) { group in
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(group.title.uppercased())
-                                .font(Typo.metaMedium)
-                                .tracking(1)
-                                .foregroundStyle(Tok.muted)
-                                .accessibilityAddTraits(.isHeader)
-                            Spacer()
-                            MetaText("\(group.facts.count)")
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack {
+                        MetaText("Tap a topic to see what's in it.")
+                        Spacer(minLength: 8)
+                        Button(open.count == groups.count ? "Close all" : "Open all") {
+                            open = open.count == groups.count ? [] : Set(groups.map(\.id))
                         }
-                        ForEach(group.facts) { fact in
-                            ProfileLine(fact: fact)
+                        .font(Typo.metaMedium)
+                        .foregroundStyle(Tok.text)
+                        .frame(minHeight: 44)
+                        .accessibilityIdentifier("profileOpenAll")
+                    }
+                    ForEach(groups) { group in
+                        FoldingSection(title: group.title, count: group.facts.count, identifier: "profileTopic-\(group.id)",
+                                       card: false,
+                                       expanded: Binding(get: { open.contains(group.id) },
+                                                         set: { if $0 { open.insert(group.id) } else { open.remove(group.id) } })) {
+                            VStack(alignment: .leading, spacing: 8) {
+                                ForEach(group.facts) { fact in
+                                    ProfileLine(fact: fact)
+                                }
+                            }
                         }
                     }
-                    .padding(.top, 4)
                 }
 
                 MetaText("What AI Knows puts this together on this iPhone, from what each AI said. Grade the guesses to make it right.")

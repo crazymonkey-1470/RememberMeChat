@@ -307,6 +307,69 @@ struct CardSection<Content: View>: View {
     }
 }
 
+/// A topic that folds: a header row with the topic's name and how many things are in it, and its rows underneath
+/// only once it's tapped open (Andrew, Dec 11: "grouped so all you do is tap and the list is expanded"). Closed, a
+/// page is a short list of topics with their counts. `card` draws it as its own card; without, it's a row with a line
+/// under it, for a list inside a card.
+struct FoldingSection<Content: View>: View {
+    var title: String
+    var icon: String?
+    var count: Int
+    var identifier: String
+    var card = true
+    @Binding var expanded: Bool
+    @ViewBuilder var content: () -> Content
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let section = VStack(alignment: .leading, spacing: 0) {
+            Button {
+                if reduceMotion { expanded.toggle() } else { withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() } }
+            } label: {
+                HStack(spacing: 10) {
+                    if let icon { IconBadge(systemName: icon) }
+                    Text(title)
+                        .font(card ? Typo.h2 : Typo.bodyMedium)
+                        .foregroundStyle(Tok.heading)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Text("\(count)")
+                        .font(Typo.metaMedium)
+                        .foregroundStyle(Tok.text)
+                        .monospacedDigit()
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(Tok.ground))
+                        .overlay(Capsule().stroke(Tok.border, lineWidth: 1))
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Tok.muted)
+                        .rotationEffect(.degrees(expanded ? 180 : 0))
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(title), \(count)")
+            .accessibilityValue(expanded ? "Open" : "Closed")
+            .accessibilityHint(expanded ? "Hides what's in it" : "Shows what's in it")
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier(identifier)
+            if expanded {
+                VStack(alignment: .leading, spacing: 0) { content() }
+                    .padding(.top, card ? 6 : 2)
+                    .padding(.bottom, card ? 0 : 8)
+            }
+        }
+        if card {
+            section.card()
+        } else {
+            section.overlay(alignment: .bottom) { Rectangle().fill(Tok.divider).frame(height: 1) }
+        }
+    }
+}
+
 /// A button title with a symbol before it. The symbol is hidden from VoiceOver, so the button reads as its title.
 struct IconLabel: View {
     var title: String
@@ -380,7 +443,7 @@ struct CompactStatRow: View {
     var summary: String
 
     var body: some View {
-        // Tight padding so "4 in common" fits on one line in a third of an iPhone 17 Pro's width (with 12 pt it
+        // Tight padding so a label like "known by ChatGPT" fits on one line in half an iPhone 17 Pro's width (with 12 pt it
         // wrapped and made the whole row taller). On a narrower screen or at larger text a label wraps instead.
         HStack(spacing: 6) {
             ForEach(stats) { stat in
@@ -402,7 +465,7 @@ struct CompactStatRow: View {
     }
 }
 
-/// The numbers in one line of text, big and bright, with muted labels: "13 facts · 3 AIs · 4 in common". It wraps
+/// The numbers in one line of text, big and bright, with muted labels: "13 facts · 3 AIs". It wraps
 /// like text, for the map at the accessibility text sizes. VoiceOver reads `summary`.
 struct StatLine: View {
     var stats: [Stat]

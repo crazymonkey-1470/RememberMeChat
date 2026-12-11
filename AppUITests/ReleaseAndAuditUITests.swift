@@ -150,7 +150,7 @@ final class AccessibilityAuditTests: XCTestCase {
     @MainActor
     func testMap() throws {
         let app = launch(["-RMCSample", "YES", "-RMCScreen", "map"])
-        XCTAssertTrue(app.staticTexts["13 facts from 3 AIs · 4 known by more than one"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["13 facts from 3 AIs"].waitForExistence(timeout: 10))
         try audit(app, "map")
     }
 

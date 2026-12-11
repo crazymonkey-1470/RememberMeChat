@@ -405,7 +405,8 @@ extension Vault {
 
     // MARK: Summary lines
 
-    /// "13 facts from 3 AIs · 4 known by more than one", or "Claude knows 6 of 13 facts" when filtered.
+    /// "13 facts from 3 AIs", or "Claude knows 6 of 13 facts" when filtered. The map no longer counts facts in
+    /// common: AIs word the same thing differently, so it read 1 for most people (Andrew, Dec 11).
     public func summaryLine(filter aiKey: String? = nil, registry: ServiceRegistry = .shared) -> String {
         let visible = visibleFacts
         let n = visible.count
@@ -414,13 +415,11 @@ extension Vault {
             return "\(label(for: aiKey, registry: registry)) knows \(m) of \(n) \(n == 1 ? "fact" : "facts")"
         }
         let k = importedAIs.count
-        let shared = visible.filter { Set($0.sources.map(\.aiKey)).count > 1 }.count
-        let first = "\(n) \(n == 1 ? "fact" : "facts") from \(k) \(k == 1 ? "AI" : "AIs")"
-        return k > 1 ? "\(first) · \(shared) known by more than one" : first
+        return "\(n) \(n == 1 ? "fact" : "facts") from \(k) \(k == 1 ? "AI" : "AIs")"
     }
 
-    /// The summary line's numbers, for the map's stat tiles: facts, AIs and facts in common (known by more than one AI) or, with
-    /// a filter, how many that AI knows out of all of them. VoiceOver still reads `summaryLine`.
+    /// The summary line's numbers, for the map's stat tiles: facts and AIs or, with a filter, how many that AI knows
+    /// out of all of them. VoiceOver still reads `summaryLine`.
     public func summaryStats(filter aiKey: String? = nil, registry: ServiceRegistry = .shared) -> [SummaryStat] {
         let visible = visibleFacts
         let n = visible.count
@@ -430,12 +429,7 @@ extension Vault {
                     SummaryStat(value: n, label: n == 1 ? "fact in all" : "facts in all")]
         }
         let k = importedAIs.count
-        var stats = [SummaryStat(value: n, label: n == 1 ? "fact" : "facts"), SummaryStat(value: k, label: k == 1 ? "AI" : "AIs")]
-        if k > 1 {
-            let shared = visible.filter { Set($0.sources.map(\.aiKey)).count > 1 }.count
-            stats.append(SummaryStat(value: shared, label: "in common"))
-        }
-        return stats
+        return [SummaryStat(value: n, label: n == 1 ? "fact" : "facts"), SummaryStat(value: k, label: k == 1 ? "AI" : "AIs")]
     }
 
     // MARK: Grades and edits
@@ -507,15 +501,21 @@ extension Vault {
 
     // MARK: Map groups
 
+    /// Every topic with something in it, in the usual order, none folded into "More": the profile's list, where each
+    /// topic folds open on its own.
+    public func topicGroups(facts subset: [Fact]? = nil) -> [MapGroup] {
+        let visible = subset ?? visibleFacts
+        return Category.allCases.compactMap { category in
+            let list = visible.filter { $0.category == category }
+            return list.isEmpty ? nil : MapGroup(id: category.rawValue, title: category.title, categories: [category], facts: list)
+        }
+    }
+
     /// Pills for the map: categories with at least one visible fact, in display order.
     /// With more than 8, the 7 largest plus "More" (which holds the rest). `subset` limits the map to some of the
     /// visible facts (the map as of a month on the timeline).
     public func mapGroups(facts subset: [Fact]? = nil) -> [MapGroup] {
-        let visible = subset ?? visibleFacts
-        var groups: [MapGroup] = Category.allCases.compactMap { category in
-            let list = visible.filter { $0.category == category }
-            return list.isEmpty ? nil : MapGroup(id: category.rawValue, title: category.title, categories: [category], facts: list)
-        }
+        var groups = topicGroups(facts: subset)
         guard groups.count > 8 else { return groups }
         let largest = Set(groups.enumerated()
             .sorted { $0.element.facts.count != $1.element.facts.count ? $0.element.facts.count > $1.element.facts.count : $0.offset < $1.offset }

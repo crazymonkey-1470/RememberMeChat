@@ -14,11 +14,11 @@ final class VaultTests: XCTestCase {
         XCTAssertEqual(v.aiKeys(of: v.fact(text: "Follows AI news")!), ["claude", "gemini"])
         XCTAssertNotNil(v.fact(text: "Cooks on weekends"))
         XCTAssertNotNil(v.fact(text: "Enjoys cooking on weekends"))
-        XCTAssertEqual(v.summaryLine(), "13 facts from 3 AIs · 4 known by more than one")
+        XCTAssertEqual(v.summaryLine(), "13 facts from 3 AIs")
         XCTAssertEqual(v.summaryLine(filter: "claude"), "Claude knows 6 of 13 facts")
         // The map's tiles show the same numbers as the line VoiceOver reads.
-        XCTAssertEqual(v.summaryStats(), [SummaryStat(value: 13, label: "facts"), SummaryStat(value: 3, label: "AIs"),
-                                          SummaryStat(value: 4, label: "in common")])
+        // No "in common" on the map (Andrew, Dec 11): reworded facts don't join, so it read 1.
+        XCTAssertEqual(v.summaryStats(), [SummaryStat(value: 13, label: "facts"), SummaryStat(value: 3, label: "AIs")])
         XCTAssertEqual(v.summaryStats(filter: "claude"), [SummaryStat(value: 6, label: "known by Claude"),
                                                           SummaryStat(value: 13, label: "facts in all")])
         XCTAssertEqual(v.importedAIs, ["chatgpt", "claude", "gemini"])
@@ -103,7 +103,7 @@ final class VaultTests: XCTestCase {
         try v.importReply(Fixture.text("chatgpt.json"), pickedKey: "chatgpt", now: day(2))
         XCTAssertEqual(v.grades[marketing.key]?.value, .no)
         XCTAssertFalse(v.visibleFacts.contains { $0.id == marketing.id })
-        XCTAssertEqual(v.summaryLine(), "12 facts from 3 AIs · 4 known by more than one")
+        XCTAssertEqual(v.summaryLine(), "12 facts from 3 AIs")
         // Re-importing Gemini with the cat again clears "Kept by you".
         try v.importReply(Fixture.text("gemini.json"), pickedKey: "gemini", now: day(3))
         XCTAssertEqual(v.facts[cat.id]?.keptByYou, false)

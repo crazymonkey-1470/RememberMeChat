@@ -108,9 +108,11 @@ struct MapHero: View {
         let origin = CGPoint(x: (size.width - MapGeometry.width * sx) / 2, y: (size.height - MapGeometry.height * sy) / 2)
         let pillSizes = groups.map { PillMetrics.size(title: $0.title, count: "\($0.facts.count)", typeSize: typeSize) }
         let layout = MapGeometry.layout(zip(groups, pillSizes).map { group, size in
-            MapCategoryInput(id: group.id,
-                             pillSize: MapSize(width: Double(size.width / sx), height: Double(size.height / sy)),
-                             facts: group.facts.map { MapFactInput(id: $0.id, aiCount: max(1, $0.aiKeys.count)) })
+            // A topic with more facts than fit draws a share for each AI that matches what it knows there.
+            let drawn = MapGeometry.drawnFacts(group.facts.map { vault.aiKeys(of: $0) }).map { group.facts[$0] }
+            return MapCategoryInput(id: group.id,
+                                    pillSize: MapSize(width: Double(size.width / sx), height: Double(size.height / sy)),
+                                    facts: drawn.map { MapFactInput(id: $0.id, aiCount: max(1, $0.aiKeys.count)) })
         })
         let scene = makeScene(layout: layout, left: -origin.x / sx, right: (size.width - origin.x) / sx)
         ZStack(alignment: .topLeading) {
@@ -245,7 +247,10 @@ enum HeroDrawing {
             let r = dot.radius * unit
             let circle = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2))
             if dot.hollow {
+                // A guess is a ring with a faint fill of the same color, so an AI that guesses a lot still shows its
+                // color in proportion to what it knows (an empty ring read as much less color, Dec 11).
                 context.fill(circle, with: .color(Tok.ground.opacity(dot.opacity)))
+                context.fill(circle, with: .color(dot.color.opacity(0.4 * dot.opacity)))
                 context.stroke(circle, with: .color(dot.color.opacity(dot.opacity)), lineWidth: 1.6 * unit)
             } else {
                 context.fill(circle, with: .color(dot.color.opacity(dot.opacity)))

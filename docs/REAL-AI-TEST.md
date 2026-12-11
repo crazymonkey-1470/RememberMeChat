@@ -25,7 +25,7 @@ Test the master prompt on the real AIs, on **personal** accounts (not work ones)
 Outcomes: **ok** (Review with no banner), **partial** ("cut off" or "damaged" banner), **plain list** ("wasn't in the usual format"), **refusal** ("says it doesn't have a memory of you"), **error** (a red message under the paste box; copy its first words).
 
 ## After all of them (newest build)
-- **Map:** note the "in common" number. If the **Tidy up duplicates** banner shows, follow it and note the number before and after the merge.
+- **Map:** If the **Tidy up duplicates** banner shows, follow it and note the fact count before and after the merge.
 - **Map's time slider:** press play. Does the map fill in month by month?
 - **You › Timeline:** does each AI have a line? Does "learned the most" look plausible?
 - **You › All facts:** do the "Old and one-off" items really look old or one-off? Search for a word you know is there.

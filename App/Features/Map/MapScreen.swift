@@ -202,8 +202,9 @@ struct MapTimeControl: View {
         stop()
         move(to: 0)
         let steps = months.count
-        // About 4 seconds whatever the span, but never faster than 8 months a second.
-        let pause = max(120, 4000 / max(steps, 1))
+        // About 9 seconds whatever the span, so the map can be seen filling in (Andrew, Dec 11: 4 seconds went too
+        // fast; 8 to 11 is right). A span of under 9 months steps once a second; over 80 months, about 9 a second.
+        let pause = min(1000, max(110, 9000 / max(steps, 1)))
         playing = Task { @MainActor in
             for i in 1...max(steps, 1) {
                 try? await Task.sleep(for: .milliseconds(pause))
