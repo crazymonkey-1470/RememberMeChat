@@ -370,6 +370,25 @@ struct FoldingSection<Content: View>: View {
     }
 }
 
+/// "Open all" / "Close all" over a list of `FoldingSection`s. The whole 44-point-high area is the button, not just
+/// its words (the accessibility audit, Dec 11).
+struct OpenAllButton: View {
+    var allOpen: Bool
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(allOpen ? "Close all" : "Open all")
+                .font(Typo.metaMedium)
+                .foregroundStyle(Tok.text)
+                .padding(.horizontal, 8)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 /// A button title with a symbol before it. The symbol is hidden from VoiceOver, so the button reads as its title.
 struct IconLabel: View {
     var title: String

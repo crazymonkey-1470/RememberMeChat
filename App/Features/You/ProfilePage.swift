@@ -114,12 +114,9 @@ struct ProfileDossier: View {
                     HStack {
                         MetaText("Tap a topic to see what's in it.")
                         Spacer(minLength: 8)
-                        Button(open.count == groups.count ? "Close all" : "Open all") {
+                        OpenAllButton(allOpen: open.count == groups.count) {
                             open = open.count == groups.count ? [] : Set(groups.map(\.id))
                         }
-                        .font(Typo.metaMedium)
-                        .foregroundStyle(Tok.text)
-                        .frame(minHeight: 44)
                         .accessibilityIdentifier("profileOpenAll")
                     }
                     ForEach(groups) { group in
