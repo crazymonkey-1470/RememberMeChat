@@ -129,6 +129,22 @@ final class SmokeUITests: XCTestCase {
         XCTAssertFalse(app.buttons["yesSent"].exists)
     }
 
+    // Andrew, Dec 11: the timeline shows when each AI started learning and started guessing.
+    @MainActor
+    func testTimelineShowsWhenEachAIStartedGuessing() {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "timeline"])
+        let heading = app.staticTexts["timelineHeading"]
+        XCTAssertTrue(heading.waitForExistence(timeout: 10))
+        XCTAssertEqual(heading.label, "Things each AI says it knew, by month")
+        app.buttons["timelineFilter-guessed"].tap()
+        XCTAssertEqual(heading.label, "Things each AI guessed about you, by month")
+        XCTAssertTrue(app.descendants(matching: .any)["timelineChart"].exists, "the sample dates some guesses")
+        let starts = app.descendants(matching: .any).matching(identifier: "timelineStart")
+        XCTAssertTrue(starts.firstMatch.waitForExistence(timeout: 5) || { app.swipeUp(); return starts.firstMatch.waitForExistence(timeout: 5) }())
+        XCTAssertEqual(starts.count, 3, "one line for each AI")
+        XCTAssertTrue(starts.firstMatch.label.contains("First guess about you"), starts.firstMatch.label)
+    }
+
     // Codex audit, Dec 11: going back from the preview and returning wrote a new letter over the person's edits. Now
     // the edits stay, and the new letter waits behind "Rewrite it from my choices".
     @MainActor

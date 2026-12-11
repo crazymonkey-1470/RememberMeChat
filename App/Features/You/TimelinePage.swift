@@ -12,6 +12,7 @@ import RMCCore
 struct TimelinePage: View {
     @Environment(AppModel.self) private var model
     @State private var selected: Date?
+    @State private var filter: TimelineFilter = .all
 
     static let dashes: [[CGFloat]] = [[], [7, 4], [2, 3], [10, 3, 2, 3], [4, 4], [1, 3]]
 
@@ -27,7 +28,8 @@ struct TimelinePage: View {
                 if timeline.isEmpty {
                     emptyState
                 } else {
-                    chartCard(timeline)
+                    chartCard(model.vault.learnedTimeline(now: now, filter: filter), all: timeline)
+                    startsCard
                     if let line = model.vault.learnedMostLine(year: Month(now).year) {
                         BodyText(line)
                     }
@@ -61,69 +63,125 @@ struct TimelinePage: View {
     /// in the Americas).
     static func plotDate(_ month: Month) -> Date { month.start.addingTimeInterval(14 * 86_400) }
 
+    /// Where each AI's line starts: its first month with anything in it.
+    private func starts(_ timeline: LearnedTimeline, ais: [String]) -> [LearnedTimeline.Point] {
+        ais.compactMap { ai in timeline.points.first { $0.aiKey == ai && $0.total > 0 } }
+    }
+
+    /// Everything, what you told each AI, or what it guessed (Andrew, Dec 11: see when it started inferring).
+    private var filterChips: some View {
+        FlowLayout(spacing: 8) {
+            ForEach(TimelineFilter.allCases) { option in
+                Chip(title: option.title, color: nil, selected: filter == option) { filter = option }
+                    .accessibilityIdentifier("timelineFilter-\(option.rawValue)")
+            }
+        }
+    }
+
+    /// `all` keeps the AIs, their dashes and the key the same whichever filter is on.
     @ViewBuilder
-    private func chartCard(_ timeline: LearnedTimeline) -> some View {
-        let ais = chartAIs(timeline)
+    private func chartCard(_ timeline: LearnedTimeline, all: LearnedTimeline) -> some View {
+        let ais = chartAIs(all)
         let labels = ais.map { model.vault.label(for: $0) }
         let month = selected.map { Month($0) }
         let shown = month ?? timeline.months.last ?? Month(Date())
         VStack(alignment: .leading, spacing: 12) {
-            H2("Things each AI says it knew, by month")
-            Text(readout(timeline, month: shown, ais: ais))
-                .font(Typo.metaMedium)
-                .foregroundStyle(Tok.text)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("timelineReadout")
-            Chart {
-                ForEach(timeline.points) { point in
-                    LineMark(x: .value("Month", Self.plotDate(point.month)), y: .value("Things", point.total))
-                        .foregroundStyle(by: .value("AI", model.vault.label(for: point.aiKey)))
-                        .lineStyle(StrokeStyle(lineWidth: 2, dash: dash(for: point.aiKey, in: ais)))
-                        .interpolationMethod(.stepEnd)
-                }
-                if let month {
-                    RuleMark(x: .value("Month", Self.plotDate(month)))
-                        .foregroundStyle(Tok.muted.opacity(0.7))
-                        .lineStyle(StrokeStyle(lineWidth: 1))
-                }
+            H2(filter.heading).accessibilityIdentifier("timelineHeading")
+            filterChips
+            if timeline.isEmpty {
+                MetaText(filter == .guessed ? "None of your AIs put a date on a guess yet." : "None of your AIs put a date on something you told it yet.",
+                         color: Tok.text)
+                    .accessibilityIdentifier("timelineFilterEmpty")
+            } else {
+                chart(timeline, ais: ais, labels: labels, month: month, shown: shown)
             }
-            .chartForegroundStyleScale(domain: labels, range: ais.map { Tok.ai($0) })
-            .chartXSelection(value: $selected)
-            .chartLegend(.hidden)
-            .chartXAxis {
-                AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                    AxisGridLine().foregroundStyle(Tok.border)
-                    AxisValueLabel(format: .dateTime.month(.abbreviated).year(.twoDigits)).foregroundStyle(Tok.muted)
-                }
-            }
-            .chartYAxis {
-                AxisMarks(position: .leading) { _ in
-                    AxisGridLine().foregroundStyle(Tok.border)
-                    AxisValueLabel().foregroundStyle(Tok.muted)
-                }
-            }
-            .frame(height: 240)
-            // One element for VoiceOver that reads the month shown and steps through the months (swipe up or down),
-            // as dragging does. It also covers the axis labels, which the audit flagged as text with no element
-            // (Xcode 27.2). The table below has every number too.
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Things each AI says it knew, by month")
-            .accessibilityValue(readout(timeline, month: shown, ais: ais))
-            .accessibilityAdjustableAction { direction in
-                let months = timeline.months
-                guard !months.isEmpty else { return }
-                let index = months.firstIndex(of: shown) ?? months.count - 1
-                switch direction {
-                case .increment: selected = Self.plotDate(months[min(index + 1, months.count - 1)])
-                case .decrement: selected = Self.plotDate(months[max(index - 1, 0)])
-                @unknown default: break
-                }
-            }
-            .accessibilityIdentifier("timelineChart")
             legend(ais)
-            MetaText("Touch and drag across the chart to read a month.")
+            MetaText("A dot marks where each AI's line starts. Touch and drag across the chart to read a month.")
         }
         .card()
+    }
+
+    @ViewBuilder
+    private func chart(_ timeline: LearnedTimeline, ais: [String], labels: [String], month: Month?, shown: Month) -> some View {
+        Text(readout(timeline, month: shown, ais: ais))
+            .font(Typo.metaMedium)
+            .foregroundStyle(Tok.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("timelineReadout")
+        Chart {
+            ForEach(timeline.points) { point in
+                LineMark(x: .value("Month", Self.plotDate(point.month)), y: .value("Things", point.total))
+                    .foregroundStyle(by: .value("AI", model.vault.label(for: point.aiKey)))
+                    .lineStyle(StrokeStyle(lineWidth: 2, dash: dash(for: point.aiKey, in: ais)))
+                    .interpolationMethod(.stepEnd)
+            }
+            ForEach(starts(timeline, ais: ais)) { point in
+                PointMark(x: .value("Month", Self.plotDate(point.month)), y: .value("Things", point.total))
+                    .foregroundStyle(by: .value("AI", model.vault.label(for: point.aiKey)))
+                    .symbolSize(60)
+            }
+            if let month {
+                RuleMark(x: .value("Month", Self.plotDate(month)))
+                    .foregroundStyle(Tok.muted.opacity(0.7))
+                    .lineStyle(StrokeStyle(lineWidth: 1))
+            }
+        }
+        .chartForegroundStyleScale(domain: labels, range: ais.map { Tok.ai($0) })
+        .chartXSelection(value: $selected)
+        .chartLegend(.hidden)
+        .chartXAxis {
+            AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+                AxisGridLine().foregroundStyle(Tok.border)
+                AxisValueLabel(format: .dateTime.month(.abbreviated).year(.twoDigits)).foregroundStyle(Tok.muted)
+            }
+        }
+        .chartYAxis {
+            AxisMarks(position: .leading) { _ in
+                AxisGridLine().foregroundStyle(Tok.border)
+                AxisValueLabel().foregroundStyle(Tok.muted)
+            }
+        }
+        .frame(height: 240)
+        // One element for VoiceOver that reads the month shown and steps through the months (swipe up or down),
+        // as dragging does. It also covers the axis labels, which the audit flagged as text with no element
+        // (Xcode 27.2). The table below has every number too.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(filter.heading)
+        .accessibilityValue(readout(timeline, month: shown, ais: ais))
+        .accessibilityAdjustableAction { direction in
+            let months = timeline.months
+            guard !months.isEmpty else { return }
+            let index = months.firstIndex(of: shown) ?? months.count - 1
+            switch direction {
+            case .increment: selected = Self.plotDate(months[min(index + 1, months.count - 1)])
+            case .decrement: selected = Self.plotDate(months[max(index - 1, 0)])
+            @unknown default: break
+            }
+        }
+        .accessibilityIdentifier("timelineChart")
+    }
+
+    /// When each AI started learning about you, and started guessing, in words.
+    @ViewBuilder
+    private var startsCard: some View {
+        let milestones = model.vault.timelineMilestones()
+        if !milestones.isEmpty {
+            CardSection("When it started", icon: "flag") {
+                ForEach(milestones) { m in
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Circle().fill(Tok.ai(m.aiKey)).frame(width: 8, height: 8).accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(model.vault.label(for: m.aiKey)).font(Typo.bodyMedium).foregroundStyle(Tok.text)
+                            MetaText(Vault.milestoneText(m), color: Tok.text)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.vertical, 6)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("timelineStart")
+                }
+            }
+        }
     }
 
     /// The chart's key, drawn here and not by Swift Charts: its legend kept one text size whatever the setting (the

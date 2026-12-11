@@ -181,7 +181,7 @@ final class AccessibilityAuditTests: XCTestCase {
     func testTimeline() throws {
         let app = launch(["-RMCSample", "YES", "-RMCScreen", "timeline"])
         XCTAssertTrue(app.descendants(matching: .any)["timelineTitle"].waitForExistence(timeout: 10))
-        try audit(app, "timeline")
+        try audit(app, "timeline", scrolls: 3)
     }
 
     @MainActor

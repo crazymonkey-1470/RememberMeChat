@@ -124,6 +124,45 @@ public struct Month: Sendable, Hashable, Comparable {
     public static func < (a: Month, b: Month) -> Bool { (a.year, a.month) < (b.year, b.month) }
 }
 
+/// Which facts the timeline counts: everything, what you told the AI, or what it guessed.
+public enum TimelineFilter: String, CaseIterable, Sendable, Identifiable {
+    case all, told, guessed
+
+    public var id: String { rawValue }
+
+    /// "Everything", "You told it", "It guessed": the same words as the fact tags.
+    public var title: String {
+        switch self {
+        case .all: return "Everything"
+        case .told: return "You told it"
+        case .guessed: return "It guessed"
+        }
+    }
+
+    /// The chart's heading.
+    public var heading: String {
+        switch self {
+        case .all: return "Things each AI says it knew, by month"
+        case .told: return "Things you told each AI, by month"
+        case .guessed: return "Things each AI guessed about you, by month"
+        }
+    }
+}
+
+/// When an AI started learning about you, by its own dates: its first dated fact, its first dated guess, and the
+/// month it learned the most.
+public struct TimelineMilestone: Sendable, Equatable, Identifiable {
+    public var aiKey: String
+    public var firstLearned: Month?
+    public var firstGuess: Month?
+    public var busiestMonth: Month?
+    public var busiestCount: Int
+    /// Dated facts, and how many of them it guessed.
+    public var dated: Int
+    public var guessed: Int
+    public var id: String { aiKey }
+}
+
 /// How many facts each AI says it knew by each month, by its own estimates.
 public struct LearnedTimeline: Sendable, Equatable {
     public struct Point: Sendable, Equatable, Identifiable {
@@ -146,8 +185,15 @@ public struct LearnedTimeline: Sendable, Equatable {
 }
 
 extension Vault {
-    /// The timeline from the dates the AIs gave (`since`). Undated facts are counted apart, not placed.
-    public func learnedTimeline(now: Date) -> LearnedTimeline {
+    /// True when `aiKey` reported the fact only as a guess.
+    public func guessed(_ fact: Fact, by aiKey: String) -> Bool {
+        let mine = fact.sources.filter { $0.aiKey == aiKey }
+        return !mine.isEmpty && mine.allSatisfy { $0.basis == .inferred }
+    }
+
+    /// The timeline from the dates the AIs gave (`since`). Undated facts are counted apart, not placed. The months
+    /// run from the earliest date of any fact, whatever the filter, so switching filters keeps the same axis.
+    public func learnedTimeline(now: Date, filter: TimelineFilter = .all) -> LearnedTimeline {
         let visible = visibleFacts
         let current = Month(now)
         var earliest = current
@@ -158,8 +204,18 @@ extension Vault {
         while m <= current, months.count < 600 { months.append(m); m = m.next }
         var points: [LearnedTimeline.Point] = []
         var undated: [String: Int] = [:]
+        if filter != .all { dated = 0 }
         for ai in importedAIs {
-            let dates = visible.filter { $0.isReported(by: ai) }.map { $0.since(for: ai).map(Month.init) }
+            let mine = visible.filter { fact in
+                guard fact.isReported(by: ai) else { return false }
+                switch filter {
+                case .all: return true
+                case .told: return !guessed(fact, by: ai)
+                case .guessed: return guessed(fact, by: ai)
+                }
+            }
+            let dates = mine.map { $0.since(for: ai).map(Month.init) }
+            if filter != .all { dated += dates.compactMap { $0 }.count }
             undated[ai] = dates.filter { $0 == nil }.count
             let known = dates.compactMap { $0 }.sorted()
             guard !known.isEmpty else { continue }
@@ -170,6 +226,38 @@ extension Vault {
             }
         }
         return LearnedTimeline(months: months, points: points, undated: undated, dated: dated)
+    }
+
+    /// Each AI's start dates, in import order, for AIs that dated at least one fact.
+    public func timelineMilestones() -> [TimelineMilestone] {
+        let visible = visibleFacts
+        return importedAIs.compactMap { ai in
+            let mine = visible.filter { $0.isReported(by: ai) }
+            let dated = mine.compactMap { fact in fact.since(for: ai).map { (Month($0), guessed(fact, by: ai)) } }
+            guard !dated.isEmpty else { return nil }
+            var perMonth: [Month: Int] = [:]
+            for (month, _) in dated { perMonth[month, default: 0] += 1 }
+            let busiest = perMonth.max { a, b in a.value != b.value ? a.value < b.value : a.key > b.key }
+            let guesses = dated.filter(\.1).map(\.0)
+            return TimelineMilestone(aiKey: ai, firstLearned: dated.map(\.0).min(), firstGuess: guesses.min(),
+                                     busiestMonth: busiest?.key, busiestCount: busiest?.value ?? 0,
+                                     dated: dated.count, guessed: guesses.count)
+        }
+    }
+
+    /// "Started learning about you in Mar 2024. First guess about you: Jun 2024. Learned the most in Sep 2025 (12 things)."
+    public static func milestoneText(_ m: TimelineMilestone) -> String {
+        var parts: [String] = []
+        if let first = m.firstLearned { parts.append("Started learning about you in \(first.label).") }
+        if let guess = m.firstGuess {
+            parts.append("First guess about you: \(guess.label).")
+        } else {
+            parts.append("No dated guesses.")
+        }
+        if let busiest = m.busiestMonth, m.busiestCount > 1 {
+            parts.append("Learned the most in \(busiest.label) (\(Plural.things(m.busiestCount))).")
+        }
+        return parts.joined(separator: " ")
     }
 
     /// Facts on the map as of a month: those an AI says it learned by then. Undated facts only show at "now".
