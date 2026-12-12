@@ -181,13 +181,13 @@ figcaption { justify-content: center; gap: 1em; color: #b6c9d7; font: .76rem var
   .identity { width: min(100%,26rem); padding-bottom: 1.5rem; }
   .art { margin-inline: auto; }
   #tour { display: block; padding-top: 3rem; max-width: 32rem; }
-  .views { display: grid; grid-template-columns: repeat(3,1fr); gap: .25rem; align-items: stretch; }
-  .view { grid-row: 1; }
+  .views { display: grid; grid-template-columns: repeat(2,1fr); gap: .25rem; align-items: stretch; }
+  .view { grid-row: auto; }
   .view span { text-align: center; border: none; border-bottom: 2px solid var(--line); padding: .6rem .2rem;
     font-size: 0; height: 100%; display: grid; place-items: center; }
   .view input:checked + span { background: linear-gradient(0deg,#102729,transparent); }
   .view strong { font-size: .92rem; line-height: 1.28; }
-  .phone { position: static; grid-column: 1/-1; grid-row: 2; margin-block: 1.4rem; }
+  .phone { position: static; grid-column: 1/-1; grid-row: 3; margin-block: 1.4rem; }
   .phone img { max-width: 83%; }
   .steps { grid-template-columns: 1fr; gap: 1.4rem; }
   .home main .hud { margin-top: 2.5rem; }

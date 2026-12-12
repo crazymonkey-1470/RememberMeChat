@@ -37,6 +37,8 @@ RAIN_WORDS = ["home_city", "migraine", "rent", "salary", "therapy", "prescriptio
 SCREENS = [
     ("map", "Explore the map", "Pick a topic and see which assistants mentioned it.",
      "Sample map with 13 details from three assistants grouped around You"),
+    ("light", "Try light mode", "See the same details on a light background.",
+     "The sample map in light mode with the same 13 details"),
     ("compare", "Compare assistants", "Find out which details overlap and which appear in just one reply.",
      "Comparison of seven details from ChatGPT, six from Claude and five from Gemini"),
     ("timeline", "Go back in time", "Follow changes over time when an assistant supplies dates.",
