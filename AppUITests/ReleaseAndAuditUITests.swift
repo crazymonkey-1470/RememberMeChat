@@ -105,36 +105,57 @@ class AccessibilityAuditTests: XCTestCase {
             // (CI run 47810496370 flagged "Share my results" and "Close" on the results card that way).
             if pass > 0 { scrollDown(app) } else { Thread.sleep(forTimeInterval: 1) }
             let clear = clearArea(app, tabScreen: tabScreen, scrolled: pass > 0)
-            let checks: XCUIAccessibilityAuditType = pass == 0 ? .all : XCUIAccessibilityAuditType.all.subtracting(Self.pixelChecks)
+            // The image checks get an audit of their own on the first pass, so each audit has the whole time allowed.
+            let layoutChecks = XCUIAccessibilityAuditType.all.subtracting(Self.pixelChecks)
+            let audits: [XCUIAccessibilityAuditType] = pass == 0 ? [Self.pixelChecks, layoutChecks] : [layoutChecks]
             var pictured = false
-            let started = Date()
-            // How long each audit takes is printed, so a slow screen shows before it runs out of time.
-            defer { print("AUDIT-TIME \(screen) pass \(pass): \(String(format: "%.1f", Date().timeIntervalSince(started))) s") }
-            try app.performAccessibilityAudit(for: checks) { issue in
-                if self.ignored(issue) { return true }
-                var element = "no element"
-                if let e = issue.element, e.exists {
-                    if !e.frame.isEmpty, !clear.contains(e.frame), !self.isFixedBar(e, app) { return true }
-                    element = "type \(e.elementType.rawValue), id '\(e.identifier)', \(e.frame.integral), label '\(e.label)'"
-                } else if !pictured {
-                    // An issue with no element (such as text with no accessibility element) can't be pointed at,
-                    // so keep a picture of the screen as the audit saw it, in the test results.
-                    let shot = XCTAttachment(screenshot: app.screenshot())
-                    shot.name = "\(screen) pass \(pass): \(Self.name(issue.auditType))"
-                    shot.lifetime = .keepAlways
-                    self.add(shot)
-                    pictured = true
+            for checks in audits {
+                try run(app, checks, label: "\(screen) pass \(pass)\(checks == Self.pixelChecks ? " (image checks)" : "")") { issue in
+                    if self.ignored(issue) { return true }
+                    var element = "no element"
+                    if let e = issue.element, e.exists {
+                        if !e.frame.isEmpty, !clear.contains(e.frame), !self.isFixedBar(e, app) { return true }
+                        element = "type \(e.elementType.rawValue), id '\(e.identifier)', \(e.frame.integral), label '\(e.label)'"
+                    } else if !pictured {
+                        // An issue with no element (such as text with no accessibility element) can't be pointed at,
+                        // so keep a picture of the screen as the audit saw it, in the test results.
+                        let shot = XCTAttachment(screenshot: app.screenshot())
+                        shot.name = "\(screen) pass \(pass): \(Self.name(issue.auditType))"
+                        shot.lifetime = .keepAlways
+                        self.add(shot)
+                        pictured = true
+                    }
+                    let line = "\(Self.name(issue.auditType)): \(issue.compactDescription) [\(element)]"
+                    if !found.contains(line) {
+                        found.append(line)
+                        print("AUDIT-DETAIL \(screen) pass \(pass): \(issue.detailedDescription)")
+                    }
+                    return true
                 }
-                let line = "\(Self.name(issue.auditType)): \(issue.compactDescription) [\(element)]"
-                if !found.contains(line) {
-                    found.append(line)
-                    print("AUDIT-DETAIL \(screen) pass \(pass): \(issue.detailedDescription)")
-                }
-                return true
             }
         }
         for line in found { print("AUDIT \(screen): \(line)") }
         XCTAssertTrue(found.isEmpty, "\(screen): \(found.count) accessibility issue(s):\n" + found.joined(separator: "\n"))
+    }
+
+    /// Runs one audit and prints how long it took. An audit that runs out of time is run once more, and the retry is
+    /// printed (`AUDIT-RETRY`, listed in CI's report), so it's never silent; a second timeout fails the test. CI run
+    /// 48884528439 timed out on the dark map while every query to the app took about 3 s instead of 0.07 s, though the
+    /// same audit took 4.3 to 7.1 s on the Mac (DECISIONS, Dec 12).
+    @MainActor
+    private func run(_ app: XCUIApplication, _ checks: XCUIAccessibilityAuditType, label: String,
+                     _ handler: @escaping (XCUIAccessibilityAuditIssue) throws -> Bool) throws {
+        for attempt in 1...2 {
+            let started = Date()
+            let seconds = { String(format: "%.1f", Date().timeIntervalSince(started)) }
+            do {
+                try app.performAccessibilityAudit(for: checks, handler)
+                print("AUDIT-TIME \(label): \(seconds()) s\(attempt > 1 ? " (second try)" : "")")
+                return
+            } catch let error as NSError where error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56 && attempt == 1 {
+                print("AUDIT-RETRY \(label): ran out of time after \(seconds()) s, running it once more")
+            }
+        }
     }
 
     static func name(_ type: XCUIAccessibilityAuditType) -> String {
