@@ -289,3 +289,35 @@ The home page screenshots in `site/assets/screens/` are copied from `docs/app-st
     - In light mode, 15 pass and the large-text grade card check is skipped, as intended. Your data failed once in the full run, with 12 "font sizes partially unsupported" findings after scrolling. None was about color. It then passed 3 times in a row on its own, and it passed in the first full light run. Watch it on CI. If it fails again, look at that sheet's scrolled rows when the audit changes the text size.
     - Light screenshots of the map, Grade, Profile, Add an AI, Your data and the first screen look right. The results card stays dark in light mode.
     - 253 core tests pass on Linux.
+- 2026-12-12 00:51 (Andrew, with Codex's build-4 review): **Build 4 for internal TestFlight.** The build number is 4. Andrew uploads it; nothing goes to App Review.
+  - **Clear sample reads your saved map first.** Light mode (c55905b) made Clear sample load the saved map with `try?` and save straight away, so a map that couldn't be read was replaced by an empty one at once (Codex). Now the saved map is read before anything is deleted or switched.
+    - No saved map: an empty map, as before.
+    - Can't be read: both files stay, the sample stays open, and the sample bar says "Your saved map couldn't be opened, so the sample stays for now. Nothing was deleted." (Andrew approved the wording.) Add an AI stops there too: it clears the sample before reading a reply, and doesn't read it.
+    - The sample can't be deleted: nothing switches, and the sample bar says so.
+    - Tests: four app tests on real temporary files, and a smoke test through Add an AI with `-RMCUnreadableMap` (debug builds only, like the other launch options).
+  - **Contrast tests check Dark and Light on purpose.** CI run 48884528439 failed `ContrastTests`: the colors resolved in the simulator's own mode (light on CI) and were compared with dark numbers. Each color is now resolved in each mode with a trait collection, with light references added. The minimum checks run in both modes and also cover AI dots on the ground and muted text on a disabled button.
+  - **The dark map audit timeout in the same run.** It wasn't the map's layout, which was the first guess.
+    - In CI's log, every query to the app during that one test took about 3 s (median 2.9 s, against 0.07 s in every other audit, the other dark ones included).
+    - The light map audit, 11 minutes later in the same run, was normal.
+    - On the Mac (Xcode 27.2; CI has Xcode 26.6), the map audit's first pass took 4.3 to 7.1 s with the simulator in Light or Dark, and the 17 dark audits passed.
+    - The layout for the sample's 13 facts takes 0.25 ms in a debug build (0.01 ms optimized; measured on Linux), so it wasn't cached: there was nothing to fix there.
+    - What changed: the two image checks (contrast and element detection) now run as an audit of their own on the first pass, so each audit has the whole time allowed. An audit that runs out of time is run once more and printed as `AUDIT-RETRY`; a second timeout fails. CI's report lists every retry and any audit over 20 s, so a retry is never silent. No check was removed.
+  - **Codex's build-3 fixes, ported onto the new map and light mode.** Codex's patch (Dec 11) was what Andrew tested as build 3 but was never pushed.
+    - Routes from the vendors' association files: ChatGPT `/?q=` then `/#native`; Claude `/new` then `claude://`; Gemini `/chat` (website `/app`); Grok `/?q=`; Copilot its website. No unverified schemes. Copilot's link no longer claims to fill the prompt.
+    - A second tap while the first open is still being handed to the system does nothing. The opener can be swapped in tests, so the guard and the order are tested.
+    - The help under Open says where it really goes, on Add an AI and the settings check. Gemini's adds: "Gemini opens without the prompt, so tap the message box, tap Paste, and send." (Andrew: "there is no prompt ready to press enter.")
+    - Profile facts that are open are 44 points tall, and Open all on Profile and Sensitive things goes by the set of topics, not their count.
+    - The map: past about 150 AIs on one fact the dot radius went below zero. The gap now shrinks with the ring, at every cluster size. Guess rings are drawn inside the dot. An AI listed twice on one fact counts once. Codex's tests were rewritten for the new layout; both new map tests fail on the old code.
+    - Prompt wording is unchanged.
+  - **Muse in Instagram** (Andrew: "Lets leave Meta, but lets focus on Meta in Instagram the most"). Muse's button on Add an AI is "Open Instagram": it copies the prompt and opens Instagram's messages (`www.instagram.com/direct/inbox/`, which Instagram's app claims). No link starts a chat with Muse or fills the prompt, so the help says: "Start a chat with Muse in your messages, paste the prompt, and send."
+    - The tip says where: the US, Canada, Mexico, Japan and Singapore (TechCrunch, Nov 24). Elsewhere, the Muse app. Muse reached the EU on Dec 7 in its app and WhatsApp; no source has it in Instagram's messages there yet.
+    - Muse's privacy caveat said it was "a separate app" from Meta AI in Instagram. It now says chats with Muse in Instagram show in the Muse app as side chats (TechCrunch), and Meta AI stays separate (Engadget). Both are in its sources.
+    - The settings check and the forget steps still open Muse's App Store page, because Muse's settings are in its app. Their help now says so ("Opens Muse in the App Store. Tap Open there if it's on this iPhone.").
+    - The label and key stay "Muse".
+  - **Checked** on `2e757e5`'s code. The Mac's working files matched it exactly. Simulator: iPhone 18 Pro, Xcode 27.2, set to Light as on CI; the unit tests also ran with it set to Dark.
+    - 257 core tests pass on Linux.
+    - 45 app unit tests pass, including the four Clear sample tests, the contrast tests (also with the simulator in Light), the help texts and the double-tap guard.
+    - 21 smoke tests pass, including Clear sample with an unreadable map, the Profile and Sensitive disclosures, and the Add note and help for ChatGPT, Gemini and Muse.
+    - 34 accessibility audits: 33 pass and the light large-text grade card check is skipped, as intended. No audit needed a retry. The slowest single audit took 4.8 s; the map's took 2.2 to 3.1 s.
+    - The Release build for iPhone succeeds, all 41 binary checks pass, and the Release behaviour test passes. The app and share extension are version 1.0, build 4.
+    - The privacy, TestFlight preflight, site, source-check, build-pick and App Store metadata checks pass.
