@@ -1,0 +1,708 @@
+Building for debugging...
+[0/11] /Users/runner/work/RememberMeChat/RememberMeChat/Packages/RMCCore/.build/arm64-apple-macosx/debug/RMCCorePackageTests.derived/runner.swift
+[0/11] Write sources
+[4/11] Copying prompts
+[4/11] Copying sample
+[6/11] Copying data
+[7/11] Copying Fixtures
+[8/11] Write swift-version-7974D3F7F03D5E95.txt
+[10/31] Emitting module RMCCore
+[11/40] Compiling RMCCore Models.swift
+[12/40] Compiling RMCCore Normalize.swift
+[13/40] Compiling RMCCore Nudges.swift
+[14/40] Compiling RMCCore Parse.swift
+[15/40] Compiling RMCCore PendingShare.swift
+[16/40] Compiling RMCCore Profile.swift
+[17/40] Compiling RMCCore Prompts.swift
+[18/40] Compiling RMCCore RMCCore.swift
+[19/40] Compiling RMCCore Requests.swift
+[20/40] Compiling RMCCore Backup.swift
+[21/40] Compiling RMCCore Changes.swift
+[22/40] Compiling RMCCore Cleanup.swift
+[23/40] Compiling RMCCore FactMatch.swift
+[24/40] Compiling RMCCore Freshness.swift
+[25/40] Compiling RMCCore Guesses.swift
+[26/40] Compiling RMCCore Insights.swift
+[27/40] Compiling RMCCore MapGeometry.swift
+[28/40] Compiling RMCCore Mapping.swift
+[29/40] Compiling RMCCore Merge.swift
+[30/40] Compiling RMCCore Results.swift
+[31/40] Compiling RMCCore ResultsCard.swift
+[32/40] Compiling RMCCore Score.swift
+[33/40] Compiling RMCCore Sensitive.swift
+[34/40] Compiling RMCCore ServiceRegistry.swift
+[35/40] Compiling RMCCore SettingsPaste.swift
+[36/40] Compiling RMCCore TransparencyReport.swift
+[37/40] Compiling RMCCore Vault.swift
+[38/40] Compiling RMCCore resource_bundle_accessor.swift
+[39/57] Compiling RMCCoreTests MergeTests.swift
+[40/57] Compiling RMCCoreTests ParseTests.swift
+[41/57] Compiling RMCCoreTests PendingShareTests.swift
+[42/57] Compiling RMCCoreTests PromptLinkTests.swift
+[43/57] Compiling RMCCoreTests PromptPerAITests.swift
+[44/57] Compiling RMCCoreTests PromptV2Tests.swift
+[45/57] Compiling RMCCoreTests RealWorldTests.swift
+[46/57] Compiling RMCCoreTests RequestsTests.swift
+[47/57] Emitting module RMCCoreTests
+[48/57] Compiling RMCCoreTests AuditFixTests.swift
+[49/57] Compiling RMCCoreTests DataAndGeometryTests.swift
+[50/57] Compiling RMCCoreTests DeadlineTimeZoneTests.swift
+[51/57] Compiling RMCCoreTests GuessesAndChangesTests.swift
+[52/57] Compiling RMCCoreTests Helpers.swift
+[53/57] Compiling RMCCoreTests HostileInputTests.swift
+[54/57] Compiling RMCCoreTests InsightsTests.swift
+[55/57] Compiling RMCCoreTests MapFairnessTests.swift
+[56/65] Compiling RMCCoreTests SavedFileCompatibilityTests.swift
+[57/65] Compiling RMCCoreTests ScoreTests.swift
+[58/65] Compiling RMCCoreTests SinceTests.swift
+[59/65] Compiling RMCCoreTests Stage1Tests.swift
+[60/65] Compiling RMCCoreTests TimelineTests.swift
+[61/65] Compiling RMCCoreTests TrustTests.swift
+[62/65] Compiling RMCCoreTests VaultTests.swift
+[63/65] Compiling RMCCoreTests resource_bundle_accessor.swift
+[64/67] Compiling RMCCorePackageTests runner.swift
+[65/67] Emitting module RMCCorePackageTests
+[65/67] Write Objects.LinkFileList
+[66/67] Linking RMCCorePackageTests
+Build complete! (30.54s)
+Test Suite 'All tests' started at 2026-12-12 06:17:26.385.
+Test Suite 'RMCCorePackageTests.xctest' started at 2026-12-12 06:17:26.387.
+Test Suite 'AppealComplaintTests' started at 2026-12-12 06:17:26.387.
+Test Case '-[RMCCoreTests.AppealComplaintTests testAppealAvailability]' started.
+Test Case '-[RMCCoreTests.AppealComplaintTests testAppealAvailability]' passed (0.027 seconds).
+Test Case '-[RMCCoreTests.AppealComplaintTests testAppealPartlyAndOverdue]' started.
+Test Case '-[RMCCoreTests.AppealComplaintTests testAppealPartlyAndOverdue]' passed (0.008 seconds).
+Test Case '-[RMCCoreTests.AppealComplaintTests testAppealRefused]' started.
+Test Case '-[RMCCoreTests.AppealComplaintTests testAppealRefused]' passed (0.003 seconds).
+Test Case '-[RMCCoreTests.AppealComplaintTests testComplaintSummary]' started.
+Test Case '-[RMCCoreTests.AppealComplaintTests testComplaintSummary]' passed (0.005 seconds).
+Test Case '-[RMCCoreTests.AppealComplaintTests testKindsText]' started.
+Test Case '-[RMCCoreTests.AppealComplaintTests testKindsText]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.AppealComplaintTests testReceipt]' started.
+Test Case '-[RMCCoreTests.AppealComplaintTests testReceipt]' passed (0.005 seconds).
+Test Case '-[RMCCoreTests.AppealComplaintTests testStatus]' started.
+Test Case '-[RMCCoreTests.AppealComplaintTests testStatus]' passed (0.003 seconds).
+Test Suite 'AppealComplaintTests' passed at 2026-12-12 06:17:26.441.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.052 (0.053) seconds
+Test Suite 'AuditFixTests' started at 2026-12-12 06:17:26.441.
+Test Case '-[RMCCoreTests.AuditFixTests testACappedReplyGoesBesideTheOlderReplyAndForgetsNothing]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testACappedReplyGoesBesideTheOlderReplyAndForgetsNothing]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testADamagedPasteNamingTwoAIsIsRefused]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testADamagedPasteNamingTwoAIsIsRefused]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testADamagedReplyGoesBesideTheOlderReply]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testADamagedReplyGoesBesideTheOlderReply]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testAFactFiledUnderAnotherIdIsRefused]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testAFactFiledUnderAnotherIdIsRefused]' passed (0.008 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testAFactWhoseIdDoesntMatchItsKeyIsRefused]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testAFactWhoseIdDoesntMatchItsKeyIsRefused]' passed (0.007 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testALaterEditEndsTheChanceToUndoAMerge]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testALaterEditEndsTheChanceToUndoAMerge]' passed (0.005 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testALowInsertionCounterIsRepaired]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testALowInsertionCounterIsRepaired]' passed (0.007 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testAnUntickedOrRewordedFactIsntCalledDropped]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testAnUntickedOrRewordedFactIsntCalledDropped]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testAPlainListGoesBesideTheOlderReplyAndForgetsNothing]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testAPlainListGoesBesideTheOlderReplyAndForgetsNothing]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testARequestQuotesTheAIsWordingNotAnEdit]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testARequestQuotesTheAIsWordingNotAnEdit]' passed (0.003 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testARewordedFactIsStillReported]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testARewordedFactIsStillReported]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testASoundBackupStillRestores]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testASoundBackupStillRestores]' passed (0.007 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testAWholeReplyWithoutTheFactStillShowsItGone]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testAWholeReplyWithoutTheFactStillShowsItGone]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testDeleteTakesTheTextOutOfTheFileAndBackups]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testDeleteTakesTheTextOutOfTheFileAndBackups]' passed (0.004 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testFactsAnOlderVersionHidWhenDeletedArePurged]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testFactsAnOlderVersionHidWhenDeletedArePurged]' passed (0.003 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testTheTidyUpPromptLeavesOutSensitiveFacts]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testTheTidyUpPromptLeavesOutSensitiveFacts]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testTwoFactsWithOneKeyAreRefused]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testTwoFactsWithOneKeyAreRefused]' passed (0.007 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testTwoImportsWithOneIdAreRefused]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testTwoImportsWithOneIdAreRefused]' passed (0.007 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testTwoPartsFromTheSameAIStillJoin]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testTwoPartsFromTheSameAIStillJoin]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testTwoRepliesFromDifferentAIsAreRefused]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testTwoRepliesFromDifferentAIsAreRefused]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.AuditFixTests testUndoTakesAwayTheGradeAMergeCopied]' started.
+Test Case '-[RMCCoreTests.AuditFixTests testUndoTakesAwayTheGradeAMergeCopied]' passed (0.005 seconds).
+Test Suite 'AuditFixTests' passed at 2026-12-12 06:17:26.515.
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.072 (0.075) seconds
+Test Suite 'BackupTests' started at 2026-12-12 06:17:26.515.
+Test Case '-[RMCCoreTests.BackupTests testRejects]' started.
+Test Case '-[RMCCoreTests.BackupTests testRejects]' passed (0.013 seconds).
+Test Case '-[RMCCoreTests.BackupTests testRoundTrip]' started.
+Test Case '-[RMCCoreTests.BackupTests testRoundTrip]' passed (0.008 seconds).
+Test Suite 'BackupTests' passed at 2026-12-12 06:17:26.537.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.021 (0.021) seconds
+Test Suite 'CleanupTests' started at 2026-12-12 06:17:26.537.
+Test Case '-[RMCCoreTests.CleanupTests testAllSecretsIsZeroFacts]' started.
+Test Case '-[RMCCoreTests.CleanupTests testAllSecretsIsZeroFacts]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.CleanupTests testCap]' started.
+Test Case '-[RMCCoreTests.CleanupTests testCap]' passed (0.067 seconds).
+Test Case '-[RMCCoreTests.CleanupTests testCoercions]' started.
+Test Case '-[RMCCoreTests.CleanupTests testCoercions]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.CleanupTests testCompleteAndVersion]' started.
+Test Case '-[RMCCoreTests.CleanupTests testCompleteAndVersion]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.CleanupTests testLengthCut]' started.
+Test Case '-[RMCCoreTests.CleanupTests testLengthCut]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.CleanupTests testMemoryAccessFiltering]' started.
+Test Case '-[RMCCoreTests.CleanupTests testMemoryAccessFiltering]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.CleanupTests testSecretFilter]' started.
+Test Case '-[RMCCoreTests.CleanupTests testSecretFilter]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.CleanupTests testUserPrefixes]' started.
+Test Case '-[RMCCoreTests.CleanupTests testUserPrefixes]' passed (0.000 seconds).
+Test Suite 'CleanupTests' passed at 2026-12-12 06:17:26.607.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.069 (0.070) seconds
+Test Suite 'DataFileTests' started at 2026-12-12 06:17:26.607.
+Test Case '-[RMCCoreTests.DataFileTests testJurisdictionsFile]' started.
+Test Case '-[RMCCoreTests.DataFileTests testJurisdictionsFile]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.DataFileTests testServicesFile]' started.
+Test Case '-[RMCCoreTests.DataFileTests testServicesFile]' passed (0.003 seconds).
+Test Suite 'DataFileTests' passed at 2026-12-12 06:17:26.611.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'DeadlineTests' started at 2026-12-12 06:17:26.611.
+Test Case '-[RMCCoreTests.DeadlineTests testStateNotYetInEffect]' started.
+Test Case '-[RMCCoreTests.DeadlineTests testStateNotYetInEffect]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.DeadlineTests testVectors]' started.
+Test Case '-[RMCCoreTests.DeadlineTests testVectors]' passed (0.000 seconds).
+Test Suite 'DeadlineTests' passed at 2026-12-12 06:17:26.611.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'DeadlineTimeZoneTests' started at 2026-12-12 06:17:26.611.
+Test Case '-[RMCCoreTests.DeadlineTimeZoneTests testDateTextIgnoresRegionAndCalendarSettings]' started.
+Test Case '-[RMCCoreTests.DeadlineTimeZoneTests testDateTextIgnoresRegionAndCalendarSettings]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.DeadlineTimeZoneTests testDaysDeadlineAcrossFallBack]' started.
+Test Case '-[RMCCoreTests.DeadlineTimeZoneTests testDaysDeadlineAcrossFallBack]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.DeadlineTimeZoneTests testDaysDeadlineAcrossSpringForward]' started.
+Test Case '-[RMCCoreTests.DeadlineTimeZoneTests testDaysDeadlineAcrossSpringForward]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.DeadlineTimeZoneTests testMonthDeadlineAcrossUKClockChange]' started.
+Test Case '-[RMCCoreTests.DeadlineTimeZoneTests testMonthDeadlineAcrossUKClockChange]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.DeadlineTimeZoneTests testOverdueTurnsOnTheDayAfterTheDueDateInTheLocalZone]' started.
+Test Case '-[RMCCoreTests.DeadlineTimeZoneTests testOverdueTurnsOnTheDayAfterTheDueDateInTheLocalZone]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.DeadlineTimeZoneTests testTravellingDoesntCrashOrGoNegative]' started.
+Test Case '-[RMCCoreTests.DeadlineTimeZoneTests testTravellingDoesntCrashOrGoNegative]' passed (0.000 seconds).
+Test Suite 'DeadlineTimeZoneTests' passed at 2026-12-12 06:17:26.615.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'ForgetTests' started at 2026-12-12 06:17:26.615.
+Test Case '-[RMCCoreTests.ForgetTests testChecklistTicksPersist]' started.
+Test Case '-[RMCCoreTests.ForgetTests testChecklistTicksPersist]' passed (0.006 seconds).
+Test Case '-[RMCCoreTests.ForgetTests testForgetPrompt]' started.
+Test Case '-[RMCCoreTests.ForgetTests testForgetPrompt]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.ForgetTests testIncompleteImportNeverChangesStatus]' started.
+Test Case '-[RMCCoreTests.ForgetTests testIncompleteImportNeverChangesStatus]' passed (0.004 seconds).
+Test Case '-[RMCCoreTests.ForgetTests testNotReportedAfterForgetAndRemoved]' started.
+Test Case '-[RMCCoreTests.ForgetTests testNotReportedAfterForgetAndRemoved]' passed (0.004 seconds).
+Test Case '-[RMCCoreTests.ForgetTests testStillReportedTriggersNudge]' started.
+Test Case '-[RMCCoreTests.ForgetTests testStillReportedTriggersNudge]' passed (0.004 seconds).
+Test Suite 'ForgetTests' passed at 2026-12-12 06:17:26.634.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.019 (0.019) seconds
+Test Suite 'GeometryTests' started at 2026-12-12 06:17:26.634.
+Test Case '-[RMCCoreTests.GeometryTests testDecoration]' started.
+Test Case '-[RMCCoreTests.GeometryTests testDecoration]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.GeometryTests testDotClusters]' started.
+Test Case '-[RMCCoreTests.GeometryTests testDotClusters]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.GeometryTests testEightCategoriesBySixteenFactsStayInside]' started.
+Test Case '-[RMCCoreTests.GeometryTests testEightCategoriesBySixteenFactsStayInside]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.GeometryTests testFactPlacement]' started.
+Test Case '-[RMCCoreTests.GeometryTests testFactPlacement]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.GeometryTests testSampleClustersStayOffPills]' started.
+Test Case '-[RMCCoreTests.GeometryTests testSampleClustersStayOffPills]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.GeometryTests testSampleHasNoOverlaps]' started.
+Test Case '-[RMCCoreTests.GeometryTests testSampleHasNoOverlaps]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.GeometryTests testSixAngles]' started.
+Test Case '-[RMCCoreTests.GeometryTests testSixAngles]' passed (0.000 seconds).
+Test Suite 'GeometryTests' passed at 2026-12-12 06:17:26.638.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'GuessesAndChangesTests' started at 2026-12-12 06:17:26.638.
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testAFreshReplyRecordsWhatChanged]' started.
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testAFreshReplyRecordsWhatChanged]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testAnUnfinishedReplyRecordsNothingYet]' started.
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testAnUnfinishedReplyRecordsNothingYet]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testChangeLines]' started.
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testChangeLines]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testGetMoreAsksAgainTopicByTopicWithAHint]' started.
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testGetMoreAsksAgainTopicByTopicWithAHint]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testGuessScoresAndHeadlines]' started.
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testGuessScoresAndHeadlines]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testOldAndOneOffFactsAreListedApart]' started.
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testOldAndOneOffFactsAreListedApart]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testOlderVaultsAndSettingsStillOpen]' started.
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testOlderVaultsAndSettingsStillOpen]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testOneAISayingOftenKeepsAFactCurrent]' started.
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testOneAISayingOftenKeepsAFactCurrent]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testTheCardCountsWrongGuessesApartFromOtherWrongFacts]' started.
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testTheCardCountsWrongGuessesApartFromOtherWrongFacts]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testTheLightOrDarkChoiceIsSavedAndOlderFilesFollowTheIPhone]' started.
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testTheLightOrDarkChoiceIsSavedAndOlderFilesFollowTheIPhone]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testThePercentNeedsThreeGradedGuesses]' started.
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testThePercentNeedsThreeGradedGuesses]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testTheSwipeDeckHoldsOnlyGuesses]' started.
+Test Case '-[RMCCoreTests.GuessesAndChangesTests testTheSwipeDeckHoldsOnlyGuesses]' passed (0.001 seconds).
+Test Suite 'GuessesAndChangesTests' passed at 2026-12-12 06:17:26.651.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.011 (0.013) seconds
+Test Suite 'HostileInputTests' started at 2026-12-12 06:17:26.651.
+Test Case '-[RMCCoreTests.HostileInputTests testBinaryBytesDontCrash]' started.
+Test Case '-[RMCCoreTests.HostileInputTests testBinaryBytesDontCrash]' passed (2.260 seconds).
+Test Case '-[RMCCoreTests.HostileInputTests testCombiningMarksAndEmojiFloodsDontCrash]' started.
+Test Case '-[RMCCoreTests.HostileInputTests testCombiningMarksAndEmojiFloodsDontCrash]' passed (0.077 seconds).
+Test Case '-[RMCCoreTests.HostileInputTests testDeepNestingDoesntCrash]' started.
+Test Case '-[RMCCoreTests.HostileInputTests testDeepNestingDoesntCrash]' passed (5.997 seconds).
+Test Case '-[RMCCoreTests.HostileInputTests testHugeSingleLineAndCutOffs]' started.
+Test Case '-[RMCCoreTests.HostileInputTests testHugeSingleLineAndCutOffs]' passed (15.243 seconds).
+Test Case '-[RMCCoreTests.HostileInputTests testNonLatinFactsSurvive]' started.
+Test Case '-[RMCCoreTests.HostileInputTests testNonLatinFactsSurvive]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.HostileInputTests testRightToLeftAndBidiControlsDontCrash]' started.
+Test Case '-[RMCCoreTests.HostileInputTests testRightToLeftAndBidiControlsDontCrash]' passed (0.026 seconds).
+Test Suite 'HostileInputTests' passed at 2026-12-12 06:17:50.258.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 23.606 (23.607) seconds
+Test Suite 'InsightsTests' started at 2026-12-12 06:17:50.258.
+Test Case '-[RMCCoreTests.InsightsTests testCheckupIsAMonthAfterTheLatestReply]' started.
+Test Case '-[RMCCoreTests.InsightsTests testCheckupIsAMonthAfterTheLatestReply]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.InsightsTests testComparison]' started.
+Test Case '-[RMCCoreTests.InsightsTests testComparison]' passed (0.003 seconds).
+Test Case '-[RMCCoreTests.InsightsTests testMonths]' started.
+Test Case '-[RMCCoreTests.InsightsTests testMonths]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.InsightsTests testSearchIgnoresCaseAndAccentsAndNeedsEveryWord]' started.
+Test Case '-[RMCCoreTests.InsightsTests testSearchIgnoresCaseAndAccentsAndNeedsEveryWord]' passed (0.003 seconds).
+Test Case '-[RMCCoreTests.InsightsTests testSearchTextMatchesEveryWordIgnoringCaseAndAccents]' started.
+Test Case '-[RMCCoreTests.InsightsTests testSearchTextMatchesEveryWordIgnoringCaseAndAccents]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.InsightsTests testSensitiveCategoriesCountWithoutAWord]' started.
+Test Case '-[RMCCoreTests.InsightsTests testSensitiveCategoriesCountWithoutAWord]' passed (0.003 seconds).
+Test Case '-[RMCCoreTests.InsightsTests testSensitiveGroupsPutEachFactOnce]' started.
+Test Case '-[RMCCoreTests.InsightsTests testSensitiveGroupsPutEachFactOnce]' passed (0.007 seconds).
+Test Case '-[RMCCoreTests.InsightsTests testSensitiveKindsFromWords]' started.
+Test Case '-[RMCCoreTests.InsightsTests testSensitiveKindsFromWords]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.InsightsTests testSensitiveWordsDontCatchLookalikes]' started.
+Test Case '-[RMCCoreTests.InsightsTests testSensitiveWordsDontCatchLookalikes]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.InsightsTests testTheMapAsOfAMonth]' started.
+Test Case '-[RMCCoreTests.InsightsTests testTheMapAsOfAMonth]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.InsightsTests testTheTimelineCountsWhatEachAISaysItKnewByEachMonth]' started.
+Test Case '-[RMCCoreTests.InsightsTests testTheTimelineCountsWhatEachAISaysItKnewByEachMonth]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.InsightsTests testTidyIsSuggestedWhenSeveralAIsShareAlmostNothing]' started.
+Test Case '-[RMCCoreTests.InsightsTests testTidyIsSuggestedWhenSeveralAIsShareAlmostNothing]' passed (0.016 seconds).
+Test Suite 'InsightsTests' passed at 2026-12-12 06:17:50.305.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.043 (0.047) seconds
+Test Suite 'LetterTests' started at 2026-12-12 06:17:50.305.
+Test Case '-[RMCCoreTests.LetterTests testArticlesForGDPR]' started.
+Test Case '-[RMCCoreTests.LetterTests testArticlesForGDPR]' passed (0.012 seconds).
+Test Case '-[RMCCoreTests.LetterTests testChannels]' started.
+Test Case '-[RMCCoreTests.LetterTests testChannels]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.LetterTests testDeletingOneFactAsksOnlyForThatFact]' started.
+Test Case '-[RMCCoreTests.LetterTests testDeletingOneFactAsksOnlyForThatFact]' passed (0.011 seconds).
+Test Case '-[RMCCoreTests.LetterTests testEveryJurisdiction]' started.
+Test Case '-[RMCCoreTests.LetterTests testEveryJurisdiction]' passed (0.129 seconds).
+Test Case '-[RMCCoreTests.LetterTests testMailtoEncoding]' started.
+Test Case '-[RMCCoreTests.LetterTests testMailtoEncoding]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.LetterTests testNewJerseyLetter]' started.
+Test Case '-[RMCCoreTests.LetterTests testNewJerseyLetter]' passed (0.004 seconds).
+Test Case '-[RMCCoreTests.LetterTests testOnlyThisAIsFacts]' started.
+Test Case '-[RMCCoreTests.LetterTests testOnlyThisAIsFacts]' passed (0.007 seconds).
+Test Case '-[RMCCoreTests.LetterTests testPlaceholdersWhenDetailsMissing]' started.
+Test Case '-[RMCCoreTests.LetterTests testPlaceholdersWhenDetailsMissing]' passed (0.004 seconds).
+Test Case '-[RMCCoreTests.LetterTests testSubjects]' started.
+Test Case '-[RMCCoreTests.LetterTests testSubjects]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.LetterTests testSuppressNeedsFacts]' started.
+Test Case '-[RMCCoreTests.LetterTests testSuppressNeedsFacts]' passed (0.013 seconds).
+Test Case '-[RMCCoreTests.LetterTests testWithFactsAndAllKinds]' started.
+Test Case '-[RMCCoreTests.LetterTests testWithFactsAndAllKinds]' passed (0.005 seconds).
+Test Suite 'LetterTests' passed at 2026-12-12 06:17:50.493.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.186 (0.188) seconds
+Test Suite 'MapFairnessTests' started at 2026-12-12 06:17:50.493.
+Test Case '-[RMCCoreTests.MapFairnessTests testATopicThatFitsDrawsEverything]' started.
+Test Case '-[RMCCoreTests.MapFairnessTests testATopicThatFitsDrawsEverything]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.MapFairnessTests testCrowdedClustersKeepPositiveDotsInsideTheirBox]' started.
+Test Case '-[RMCCoreTests.MapFairnessTests testCrowdedClustersKeepPositiveDotsInsideTheirBox]' passed (0.003 seconds).
+Test Case '-[RMCCoreTests.MapFairnessTests testDotsNeverOverlap]' started.
+Test Case '-[RMCCoreTests.MapFairnessTests testDotsNeverOverlap]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.MapFairnessTests testEveryAIThatKnowsSomethingInATopicShows]' started.
+Test Case '-[RMCCoreTests.MapFairnessTests testEveryAIThatKnowsSomethingInATopicShows]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.MapFairnessTests testFactsWithNoAICountAsOther]' started.
+Test Case '-[RMCCoreTests.MapFairnessTests testFactsWithNoAICountAsOther]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.MapFairnessTests testPickedFactsKeepTheirOrder]' started.
+Test Case '-[RMCCoreTests.MapFairnessTests testPickedFactsKeepTheirOrder]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.MapFairnessTests testSamplingCountsAParticularAIOncePerFact]' started.
+Test Case '-[RMCCoreTests.MapFairnessTests testSamplingCountsAParticularAIOncePerFact]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.MapFairnessTests testSharesFollowWhatEachAIKnows]' started.
+Test Case '-[RMCCoreTests.MapFairnessTests testSharesFollowWhatEachAIKnows]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.MapFairnessTests testTheAIAddedFirstNoLongerFillsATopic]' started.
+Test Case '-[RMCCoreTests.MapFairnessTests testTheAIAddedFirstNoLongerFillsATopic]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.MapFairnessTests testTheProfileListsEveryTopic]' started.
+Test Case '-[RMCCoreTests.MapFairnessTests testTheProfileListsEveryTopic]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.MapFairnessTests testTheSampleMapShowsEveryFact]' started.
+Test Case '-[RMCCoreTests.MapFairnessTests testTheSampleMapShowsEveryFact]' passed (0.007 seconds).
+Test Suite 'MapFairnessTests' passed at 2026-12-12 06:17:50.511.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.016 (0.018) seconds
+Test Suite 'MergeTests' started at 2026-12-12 06:17:50.511.
+Test Case '-[RMCCoreTests.MergeTests testCarriesTheOnlyGradeToTheTarget]' started.
+Test Case '-[RMCCoreTests.MergeTests testCarriesTheOnlyGradeToTheTarget]' passed (0.006 seconds).
+Test Case '-[RMCCoreTests.MergeTests testIgnoresUnknownRepeatedAndHiddenIds]' started.
+Test Case '-[RMCCoreTests.MergeTests testIgnoresUnknownRepeatedAndHiddenIds]' passed (0.006 seconds).
+Test Case '-[RMCCoreTests.MergeTests testListIsOneLinePerVisibleFactInDisplayOrder]' started.
+Test Case '-[RMCCoreTests.MergeTests testListIsOneLinePerVisibleFactInDisplayOrder]' passed (0.013 seconds).
+Test Case '-[RMCCoreTests.MergeTests testMergesIntoMemberWithMostSourcesAndUndoes]' started.
+Test Case '-[RMCCoreTests.MergeTests testMergesIntoMemberWithMostSourcesAndUndoes]' passed (0.010 seconds).
+Test Case '-[RMCCoreTests.MergeTests testParsesLeniently]' started.
+Test Case '-[RMCCoreTests.MergeTests testParsesLeniently]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.MergeTests testSkipsGroupsWithConflictingGrades]' started.
+Test Case '-[RMCCoreTests.MergeTests testSkipsGroupsWithConflictingGrades]' passed (0.013 seconds).
+Test Suite 'MergeTests' passed at 2026-12-12 06:17:50.560.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.048 (0.049) seconds
+Test Suite 'NamesTests' started at 2026-12-12 06:17:50.560.
+Test Case '-[RMCCoreTests.NamesTests testMatching]' started.
+Test Case '-[RMCCoreTests.NamesTests testMatching]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.NamesTests testSlug]' started.
+Test Case '-[RMCCoreTests.NamesTests testSlug]' passed (0.000 seconds).
+Test Suite 'NamesTests' passed at 2026-12-12 06:17:50.562.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'NormalizeTests' started at 2026-12-12 06:17:50.562.
+Test Case '-[RMCCoreTests.NormalizeTests testPrefixAndEmpty]' started.
+Test Case '-[RMCCoreTests.NormalizeTests testPrefixAndEmpty]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.NormalizeTests testVectors]' started.
+Test Case '-[RMCCoreTests.NormalizeTests testVectors]' passed (0.001 seconds).
+Test Suite 'NormalizeTests' passed at 2026-12-12 06:17:50.564.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'ParseTests' started at 2026-12-12 06:17:50.564.
+Test Case '-[RMCCoreTests.ParseTests testBlocksWithoutFactsAreIgnored]' started.
+Test Case '-[RMCCoreTests.ParseTests testBlocksWithoutFactsAreIgnored]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.ParseTests testBrokenJSON]' started.
+Test Case '-[RMCCoreTests.ParseTests testBrokenJSON]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.ParseTests testBrokenReplyFixture]' started.
+Test Case '-[RMCCoreTests.ParseTests testBrokenReplyFixture]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.ParseTests testChatterAroundJSON]' started.
+Test Case '-[RMCCoreTests.ParseTests testChatterAroundJSON]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.ParseTests testCommentsAreDroppedButURLsInStringsStay]' started.
+Test Case '-[RMCCoreTests.ParseTests testCommentsAreDroppedButURLsInStringsStay]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.ParseTests testCurlyQuotesInsideAFactSurviveATrailingCommaRepair]' started.
+Test Case '-[RMCCoreTests.ParseTests testCurlyQuotesInsideAFactSurviveATrailingCommaRepair]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.ParseTests testCurlyQuotesRepaired]' started.
+Test Case '-[RMCCoreTests.ParseTests testCurlyQuotesRepaired]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.ParseTests testEmptyPaste]' started.
+Test Case '-[RMCCoreTests.ParseTests testEmptyPaste]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.ParseTests testFencedJSON]' started.
+Test Case '-[RMCCoreTests.ParseTests testFencedJSON]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.ParseTests testNoJSON]' started.
+Test Case '-[RMCCoreTests.ParseTests testNoJSON]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.ParseTests testNonBreakingSpacesAndZeroWidthCharacters]' started.
+Test Case '-[RMCCoreTests.ParseTests testNonBreakingSpacesAndZeroWidthCharacters]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.ParseTests testPlainFence]' started.
+Test Case '-[RMCCoreTests.ParseTests testPlainFence]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.ParseTests testRawNewlineInsideAString]' started.
+Test Case '-[RMCCoreTests.ParseTests testRawNewlineInsideAString]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.ParseTests testSeveralBlocksJoinAndLastDecidesCompleteness]' started.
+Test Case '-[RMCCoreTests.ParseTests testSeveralBlocksJoinAndLastDecidesCompleteness]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.ParseTests testSkippedSecretsArentSaved]' started.
+Test Case '-[RMCCoreTests.ParseTests testSkippedSecretsArentSaved]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.ParseTests testTidyLeavesValidJSONAlone]' started.
+Test Case '-[RMCCoreTests.ParseTests testTidyLeavesValidJSONAlone]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.ParseTests testTrailingCommasRepaired]' started.
+Test Case '-[RMCCoreTests.ParseTests testTrailingCommasRepaired]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.ParseTests testUppercaseFenceAndMissingClosingFence]' started.
+Test Case '-[RMCCoreTests.ParseTests testUppercaseFenceAndMissingClosingFence]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.ParseTests testZeroFacts]' started.
+Test Case '-[RMCCoreTests.ParseTests testZeroFacts]' passed (0.000 seconds).
+Test Suite 'ParseTests' passed at 2026-12-12 06:17:50.578.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.011 (0.014) seconds
+Test Suite 'PendingShareTests' started at 2026-12-12 06:17:50.578.
+Test Case '-[RMCCoreTests.PendingShareTests testANewerShareReplacesTheOlder]' started.
+Test Case '-[RMCCoreTests.PendingShareTests testANewerShareReplacesTheOlder]' passed (0.012 seconds).
+Test Case '-[RMCCoreTests.PendingShareTests testASharedReplyReadsLikeAPastedOne]' started.
+Test Case '-[RMCCoreTests.PendingShareTests testASharedReplyReadsLikeAPastedOne]' passed (0.003 seconds).
+Test Case '-[RMCCoreTests.PendingShareTests testClearDeletesIt]' started.
+Test Case '-[RMCCoreTests.PendingShareTests testClearDeletesIt]' passed (0.003 seconds).
+Test Case '-[RMCCoreTests.PendingShareTests testEmptyAndHugeSharesAreRefused]' started.
+Test Case '-[RMCCoreTests.PendingShareTests testEmptyAndHugeSharesAreRefused]' passed (0.014 seconds).
+Test Case '-[RMCCoreTests.PendingShareTests testOnlyALink]' started.
+Test Case '-[RMCCoreTests.PendingShareTests testOnlyALink]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PendingShareTests testSafariPageWithATitleIsOnlyALink]' started.
+Test Case '-[RMCCoreTests.PendingShareTests testSafariPageWithATitleIsOnlyALink]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PendingShareTests testSharedTextIsReadInEveryForm]' started.
+Test Case '-[RMCCoreTests.PendingShareTests testSharedTextIsReadInEveryForm]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.PendingShareTests testTakeReturnsTheShareOnce]' started.
+Test Case '-[RMCCoreTests.PendingShareTests testTakeReturnsTheShareOnce]' passed (0.001 seconds).
+Test Suite 'PendingShareTests' passed at 2026-12-12 06:17:50.616.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.036 (0.039) seconds
+Test Suite 'ProfileTests' started at 2026-12-12 06:17:50.616.
+Test Case '-[RMCCoreTests.ProfileTests testMarkdownLeavesOutRejectedAndDeleted]' started.
+Test Case '-[RMCCoreTests.ProfileTests testMarkdownLeavesOutRejectedAndDeleted]' passed (0.004 seconds).
+Test Case '-[RMCCoreTests.ProfileTests testSampleProfile]' started.
+Test Case '-[RMCCoreTests.ProfileTests testSampleProfile]' passed (0.006 seconds).
+Test Case '-[RMCCoreTests.ProfileTests testSensitiveWordsAreLeftOutWhateverTheTopic]' started.
+Test Case '-[RMCCoreTests.ProfileTests testSensitiveWordsAreLeftOutWhateverTheTopic]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.ProfileTests testToggles]' started.
+Test Case '-[RMCCoreTests.ProfileTests testToggles]' passed (0.006 seconds).
+Test Case '-[RMCCoreTests.ProfileTests testTrailingPeriodStrippedAndRejectedLeftOut]' started.
+Test Case '-[RMCCoreTests.ProfileTests testTrailingPeriodStrippedAndRejectedLeftOut]' passed (0.006 seconds).
+Test Suite 'ProfileTests' passed at 2026-12-12 06:17:50.641.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.024 (0.024) seconds
+Test Suite 'PromptLinkTests' started at 2026-12-12 06:17:50.641.
+Test Case '-[RMCCoreTests.PromptLinkTests testChatGPTAndClaudeCarryTheWholePrompt]' started.
+Test Case '-[RMCCoreTests.PromptLinkTests testChatGPTAndClaudeCarryTheWholePrompt]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.PromptLinkTests testChatGPTUsesClaimedAppLinksAndKeepsTheWebsiteFallback]' started.
+Test Case '-[RMCCoreTests.PromptLinkTests testChatGPTUsesClaimedAppLinksAndKeepsTheWebsiteFallback]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.PromptLinkTests testClaudeTriesUniversalLinkThenDocumentedMobileScheme]' started.
+Test Case '-[RMCCoreTests.PromptLinkTests testClaudeTriesUniversalLinkThenDocumentedMobileScheme]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.PromptLinkTests testEverySpecialCharacterIsEncoded]' started.
+Test Case '-[RMCCoreTests.PromptLinkTests testEverySpecialCharacterIsEncoded]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PromptLinkTests testGeminiDoesNotPretendToFillThePrompt]' started.
+Test Case '-[RMCCoreTests.PromptLinkTests testGeminiDoesNotPretendToFillThePrompt]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PromptLinkTests testGeminiTriesOnlyTheClaimedChatPathWithoutAPrompt]' started.
+Test Case '-[RMCCoreTests.PromptLinkTests testGeminiTriesOnlyTheClaimedChatPathWithoutAPrompt]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PromptLinkTests testGrokCarriesThePromptAndCopilotUsesItsWebsite]' started.
+Test Case '-[RMCCoreTests.PromptLinkTests testGrokCarriesThePromptAndCopilotUsesItsWebsite]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PromptLinkTests testGrokUsesTheClaimedRootWithoutAnUnverifiedScheme]' started.
+Test Case '-[RMCCoreTests.PromptLinkTests testGrokUsesTheClaimedRootWithoutAnUnverifiedScheme]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PromptLinkTests testOtherAIsAndMuseOpenTheirWebsite]' started.
+Test Case '-[RMCCoreTests.PromptLinkTests testOtherAIsAndMuseOpenTheirWebsite]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PromptLinkTests testOtherAIsOpenTheirWebsite]' started.
+Test Case '-[RMCCoreTests.PromptLinkTests testOtherAIsOpenTheirWebsite]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PromptLinkTests testTheLinkIsAReasonableLength]' started.
+Test Case '-[RMCCoreTests.PromptLinkTests testTheLinkIsAReasonableLength]' passed (0.000 seconds).
+Test Suite 'PromptLinkTests' passed at 2026-12-12 06:17:50.648.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+Test Suite 'PromptPerAITests' started at 2026-12-12 06:17:50.648.
+Test Case '-[RMCCoreTests.PromptPerAITests testClaudeIsAskedToSearchItsPastChats]' started.
+Test Case '-[RMCCoreTests.PromptPerAITests testClaudeIsAskedToSearchItsPastChats]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PromptPerAITests testEveryOtherAIGetsThePlainPrompt]' started.
+Test Case '-[RMCCoreTests.PromptPerAITests testEveryOtherAIGetsThePlainPrompt]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PromptPerAITests testGeminiIsAskedToGoThroughItsConnectedApps]' started.
+Test Case '-[RMCCoreTests.PromptPerAITests testGeminiIsAskedToGoThroughItsConnectedApps]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PromptPerAITests testTheLinksCarryThePerAIPrompt]' started.
+Test Case '-[RMCCoreTests.PromptPerAITests testTheLinksCarryThePerAIPrompt]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PromptPerAITests testTheReplyFormatIsTheSameForEveryAI]' started.
+Test Case '-[RMCCoreTests.PromptPerAITests testTheReplyFormatIsTheSameForEveryAI]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PromptPerAITests testTipsSayWhatDecidesHowMuchTheyCanSee]' started.
+Test Case '-[RMCCoreTests.PromptPerAITests testTipsSayWhatDecidesHowMuchTheyCanSee]' passed (0.000 seconds).
+Test Suite 'PromptPerAITests' passed at 2026-12-12 06:17:50.650.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'PromptTests' started at 2026-12-12 06:17:50.650.
+Test Case '-[RMCCoreTests.PromptTests testFill]' started.
+Test Case '-[RMCCoreTests.PromptTests testFill]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PromptTests testMasterPromptRoundTrip]' started.
+Test Case '-[RMCCoreTests.PromptTests testMasterPromptRoundTrip]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.PromptTests testPromptsMatchBrief]' started.
+Test Case '-[RMCCoreTests.PromptTests testPromptsMatchBrief]' passed (0.000 seconds).
+Test Suite 'PromptTests' passed at 2026-12-12 06:17:50.652.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'PromptV2Tests' started at 2026-12-12 06:17:50.652.
+Test Case '-[RMCCoreTests.PromptV2Tests testAMemorySummaryParagraphBecomesOneMemoryPerSentence]' started.
+Test Case '-[RMCCoreTests.PromptV2Tests testAMemorySummaryParagraphBecomesOneMemoryPerSentence]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.PromptV2Tests testAReplyWithTheNewFields]' started.
+Test Case '-[RMCCoreTests.PromptV2Tests testAReplyWithTheNewFields]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.PromptV2Tests testMentions]' started.
+Test Case '-[RMCCoreTests.PromptV2Tests testMentions]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PromptV2Tests testOldSourcesWithoutMentionsStillOpen]' started.
+Test Case '-[RMCCoreTests.PromptV2Tests testOldSourcesWithoutMentionsStillOpen]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PromptV2Tests testOneMemoryPerLineIsUnchanged]' started.
+Test Case '-[RMCCoreTests.PromptV2Tests testOneMemoryPerLineIsUnchanged]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PromptV2Tests testSourceNamesForSummariesAndConnectedApps]' started.
+Test Case '-[RMCCoreTests.PromptV2Tests testSourceNamesForSummariesAndConnectedApps]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.PromptV2Tests testThePromptAsksForTheNewSources]' started.
+Test Case '-[RMCCoreTests.PromptV2Tests testThePromptAsksForTheNewSources]' passed (0.000 seconds).
+Test Suite 'PromptV2Tests' passed at 2026-12-12 06:17:50.659.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.004 (0.007) seconds
+Test Suite 'RealWorldTests' started at 2026-12-12 06:17:50.659.
+Test Case '-[RMCCoreTests.RealWorldTests testCorpus]' started.
+Test Case '-[RMCCoreTests.RealWorldTests testCorpus]' passed (0.354 seconds).
+Test Case '-[RMCCoreTests.RealWorldTests testDamagedAndCutRepliesArePartial]' started.
+Test Case '-[RMCCoreTests.RealWorldTests testDamagedAndCutRepliesArePartial]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.RealWorldTests testFuzz]' started.
+Test Case '-[RMCCoreTests.RealWorldTests testFuzz]' passed (7.223 seconds).
+Test Case '-[RMCCoreTests.RealWorldTests testHugeReplyIsFast]' started.
+Test Case '-[RMCCoreTests.RealWorldTests testHugeReplyIsFast]' passed (0.305 seconds).
+Test Case '-[RMCCoreTests.RealWorldTests testOrderedObjectsKeepKeyOrder]' started.
+Test Case '-[RMCCoreTests.RealWorldTests testOrderedObjectsKeepKeyOrder]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.RealWorldTests testPlaceholdersAreCountedAndTheAIPlaceholderIsIgnored]' started.
+Test Case '-[RMCCoreTests.RealWorldTests testPlaceholdersAreCountedAndTheAIPlaceholderIsIgnored]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.RealWorldTests testPlainListWithRefusalWordingNotesIt]' started.
+Test Case '-[RMCCoreTests.RealWorldTests testPlainListWithRefusalWordingNotesIt]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.RealWorldTests testRedactedRealReplies]' started.
+Test Case '-[RMCCoreTests.RealWorldTests testRedactedRealReplies]' passed (0.018 seconds).
+Test Case '-[RMCCoreTests.RealWorldTests testRefusalAndTemplateMessages]' started.
+Test Case '-[RMCCoreTests.RealWorldTests testRefusalAndTemplateMessages]' passed (0.000 seconds).
+Test Suite 'RealWorldTests' passed at 2026-12-12 06:17:58.565.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 7.904 (7.907) seconds
+Test Suite 'SavedFileCompatibilityTests' started at 2026-12-12 06:17:58.565.
+Test Case '-[RMCCoreTests.SavedFileCompatibilityTests testBackupsFromBuilds3And4Restore]' started.
+Test Case '-[RMCCoreTests.SavedFileCompatibilityTests testBackupsFromBuilds3And4Restore]' passed (0.023 seconds).
+Test Case '-[RMCCoreTests.SavedFileCompatibilityTests testBuild3SavedMapOpensFollowsTheIPhoneAndSavesBackUnchanged]' started.
+Test Case '-[RMCCoreTests.SavedFileCompatibilityTests testBuild3SavedMapOpensFollowsTheIPhoneAndSavesBackUnchanged]' passed (0.004 seconds).
+Test Case '-[RMCCoreTests.SavedFileCompatibilityTests testBuild4SavedMapKeepsItsLightOrDarkChoiceAndSavesBackUnchanged]' started.
+Test Case '-[RMCCoreTests.SavedFileCompatibilityTests testBuild4SavedMapKeepsItsLightOrDarkChoiceAndSavesBackUnchanged]' passed (0.003 seconds).
+Test Suite 'SavedFileCompatibilityTests' passed at 2026-12-12 06:17:58.595.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.029 (0.030) seconds
+Test Suite 'ScoreTests' started at 2026-12-12 06:17:58.596.
+Test Case '-[RMCCoreTests.ScoreTests testGradingScenario]' started.
+Test Case '-[RMCCoreTests.ScoreTests testGradingScenario]' passed (0.005 seconds).
+Test Case '-[RMCCoreTests.ScoreTests testResultsCardIsNumbersOnlyUnlessAWrongGuessIsPicked]' started.
+Test Case '-[RMCCoreTests.ScoreTests testResultsCardIsNumbersOnlyUnlessAWrongGuessIsPicked]' passed (0.012 seconds).
+Test Case '-[RMCCoreTests.ScoreTests testResultsCardUpToFiveAIs]' started.
+Test Case '-[RMCCoreTests.ScoreTests testResultsCardUpToFiveAIs]' passed (0.007 seconds).
+Test Case '-[RMCCoreTests.ScoreTests testRoundHalfUp]' started.
+Test Case '-[RMCCoreTests.ScoreTests testRoundHalfUp]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.ScoreTests testUnderThreeShowsNoPercent]' started.
+Test Case '-[RMCCoreTests.ScoreTests testUnderThreeShowsNoPercent]' passed (0.005 seconds).
+Test Suite 'ScoreTests' passed at 2026-12-12 06:17:58.626.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.029 (0.031) seconds
+Test Suite 'SinceTests' started at 2026-12-12 06:17:58.626.
+Test Case '-[RMCCoreTests.SinceTests testADateInTheFutureIsDropped]' started.
+Test Case '-[RMCCoreTests.SinceTests testADateInTheFutureIsDropped]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.SinceTests testEachAIKeepsItsOwnDate]' started.
+Test Case '-[RMCCoreTests.SinceTests testEachAIKeepsItsOwnDate]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.SinceTests testFilesSavedBeforeSinceStillOpen]' started.
+Test Case '-[RMCCoreTests.SinceTests testFilesSavedBeforeSinceStillOpen]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.SinceTests testLabelsAndOrder]' started.
+Test Case '-[RMCCoreTests.SinceTests testLabelsAndOrder]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.SinceTests testOtherKeyNamesAndTables]' started.
+Test Case '-[RMCCoreTests.SinceTests testOtherKeyNamesAndTables]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.SinceTests testReadsTheWaysAIsWriteADate]' started.
+Test Case '-[RMCCoreTests.SinceTests testReadsTheWaysAIsWriteADate]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.SinceTests testTheDateIsSavedAsText]' started.
+Test Case '-[RMCCoreTests.SinceTests testTheDateIsSavedAsText]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.SinceTests testTheReplyKeepsEachFactsDate]' started.
+Test Case '-[RMCCoreTests.SinceTests testTheReplyKeepsEachFactsDate]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.SinceTests testTheTemplateItselfGivesNoDate]' started.
+Test Case '-[RMCCoreTests.SinceTests testTheTemplateItselfGivesNoDate]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.SinceTests testTidyingUpKeepsBothDates]' started.
+Test Case '-[RMCCoreTests.SinceTests testTidyingUpKeepsBothDates]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.SinceTests testUnknownBlankPlaceholderAndNonsenseAreNil]' started.
+Test Case '-[RMCCoreTests.SinceTests testUnknownBlankPlaceholderAndNonsenseAreNil]' passed (0.000 seconds).
+Test Suite 'SinceTests' passed at 2026-12-12 06:17:58.636.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.008 (0.010) seconds
+Test Suite 'Stage1Tests' started at 2026-12-12 06:17:58.636.
+Test Case '-[RMCCoreTests.Stage1Tests testCardNeverHasFactTextByDefault]' started.
+Test Case '-[RMCCoreTests.Stage1Tests testCardNeverHasFactTextByDefault]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.Stage1Tests testCardWordsForOneAI]' started.
+Test Case '-[RMCCoreTests.Stage1Tests testCardWordsForOneAI]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.Stage1Tests testFourAnswers]' started.
+Test Case '-[RMCCoreTests.Stage1Tests testFourAnswers]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.Stage1Tests testMatching]' started.
+Test Case '-[RMCCoreTests.Stage1Tests testMatching]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.Stage1Tests testNothingUsableThrows]' started.
+Test Case '-[RMCCoreTests.Stage1Tests testNothingUsableThrows]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.Stage1Tests testOldGradesStillRead]' started.
+Test Case '-[RMCCoreTests.Stage1Tests testOldGradesStillRead]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.Stage1Tests testOldImportsReadAsAsked]' started.
+Test Case '-[RMCCoreTests.Stage1Tests testOldImportsReadAsAsked]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.Stage1Tests testSecondSettingsPasteReplacesTheFirst]' started.
+Test Case '-[RMCCoreTests.Stage1Tests testSecondSettingsPasteReplacesTheFirst]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.Stage1Tests testSensitiveFactsComeFirst]' started.
+Test Case '-[RMCCoreTests.Stage1Tests testSensitiveFactsComeFirst]' passed (0.004 seconds).
+Test Case '-[RMCCoreTests.Stage1Tests testSettingsLinesDropScreenWordsAndBullets]' started.
+Test Case '-[RMCCoreTests.Stage1Tests testSettingsLinesDropScreenWordsAndBullets]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.Stage1Tests testSettingsPasteCountsWhatIsntShown]' started.
+Test Case '-[RMCCoreTests.Stage1Tests testSettingsPasteCountsWhatIsntShown]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.Stage1Tests testSettingsPasteDoesntChangeForgetStatus]' started.
+Test Case '-[RMCCoreTests.Stage1Tests testSettingsPasteDoesntChangeForgetStatus]' passed (0.001 seconds).
+Test Suite 'Stage1Tests' passed at 2026-12-12 06:17:58.649.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.011 (0.013) seconds
+Test Suite 'TimelineTests' started at 2026-12-12 06:17:58.649.
+Test Case '-[RMCCoreTests.TimelineTests testMilestonesSayWhenEachAIStarted]' started.
+Test Case '-[RMCCoreTests.TimelineTests testMilestonesSayWhenEachAIStarted]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.TimelineTests testToldAndGuessedSplitTheLines]' started.
+Test Case '-[RMCCoreTests.TimelineTests testToldAndGuessedSplitTheLines]' passed (0.001 seconds).
+Test Suite 'TimelineTests' passed at 2026-12-12 06:17:58.652.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'TransparencyTests' started at 2026-12-12 06:17:58.652.
+Test Case '-[RMCCoreTests.TransparencyTests testCountsOnlyAndNoFactText]' started.
+Test Case '-[RMCCoreTests.TransparencyTests testCountsOnlyAndNoFactText]' passed (0.005 seconds).
+Test Suite 'TransparencyTests' passed at 2026-12-12 06:17:58.657.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'TrustTests' started at 2026-12-12 06:17:58.657.
+Test Case '-[RMCCoreTests.TrustTests testAnUntickedFactIsNeverSavedOrBackedUp]' started.
+Test Case '-[RMCCoreTests.TrustTests testAnUntickedFactIsNeverSavedOrBackedUp]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.TrustTests testAPasteOverTenTimesTheLargestRealReplyIsntRead]' started.
+Test Case '-[RMCCoreTests.TrustTests testAPasteOverTenTimesTheLargestRealReplyIsntRead]' passed (0.061 seconds).
+Test Case '-[RMCCoreTests.TrustTests testIowaHasItsOwnDeadlineAndAppeal]' started.
+Test Case '-[RMCCoreTests.TrustTests testIowaHasItsOwnDeadlineAndAppeal]' passed (0.000 seconds).
+Test Case '-[RMCCoreTests.TrustTests testNewJerseyCitesTheStatuteAndItsAmendment]' started.
+Test Case '-[RMCCoreTests.TrustTests testNewJerseyCitesTheStatuteAndItsAmendment]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.TrustTests testNotInSettingsCountsEachFactOnce]' started.
+Test Case '-[RMCCoreTests.TrustTests testNotInSettingsCountsEachFactOnce]' passed (0.004 seconds).
+Test Case '-[RMCCoreTests.TrustTests testNotReportedIsCheckedAgainAndCanComeBack]' started.
+Test Case '-[RMCCoreTests.TrustTests testNotReportedIsCheckedAgainAndCanComeBack]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.TrustTests testOldVaultsAndBackupsLoseTheirStoredPastes]' started.
+Test Case '-[RMCCoreTests.TrustTests testOldVaultsAndBackupsLoseTheirStoredPastes]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.TrustTests testOutOfDateIsCountedApartFromWrong]' started.
+Test Case '-[RMCCoreTests.TrustTests testOutOfDateIsCountedApartFromWrong]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.TrustTests testPartOneRemovesNothingUntilTheReplyIsComplete]' started.
+Test Case '-[RMCCoreTests.TrustTests testPartOneRemovesNothingUntilTheReplyIsComplete]' passed (0.001 seconds).
+Test Case '-[RMCCoreTests.TrustTests testThePasteLimitIsTenTimesTheLargestRealReplyEverywhereAPasteIsRead]' started.
+Test Case '-[RMCCoreTests.TrustTests testThePasteLimitIsTenTimesTheLargestRealReplyEverywhereAPasteIsRead]' passed (1.067 seconds).
+Test Case '-[RMCCoreTests.TrustTests testUntickingAFactYouAskedToForgetDoesntMarkItGone]' started.
+Test Case '-[RMCCoreTests.TrustTests testUntickingAFactYouAskedToForgetDoesntMarkItGone]' passed (0.020 seconds).
+Test Case '-[RMCCoreTests.TrustTests testUtahHasItsOwnDeadlineAndNoAppeal]' started.
+Test Case '-[RMCCoreTests.TrustTests testUtahHasItsOwnDeadlineAndNoAppeal]' passed (0.001 seconds).
+Test Suite 'TrustTests' passed at 2026-12-12 06:17:59.821.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 1.161 (1.164) seconds
+Test Suite 'VaultTests' started at 2026-12-12 06:17:59.821.
+Test Case '-[RMCCoreTests.VaultTests testAIMismatch]' started.
+Test Case '-[RMCCoreTests.VaultTests testAIMismatch]' passed (0.007 seconds).
+Test Case '-[RMCCoreTests.VaultTests testBrokenReplyMergesWithClaude]' started.
+Test Case '-[RMCCoreTests.VaultTests testBrokenReplyMergesWithClaude]' passed (0.006 seconds).
+Test Case '-[RMCCoreTests.VaultTests testDeleteAndUndo]' started.
+Test Case '-[RMCCoreTests.VaultTests testDeleteAndUndo]' passed (0.011 seconds).
+Test Case '-[RMCCoreTests.VaultTests testDeletedFactComesBackOnImportUnlessGradedNo]' started.
+Test Case '-[RMCCoreTests.VaultTests testDeletedFactComesBackOnImportUnlessGradedNo]' passed (0.009 seconds).
+Test Case '-[RMCCoreTests.VaultTests testEditAndMove]' started.
+Test Case '-[RMCCoreTests.VaultTests testEditAndMove]' passed (0.010 seconds).
+Test Case '-[RMCCoreTests.VaultTests testFirstCategoryWins]' started.
+Test Case '-[RMCCoreTests.VaultTests testFirstCategoryWins]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.VaultTests testGradeDeckOrder]' started.
+Test Case '-[RMCCoreTests.VaultTests testGradeDeckOrder]' passed (0.006 seconds).
+Test Case '-[RMCCoreTests.VaultTests testMapGroupsCapAtEight]' started.
+Test Case '-[RMCCoreTests.VaultTests testMapGroupsCapAtEight]' passed (0.018 seconds).
+Test Case '-[RMCCoreTests.VaultTests testMultiPartImport]' started.
+Test Case '-[RMCCoreTests.VaultTests testMultiPartImport]' passed (0.010 seconds).
+Test Case '-[RMCCoreTests.VaultTests testOtherAI]' started.
+Test Case '-[RMCCoreTests.VaultTests testOtherAI]' passed (0.002 seconds).
+Test Case '-[RMCCoreTests.VaultTests testReimportKeepsGradesAndKeptByYou]' started.
+Test Case '-[RMCCoreTests.VaultTests testReimportKeepsGradesAndKeptByYou]' passed (0.022 seconds).
+Test Case '-[RMCCoreTests.VaultTests testReimportRemovesUngradedOrphansAndKeepsEdited]' started.
+Test Case '-[RMCCoreTests.VaultTests testReimportRemovesUngradedOrphansAndKeepsEdited]' passed (0.020 seconds).
+Test Case '-[RMCCoreTests.VaultTests testSample]' started.
+Test Case '-[RMCCoreTests.VaultTests testSample]' passed (0.010 seconds).
+Test Case '-[RMCCoreTests.VaultTests testSamplePersonMatchesFixtures]' started.
+Test Case '-[RMCCoreTests.VaultTests testSamplePersonMatchesFixtures]' passed (0.015 seconds).
+Test Suite 'VaultTests' passed at 2026-12-12 06:17:59.975.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.148 (0.154) seconds
+Test Suite 'RMCCorePackageTests.xctest' passed at 2026-12-12 06:17:59.976.
+	 Executed 250 tests, with 0 failures (0 unexpected) in 33.538 (33.588) seconds
+Test Suite 'All tests' passed at 2026-12-12 06:17:59.976.
+	 Executed 250 tests, with 0 failures (0 unexpected) in 33.538 (33.591) seconds
+SLOW objects 1000: 1.06 s
+SLOW objects 10000: 1.45 s
+SLOW objects 50000: 3.37 s
+SLOW cut-off 1: 0.49 s
+SLOW cut-off 6: 0.65 s
+SLOW cut-off 7: 0.37 s
+SLOW cut-off 8: 0.37 s
+SLOW cut-off 9: 0.43 s
+SLOW cut-off 12: 0.58 s
+SLOW cut-off 13: 0.32 s
+SLOW cut-off 14: 0.60 s
+SLOW cut-off 15: 0.60 s
+SLOW cut-off 16: 0.53 s
+SLOW cut-off 17: 0.30 s
+SLOW cut-off 19: 0.31 s
+SLOW cut-off 21: 0.64 s
+SLOW cut-off 23: 0.54 s
+SLOW cut-off 25: 0.46 s
+SLOW cut-off 26: 0.61 s
+SLOW cut-off 28: 0.33 s
+SLOW cut-off 29: 0.58 s
+SLOW cut-off 32: 0.77 s
+SLOW cut-off 33: 0.30 s
+SLOW cut-off 34: 0.72 s
+SLOW cut-off 35: 0.50 s
+SLOW cut-off 37: 0.33 s
+SLOW 2 MB of one letter: 0.57 s
+SLOW 100,000 empty bullets: 0.38 s
+Fuzz seed: 20261205 (set RMC_FUZZ_SEED to repeat another run)
+Fuzz: 5,500 cases in 7.2 s, slowest 12 ms
+Huge reply: 0.30 s
+Redacted real replies: 0
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
