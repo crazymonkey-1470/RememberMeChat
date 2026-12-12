@@ -141,7 +141,7 @@ struct ComparePage: View {
                         .accessibilityElement(children: .combine)
                     }
                     if !model.vault.guessDeck().isEmpty {
-                        Button("Check the guesses") { model.tab = .grade }
+                        Button("Check the guesses") { model.youPath.append(.grade) }
                             .buttonStyle(.secondary)
                             .padding(.top, 8)
                     }

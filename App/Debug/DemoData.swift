@@ -22,15 +22,15 @@ enum DemoData {
         case "add", "review":
             model.tab = .add
         case "grade":
-            model.tab = .grade
+            model.open(.grade)
         case "card":
-            model.tab = .grade
+            model.open(.grade)
             model.sheet = .resultsCard
         case "reveal":
             model.tab = .map
             model.sheet = .reveal(aiKey: "chatgpt")
         case "settings-check":
-            model.tab = .grade
+            model.open(.grade)
             model.sheet = .settingsCheck(aiKey: "chatgpt")
         case "profile":
             model.open(.profile)

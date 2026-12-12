@@ -15,6 +15,7 @@ struct YouScreen: View {
                     Group {
                         switch route {
                         case .profile: ProfilePage()
+                        case .grade: GradeScreen()
                         case .timeline: TimelinePage()
                         case .sensitive: SensitivePage()
                         case .compare: ComparePage()
@@ -66,6 +67,11 @@ struct YouHome: View {
                 NavigationLink(value: YouRoute.profile) { ProfileTeaser() }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("tile-profile")
+
+                // Grade, under the profile (Andrew, Dec 12: it was a tab).
+                NavigationLink(value: YouRoute.grade) { GradeRow() }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("tile-grade")
 
                 // Rows of plain stacks, not a lazy grid: in a lazy grid the lower tiles went stale when the text size
                 // changed, and the accessibility audit read their text as unable to grow (Xcode 27.2).
@@ -186,11 +192,38 @@ struct YouTile: View {
 /// Settings (Your data), a full-width row under the tiles.
 struct SettingsRow: View {
     var body: some View {
+        WideRow(icon: "gearshape", title: "Settings", subtitle: "Your data: backup, Face ID, reminders and delete")
+    }
+}
+
+/// Grade, a full-width row under the profile (Dec 12: it was a tab): how many of the AIs' guesses are left to check.
+struct GradeRow: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        WideRow(icon: "rectangle.stack", title: "Grade", subtitle: Self.line(model.vault))
+    }
+
+    /// The Grade page's own words once nothing is left.
+    static func line(_ vault: Vault) -> String {
+        let left = vault.guessDeck().count
+        if left > 0 { return "\(left) left to grade" }
+        return vault.guessScores().contains { $0.guesses > 0 } ? "You've checked every guess" : "No guesses to check"
+    }
+}
+
+/// A full-width row of the Profile tab: a symbol, a title, a short line and a chevron.
+struct WideRow: View {
+    var icon: String
+    var title: String
+    var subtitle: String
+
+    var body: some View {
         HStack(spacing: 12) {
-            IconBadge(systemName: "gearshape")
+            IconBadge(systemName: icon)
             VStack(alignment: .leading, spacing: 3) {
-                Text("Settings").font(Typo.bodyMedium).foregroundStyle(Tok.heading)
-                Text("Your data: backup, Face ID, reminders and delete")
+                Text(title).font(Typo.bodyMedium).foregroundStyle(Tok.heading)
+                Text(subtitle)
                     .font(Typo.meta)
                     .foregroundStyle(Tok.muted)
                     .fixedSize(horizontal: false, vertical: true)

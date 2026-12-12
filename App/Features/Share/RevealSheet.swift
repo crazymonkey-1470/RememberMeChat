@@ -62,7 +62,7 @@ struct RevealSheet: View {
                 }
 
                 Button("Check which are right") {
-                    model.tab = .grade
+                    model.open(.grade)
                     dismiss()
                 }
                 .buttonStyle(.primary)

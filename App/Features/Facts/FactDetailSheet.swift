@@ -101,7 +101,7 @@ struct FactDetailSheet: View {
         }
         .card()
 
-        // Grade: the same four answers as the Grade tab. Tapping the current one clears it.
+        // Grade: the same four answers as the Grade page. Tapping the current one clears it.
         let current = model.vault.grades[fact.key]?.value
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
             ForEach([GradeValue.yes, .no, .outdated, .notTold], id: \.self) { value in

@@ -2,7 +2,8 @@ import SwiftUI
 import RMCCore
 
 /// The tabs. "Profile" (first called "You") is the page of pages (Andrew, Dec 10): profile, timeline, privacy, settings and the rest.
-enum AppTab: Hashable { case map, grade, add, you }
+/// Grade was a tab until Dec 12, when it moved to a card under the profile (Andrew).
+enum AppTab: Hashable { case map, add, you }
 
 /// What a privacy request sheet starts with. A new request only asks to see the data: deleting it is the person's own
 /// choice, unless they started from a delete action (which passes `.delete`). With `draftId`, the sheet reopens that
@@ -48,6 +49,7 @@ enum ActiveSheet: Identifiable, Equatable {
 /// `.privacy`.
 enum YouRoute: Hashable {
     case profile
+    case grade
     case timeline
     case sensitive
     case compare
@@ -106,6 +108,9 @@ final class AppModel {
     var isLocked = false
     var isCovered = false
     var gradeUndoStack: [GradeUndo] = []
+    /// Cards graded since the app opened, for the deck's "3 of 5": kept here, not in the Grade page, so it lasts
+    /// while the page is closed and opened again, as it did when Grade was a tab.
+    var gradedThisSession = 0
     /// Shown in Your data when the last restore failed.
     var restoreError: String?
     /// A reply shared from another app, waiting for the Add screen to open Review (phase 2, S1).
@@ -442,7 +447,7 @@ final class AppModel {
         case .undoDelete(let removed): undoDelete(removed)
         case .gradeThem:
             toast = nil
-            tab = .grade
+            open(.grade)
         }
     }
 

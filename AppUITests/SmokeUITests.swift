@@ -53,10 +53,22 @@ final class SmokeUITests: XCTestCase {
     }
 
     // 4. The deck is the sample's 5 guesses (Dec 10: grade only the guesses; what you told it is Round 2, a list).
+    // Dec 12 (Andrew): Grade isn't a tab; it's a card right under the profile on the Profile tab, and back goes to
+    // Profile.
     @MainActor
     func testGradeSwipesAndUndo() {
         let app = launch(["-RMCSample", "YES"])
-        app.tabBars.buttons["Grade"].tap()
+        XCTAssertTrue(app.tabBars.buttons["Profile"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.tabBars.buttons.count, 3, "Map, Add an AI and Profile")
+        XCTAssertFalse(app.tabBars.buttons["Grade"].exists)
+        app.tabBars.buttons["Profile"].tap()
+        let tile = app.buttons["tile-grade"]
+        XCTAssertTrue(tile.waitForExistence(timeout: 5))
+        XCTAssertTrue(tile.label.contains("5 left to grade"), tile.label)
+        let profile = app.buttons["tile-profile"]
+        XCTAssertLessThan(profile.frame.maxY, tile.frame.minY)
+        XCTAssertLessThan(tile.frame.minY - profile.frame.maxY, 24, "right under the profile")
+        tile.tap()
         let card = app.descendants(matching: .any)["gradeCard"]
         XCTAssertTrue(card.waitForExistence(timeout: 5))
         XCTAssertTrue(card.label.contains("1 of 5"), card.label)
@@ -65,6 +77,12 @@ final class SmokeUITests: XCTestCase {
         app.descendants(matching: .any)["gradeCard"].swipeLeft()
         XCTAssertTrue(text(app, containing: "3 of 5").waitForExistence(timeout: 5))
         app.buttons["gradeUndo"].tap()
+        XCTAssertTrue(text(app, containing: "2 of 5").waitForExistence(timeout: 5))
+        // Back on Profile, the card counts what's left; open again, the deck still counts from the start.
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["youTitle"].waitForExistence(timeout: 5))
+        XCTAssertTrue(tile.label.contains("4 left to grade"), tile.label)
+        tile.tap()
         XCTAssertTrue(text(app, containing: "2 of 5").waitForExistence(timeout: 5))
     }
 

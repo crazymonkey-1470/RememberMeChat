@@ -15,9 +15,6 @@ struct RootView: View {
                 MapScreen()
                     .tabItem { Label("Map", systemImage: "circle.hexagongrid") }
                     .tag(AppTab.map)
-                GradeScreen()
-                    .tabItem { Label("Grade", systemImage: "rectangle.stack") }
-                    .tag(AppTab.grade)
                 AddAIScreen()
                     .tabItem { Label("Add an AI", systemImage: "plus.circle") }
                     .tag(AppTab.add)

@@ -7,7 +7,6 @@ import RMCCore
 struct GradeScreen: View {
     @Environment(AppModel.self) private var model
     @State private var offset: CGFloat = 0
-    @State private var gradedThisSession = 0
     @State private var committing = false
     @State private var hapticTrigger = 0
 
@@ -46,8 +45,8 @@ struct GradeScreen: View {
 
     @ViewBuilder
     private func deckView(fact: Fact, deck: [Fact], cardHeight: CGFloat) -> some View {
-        let total = deck.count + gradedThisSession
-        let index = min(gradedThisSession + 1, total)
+        let total = deck.count + model.gradedThisSession
+        let index = min(model.gradedThisSession + 1, total)
         // "Right, but I never told it" only means something when an AI says you told it.
         let claimsTold = fact.sources.contains { $0.basis == .stated }
         ZStack {
@@ -122,7 +121,7 @@ struct GradeScreen: View {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(260))
             model.grade(fact.id, value)
-            gradedThisSession += 1
+            model.gradedThisSession += 1
             offset = 0
             committing = false
         }
@@ -130,7 +129,7 @@ struct GradeScreen: View {
 
     private func undo() {
         guard model.undoLastGrade() != nil else { return }
-        gradedThisSession = max(0, gradedThisSession - 1)
+        model.gradedThisSession = max(0, model.gradedThisSession - 1)
         offset = 0
     }
 
