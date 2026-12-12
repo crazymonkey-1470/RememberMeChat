@@ -125,7 +125,6 @@ struct SettingsCheckSheet: View {
         Button("Done") { dismiss() }.buttonStyle(.secondary)
     }
 
-    @ViewBuilder
     /// Where "Open" goes, as it really happens: the app first, its website, or Muse's App Store page.
     static func openHelp(_ links: AppLinks, label: String) -> String {
         if links.webIsAppStore { return "Opens \(label) in the App Store. Tap Open there if it's on this iPhone. Then follow the path above." }
@@ -133,6 +132,7 @@ struct SettingsCheckSheet: View {
                                  : "Tries the \(label) app first, then its website. Then follow the path above."
     }
 
+    @ViewBuilder
     private func numbered<Content: View>(_ n: Int, _ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
