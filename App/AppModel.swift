@@ -99,6 +99,8 @@ final class AppModel {
     var toast: Toast?
     var saveFailed = false
     var loadProblem: String?
+    /// Set when "Clear sample" couldn't leave the sample; shown in the sample bar.
+    var sampleProblem: String?
     /// Set when "Delete everything" found files still there afterwards; names them.
     var deleteProblem: String?
     var isLocked = false
@@ -125,7 +127,10 @@ final class AppModel {
 
     init(launch: LaunchOptions = .current, realStore: (any VaultStore)? = nil, sampleStore: (any VaultStore)? = nil) {
         self.launch = launch
-        let real: any VaultStore = realStore ?? (launch.resetState ? InMemoryVaultStore() : FileVaultStore(fileName: "vault.json"))
+        var real: any VaultStore = realStore ?? (launch.resetState ? InMemoryVaultStore() : FileVaultStore(fileName: "vault.json"))
+        #if DEBUG
+        if launch.unreadableMap { real = UnreadableVaultStore() }
+        #endif
         let sample: any VaultStore = sampleStore ?? (launch.resetState ? InMemoryVaultStore() : FileVaultStore(fileName: "sample.json"))
         self.realStore = real
         self.sampleStore = sample
@@ -284,23 +289,47 @@ final class AppModel {
         vault = SamplePerson.vault(now: Date())
         vault.settings.appearance = appearance
         isSample = true
+        sampleProblem = nil
         resetNavigation()
         saveNow()
     }
 
-    func clearSample() {
-        try? sampleStore.delete()
+    /// Leaves the sample for your own map. Your saved map is read first: if it can't be read, nothing is deleted and
+    /// the sample stays, so an unreadable map is never swapped for an empty one. Returns false when it stayed.
+    @discardableResult
+    func clearSample() -> Bool {
+        guard isSample else { return true }
+        let saved: Vault?
+        do {
+            saved = try realStore.load()
+        } catch {
+            sampleProblem = Self.unreadableMapMessage
+            return false
+        }
+        do {
+            try sampleStore.delete()
+        } catch {
+            sampleProblem = "The sample couldn't be cleared, so it stays for now. Your saved map wasn't changed. Try again."
+            return false
+        }
+        // A save waiting to run belongs to the sample.
+        saveTask?.cancel()
+        saveTask = nil
+        sampleProblem = nil
         isSample = false
         // A light or dark choice made while the sample was open stays.
         let appearance = vault.settings.appearance
-        vault = (try? realStore.load()) ?? Vault(now: Date())
+        vault = saved ?? Vault(now: Date())
         if vault.settings.appearance != appearance {
             vault.settings.appearance = appearance
             saveNow()
         }
         gradeUndoStack = []
         resetNavigation()
+        return true
     }
+
+    static let unreadableMapMessage = "Your saved map couldn't be opened, so the sample stays for now. Nothing was deleted."
 
     func resetNavigation() {
         mapFilter = nil
@@ -441,6 +470,7 @@ final class AppModel {
         if isSample {
             try? sampleStore.delete()
             isSample = false
+            sampleProblem = nil
         }
         vault = restored
         gradeUndoStack = []
@@ -464,6 +494,7 @@ final class AppModel {
         sharedReply = nil
         untickedInEarlierParts = [:]
         isSample = false
+        sampleProblem = nil
         vault = Vault(now: Date())
         gradeUndoStack = []
         loadProblem = nil

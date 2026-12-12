@@ -16,6 +16,8 @@ struct LaunchOptions: Equatable, Sendable {
     var shareFixture: String?
     /// `-RMCAppearance light` or `dark`: that mode for this launch only, whatever the iPhone or Settings say.
     var appearance: String?
+    /// `-RMCUnreadableMap yes`: the saved map can't be read (for testing "Clear sample" with a damaged map).
+    var unreadableMap = false
 
     static let screens = ["map", "map-claude", "detail", "add", "grade", "card", "profile", "data", "forget", "privacy",
                           "facts-chatgpt", "request-compose", "requests", "rights", "report-card", "about", "review",
@@ -40,6 +42,7 @@ struct LaunchOptions: Equatable, Sendable {
             case "-RMCPasteFixture": options.pasteFixture = value.isEmpty ? nil : value; i += 1
             case "-RMCShareFixture": options.shareFixture = value.isEmpty ? nil : value; i += 1
             case "-RMCAppearance": options.appearance = ["light", "dark"].contains(value.lowercased()) ? value.lowercased() : nil; i += 1
+            case "-RMCUnreadableMap": options.unreadableMap = yes(value); i += 1
             default: break
             }
             i += 1

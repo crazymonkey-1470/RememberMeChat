@@ -170,7 +170,8 @@ struct AddAIScreen: View {
         }
         .alert("Clear the sample person?", isPresented: $confirmClearSample) {
             Button("Clear sample", role: .destructive) {
-                model.clearSample()
+                // If your saved map can't be opened, the sample stays and nothing is added.
+                guard model.clearSample() else { return }
                 model.tab = .add
                 start()
             }
