@@ -74,6 +74,22 @@ struct RootView: View {
 struct SampleBar: View {
     @Environment(AppModel.self) private var model
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            row
+            if let problem = model.sampleProblem {
+                MetaText(problem, color: Tok.danger)
+                    .padding(.bottom, 8)
+                    .accessibilityIdentifier("sampleProblem")
+            }
+        }
+        .padding(.horizontal, 20)
+        .background(Tok.guessBg.opacity(0.6))
+        .onChange(of: model.sampleProblem) { _, problem in
+            if let problem { AccessibilityNotification.Announcement(problem).post() }
+        }
+    }
+
+    private var row: some View {
         HStack(spacing: 6) {
             Text("Sample person").font(Typo.meta).foregroundStyle(Tok.guessText)
             Text("·").font(Typo.meta).foregroundStyle(Tok.muted)
@@ -89,8 +105,6 @@ struct SampleBar: View {
             .accessibilityIdentifier("clearSample")
             Spacer()
         }
-        .padding(.horizontal, 20)
-        .background(Tok.guessBg.opacity(0.6))
     }
 }
 

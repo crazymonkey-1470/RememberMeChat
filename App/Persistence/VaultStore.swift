@@ -84,3 +84,16 @@ final class InMemoryVaultStore: VaultStore {
     func delete() throws { stored = nil }
     func wipe() -> [String] { stored = nil; return [] }
 }
+
+#if DEBUG
+/// A saved map that's there but can't be read: `-RMCUnreadableMap yes`, for UI tests. Never written to.
+@MainActor
+final class UnreadableVaultStore: VaultStore {
+    struct Unreadable: Error {}
+    var exists: Bool { true }
+    func load() throws -> Vault? { throw Unreadable() }
+    func save(_ vault: Vault, includeInBackups: Bool) throws { throw Unreadable() }
+    func delete() throws { throw Unreadable() }
+    func wipe() -> [String] { [] }
+}
+#endif

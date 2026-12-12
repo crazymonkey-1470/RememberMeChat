@@ -302,6 +302,26 @@ final class SmokeUITests: XCTestCase {
         }
     }
 
+    // Build 4: adding an AI while the sample is open clears the sample first. If the saved map can't be opened,
+    // the sample stays, nothing is deleted and nothing is added.
+    @MainActor
+    func testAnUnreadableSavedMapKeepsTheSampleWhenAddingAnAI() {
+        let app = launch(["-RMCSample", "YES", "-RMCUnreadableMap", "YES", "-RMCPasteFixture", "01-clean-fenced"])
+        XCTAssertTrue(app.buttons["clearSample"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["Add an AI"].tap()
+        let add = app.buttons["addToMap"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tap()
+        let confirm = app.alerts.buttons["Clear sample"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        let problem = app.descendants(matching: .any)["sampleProblem"]
+        XCTAssertTrue(problem.waitForExistence(timeout: 5))
+        XCTAssertEqual(problem.label, "Your saved map couldn't be opened, so the sample stays for now. Nothing was deleted.")
+        XCTAssertTrue(app.buttons["clearSample"].exists)
+        XCTAssertFalse(app.staticTexts["7 facts from ChatGPT"].waitForExistence(timeout: 2), "nothing is read or added")
+    }
+
     // "Open ChatGPT" copies the prompt and opens ChatGPT with it. Not tapped here: it would leave the app.
     @MainActor
     func testAddOffersToOpenTheAIWithThePrompt() {
