@@ -27,14 +27,14 @@ final class PromptLinkTests: XCTestCase {
         XCTAssertFalse(raw.contains { "&=?#+ /\n".contains($0) || !$0.isASCII }, String(raw))
     }
 
-    func testGrokAndCopilotTryTheLinkToo() throws {
-        let hosts = ["grok": "grok.com", "copilot": "copilot.microsoft.com"]
-        for (key, host) in hosts {
-            let url = try XCTUnwrap(PromptLink.url(for: key, website: "https://example.com"), key)
-            XCTAssertEqual(url.host, host, key)
-            XCTAssertEqual(query(url), Prompts.master, key)
-            XCTAssertTrue(PromptLink.fillsPrompt(key), key)
-        }
+    func testGrokCarriesThePromptAndCopilotUsesItsWebsite() throws {
+        let grok = try XCTUnwrap(PromptLink.url(for: "grok", website: "https://grok.com"))
+        XCTAssertEqual(grok.host, "grok.com")
+        XCTAssertEqual(query(grok), Prompts.master)
+        XCTAssertTrue(PromptLink.fillsPrompt("grok"))
+        XCTAssertFalse(PromptLink.fillsPrompt("copilot"))
+        let copilot = AppLinks.newChat("copilot", website: "https://copilot.microsoft.com")
+        XCTAssertEqual(copilot, AppLinks(app: [], web: URL(string: "https://copilot.microsoft.com/")))
     }
 
     /// Google documents no link that fills Gemini's prompt, and `?q=` didn't on Andrew's iPhone (Dec 11): the prompt
@@ -68,51 +68,76 @@ final class PromptLinkTests: XCTestCase {
         }
     }
 
-    func testEveryKnownAITriesItsAppBeforeTheWebsite() throws {
+    /// Codex review, Dec 11: only the routes the vendors' association files claim, in this order, then the website.
+    func testChatGPTUsesClaimedAppLinksAndKeepsTheWebsiteFallback() throws {
+        let links = AppLinks.open("chatgpt", website: "https://chatgpt.com")
+        XCTAssertEqual(strings(links), ["app-only https://chatgpt.com/#native"])
+        XCTAssertEqual(links.web, URL(string: "https://chatgpt.com/"))
+        let chat = AppLinks.newChat("chatgpt", website: "https://chatgpt.com")
+        guard case .universal(let url) = chat.app.first else { return XCTFail("The prompt link should be app-only") }
+        XCTAssertEqual(url.host, "chatgpt.com")
+        XCTAssertEqual(url.path, "/")
+        XCTAssertEqual(query(url), Prompts.master)
+        XCTAssertEqual(strings(chat).dropFirst(), ["app-only https://chatgpt.com/#native"])
+        XCTAssertEqual(query(try XCTUnwrap(chat.web)), Prompts.master)
+    }
+
+    /// claude.ai's association file claims `/new`; Anthropic documents the bare `claude://` scheme.
+    func testClaudeTriesTheUniversalLinkThenTheDocumentedScheme() throws {
+        let links = AppLinks.open("claude", website: "https://claude.ai")
+        XCTAssertEqual(strings(links), ["app-only https://claude.ai/new", "scheme claude://"])
+        let chat = AppLinks.newChat("claude", website: "https://claude.ai")
+        guard case .universal(let url) = chat.app.first else { return XCTFail("The prompt link should be app-only") }
+        XCTAssertEqual(url.path, "/new")
+        XCTAssertEqual(query(url), Prompts.master)
+        XCTAssertEqual(strings(chat).dropFirst(), ["scheme claude://"])
+    }
+
+    func testGeminiTriesOnlyTheClaimedChatPathWithoutAPrompt() {
+        for links in [AppLinks.open("gemini", website: ""), AppLinks.newChat("gemini", website: "")] {
+            XCTAssertEqual(strings(links), ["app-only https://gemini.google.com/chat"])
+            XCTAssertEqual(links.web, URL(string: "https://gemini.google.com/app"))
+        }
+    }
+
+    func testGrokUsesTheClaimedRootWithoutAnUnverifiedScheme() {
+        let links = AppLinks.open("grok", website: "")
+        XCTAssertEqual(strings(links), ["app-only https://grok.com/"])
+        XCTAssertEqual(links.web, URL(string: "https://grok.com/"))
+        let chat = AppLinks.newChat("grok", website: "")
+        XCTAssertEqual(chat.app.count, 1)
+        XCTAssertTrue(strings(chat).first?.hasPrefix("app-only https://grok.com/?q=") == true)
+    }
+
+    func testNoAIUsesAnUnverifiedScheme() {
         let registry = ServiceRegistry.shared
-        for key in ["chatgpt", "claude", "gemini", "grok", "copilot"] {
-            let website = registry.info(for: key).website
-            for links in [AppLinks.open(key, website: website), AppLinks.newChat(key, website: website)] {
-                XCTAssertFalse(links.app.isEmpty, key)
-                XCTAssertNotNil(links.web, key)
-                // A universal link first (opens the app the system knows claims it), then a scheme.
-                guard case .universal = links.app.first else { return XCTFail("\(key) starts with a scheme") }
-                XCTAssertTrue(links.app.contains { if case .scheme = $0 { return true } else { return false } }, key)
+        for service in registry.services {
+            for links in [AppLinks.open(service.key, website: service.website), AppLinks.newChat(service.key, website: service.website)] {
+                for case .scheme(let url) in links.app { XCTAssertEqual(url.absoluteString, "claude://", service.key) }
             }
         }
     }
 
-    func testChatGPTOpensItsAppByItsScheme() throws {
-        let links = AppLinks.open("chatgpt", website: "https://chatgpt.com")
-        XCTAssertEqual(strings(links), ["app-only https://chatgpt.com/", "scheme chatgpt://"])
-        XCTAssertEqual(links.web, URL(string: "https://chatgpt.com/"))
-        let chat = AppLinks.newChat("chatgpt", website: "https://chatgpt.com")
-        guard case .universal(let url) = chat.app.first else { return XCTFail() }
-        XCTAssertEqual(query(url), Prompts.master)
-        XCTAssertEqual(query(try XCTUnwrap(chat.web)), Prompts.master)
+    /// Andrew, Dec 12: Muse is mostly used in Instagram's messages. "Open Instagram" opens the inbox, in the app if
+    /// it's installed (Instagram claims the path), else on the web. Its settings stay with the Muse app.
+    func testMuseChatsInInstagramAndItsSettingsStayWithTheMuseApp() {
+        let chat = AppLinks.newChat("muse", website: ServiceRegistry.shared.info(for: "muse").website)
+        XCTAssertEqual(strings(chat), ["app-only https://www.instagram.com/direct/inbox/"])
+        XCTAssertEqual(chat.web, URL(string: "https://www.instagram.com/direct/inbox/"))
+        XCTAssertEqual(AppLinks.chatAppName("muse"), "Instagram")
+        XCTAssertFalse(PromptLink.fillsPrompt("muse"))
+        let settings = AppLinks.open("muse", website: ServiceRegistry.shared.info(for: "muse").website)
+        XCTAssertEqual(settings.app, [])
+        XCTAssertTrue(settings.webIsAppStore)
+        for key in ["chatgpt", "claude", "gemini", "grok", "copilot"] { XCTAssertNil(AppLinks.chatAppName(key), key) }
     }
 
-    /// claude.ai's app claims `/new` (with any query), not the bare address, so the settings check opens `/new`.
-    func testClaudeOpensANewChatInItsApp() throws {
-        let links = AppLinks.open("claude", website: "https://claude.ai")
-        XCTAssertEqual(strings(links), ["app-only https://claude.ai/new", "scheme claude://claude.ai/new", "scheme claude://"])
-        let chat = AppLinks.newChat("claude", website: "https://claude.ai")
-        guard case .universal(let url) = chat.app.first else { return XCTFail() }
-        XCTAssertEqual(url.path, "/new")
-        XCTAssertEqual(query(url), Prompts.master)
-    }
-
-    func testGeminiOpensItsAppWithoutAPrompt() {
-        let chat = AppLinks.newChat("gemini", website: "https://gemini.google.com")
-        XCTAssertEqual(strings(chat), ["app-only https://gemini.google.com/app", "scheme googlegemini://"])
-        XCTAssertEqual(chat.web, URL(string: "https://gemini.google.com/app"))
-    }
-
-    func testOtherAIsAndMuseOpenTheirWebsite() {
+    func testOtherAIsOpenTheirAppLinksWebsite() {
         XCTAssertEqual(AppLinks.open("other:perplexity", website: "https://perplexity.ai"),
                        AppLinks(app: [], web: URL(string: "https://perplexity.ai")))
-        let muse = ServiceRegistry.shared.info(for: "muse").website
-        XCTAssertEqual(AppLinks.newChat("muse", website: muse), AppLinks(app: [], web: URL(string: muse)))
+        XCTAssertEqual(AppLinks.newChat("other:perplexity", website: "https://perplexity.ai"),
+                       AppLinks(app: [], web: URL(string: "https://perplexity.ai")))
         XCTAssertEqual(AppLinks.open("other", website: ""), AppLinks(app: [], web: nil))
+        XCTAssertFalse(AppLinks(app: [], web: URL(string: "https://perplexity.ai")).webIsAppStore)
     }
 }

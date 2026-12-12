@@ -270,7 +270,9 @@ public enum MapGeometry {
 
     /// Dot offsets and radii for a fact known by n AIs, in a cluster of half-size `box`. Dots never overlap, so no
     /// AI's color covers another's: from 5 AIs up they get smaller, so the ring stays inside the cluster's box with a
-    /// small gap between neighbours. A smaller box scales everything down.
+    /// small gap between neighbours. A smaller box scales everything down. Custom AI names mean a fact can have any
+    /// number of AIs: past about 150 the 0.4 gap alone was wider than the box allows and the radius went below zero
+    /// (Codex review, Dec 11), so the gap shrinks with the ring and the dots stay above zero.
     public static func dots(count n: Int, box: Double = clusterBox) -> [MapDot] {
         let f = box / clusterBox
         func dot(_ x: Double, _ y: Double, _ r: Double) -> MapDot { MapDot(offset: MapPoint(x: x * f, y: y * f), radius: r * f) }
@@ -282,7 +284,7 @@ public enum MapGeometry {
         default:
             // Neighbours on a ring of radius d are d·s apart, centre to centre, with s = 2·sin(π/n). The largest
             // radius (up to 4) that leaves a 0.4 gap and keeps d + radius inside the box.
-            let s = 2 * sin(.pi / Double(n)), gap = 0.4 * f
+            let s = 2 * sin(.pi / Double(n)), gap = min(0.4 * f, box * s / 4)
             let radius = min(4 * f, (box - gap / s) / (2 / s + 1))
             let ring = max(6 * f, (2 * radius + gap) / s)
             return (0..<n).map { k in
@@ -299,7 +301,12 @@ public enum MapGeometry {
     /// So however many the map has room for, each AI's share of the dots follows its share of the topic's facts, and
     /// every AI that knows anything there is in the first few.
     public static func fairOrder(_ aiKeys: [[String]]) -> [Int] {
-        let keys = aiKeys.map { $0.isEmpty ? ["other"] : $0 }
+        // An AI counts once per fact, however often it's listed (Codex review, Dec 11).
+        let keys = aiKeys.map { list -> [String] in
+            guard !list.isEmpty else { return ["other"] }
+            var seen = Set<String>()
+            return list.filter { seen.insert($0).inserted }
+        }
         var order: [String] = []
         var total: [String: Int] = [:]
         for list in keys {

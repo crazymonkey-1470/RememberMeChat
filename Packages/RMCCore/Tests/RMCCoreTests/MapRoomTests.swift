@@ -111,4 +111,25 @@ final class MapRoomTests: XCTestCase {
             }
         }
     }
+
+    /// Custom AI names mean a fact can have any number of AIs. At every cluster size the dots stay above zero, inside
+    /// the box and apart, well past the 157 where the radius used to go below zero (Codex review, Dec 11). Neighbours
+    /// on the ring are the closest pair, so checking them covers every pair.
+    func testCrowdedClustersKeepPositiveDotsInsideTheirBox() {
+        for box in MapGeometry.clusterBoxes {
+            for n in [4, 5, 6, 7, 8, 16, 64, 156, 157, 158, 160, 200, 1_000] {
+                let dots = MapGeometry.dots(count: n, box: box)
+                XCTAssertEqual(dots.count, n)
+                for (i, dot) in dots.enumerated() {
+                    let next = dots[(i + 1) % n]
+                    XCTAssertGreaterThan(dot.radius, 0, "box \(box), \(n) AIs")
+                    XCTAssertLessThanOrEqual(hypot(dot.offset.x, dot.offset.y) + dot.radius, box + 1e-9, "box \(box), \(n) AIs")
+                    XCTAssertGreaterThanOrEqual(hypot(dot.offset.x - next.offset.x, dot.offset.y - next.offset.y),
+                                                dot.radius + next.radius, "box \(box), \(n) AIs")
+                }
+                // No value is infinite or not a number, so nothing is drawn off the map.
+                XCTAssertTrue(dots.allSatisfy { $0.radius.isFinite && $0.offset.x.isFinite && $0.offset.y.isFinite })
+            }
+        }
+    }
 }

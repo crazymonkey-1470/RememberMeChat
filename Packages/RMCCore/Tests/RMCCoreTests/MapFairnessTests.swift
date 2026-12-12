@@ -64,6 +64,16 @@ final class MapFairnessTests: XCTestCase {
         XCTAssertEqual(MapGeometry.drawnFacts(keys, limit: 16).count, 16)
     }
 
+    /// An AI listed twice on one fact counts once (Codex review, Dec 11).
+    func testSamplingCountsAParticularAIOncePerFact() {
+        let normal = [["b"], ["a"], ["a", "b"], ["a"], ["b"], ["c"]]
+        let repeated = [["b"], ["a", "a", "a"], ["a", "b", "a"], ["a"], ["b"], ["c"]]
+        XCTAssertEqual(MapGeometry.fairOrder(repeated), MapGeometry.fairOrder(normal))
+        for limit in 0...normal.count {
+            XCTAssertEqual(MapGeometry.drawnFacts(repeated, limit: limit), MapGeometry.drawnFacts(normal, limit: limit), "limit \(limit)")
+        }
+    }
+
     func testDotsNeverOverlap() {
         for n in 1...9 {
             let dots = MapGeometry.dots(count: n)

@@ -66,7 +66,7 @@ struct AddAIScreen: View {
                         .buttonStyle(.primary)
                         .accessibilityIdentifier("copyPrompt")
                     if pickedKey != "other", !model.registry.info(for: pickedKey).website.isEmpty {
-                        Button("Open \(aiLabel)") {
+                        Button(openLabel) {
                             copyPrompt()
                             let links = AppLinks.newChat(pickedKey, website: model.registry.info(for: pickedKey).website, prompt: prompt)
                             Task { await AppOpener.open(links) }
@@ -307,12 +307,28 @@ struct AddAIScreen: View {
     /// Step 2's helper. "Open ChatGPT" copies the prompt and opens the AI's app (its website if the app isn't on this
     /// iPhone); for the AIs in `PromptLink.prefill` the link carries the prompt too.
     private var openHelp: String {
+        Self.openHelp(key: pickedKey, label: aiLabel, website: model.registry.info(for: pickedKey).website)
+    }
+
+    /// The "Open" button's label: "Open ChatGPT", or "Open Instagram" for Muse, whose chat is in Instagram's messages.
+    private var openLabel: String { "Open \(AppLinks.chatAppName(pickedKey) ?? aiLabel)" }
+
+    /// What "Open" does for the AI picked, as it really happens (Codex review, Dec 11; Muse in Instagram, Dec 12).
+    static func openHelp(key: String, label: String, website: String) -> String {
         let account = "Use a personal account, not a work one."
-        if pickedKey == "other" { return "Open a new chat in \(aiLabel), paste it, and send. \(account)" }
-        if PromptLink.fillsPrompt(pickedKey) {
-            return "Open \(aiLabel) copies the prompt and starts a new chat with it, in the \(aiLabel) app if it's on this iPhone. If the prompt isn't there, paste it. Then send. \(account)"
+        if key == "other" { return "Open a new chat in \(label), paste it, and send. \(account)" }
+        if let app = AppLinks.chatAppName(key) {
+            return "Open \(app) copies the prompt and opens your \(app) messages. Start a chat with \(label) in your messages, paste the prompt, and send. \(account)"
         }
-        return "Open \(aiLabel) copies the prompt and opens the \(aiLabel) app, or its website if the app isn't on this iPhone. Start a new chat, paste the prompt, and send. \(account)"
+        if PromptLink.fillsPrompt(key) {
+            return "Open \(label) copies the prompt and starts a new chat with it, in the \(label) app if it's on this iPhone. If the prompt isn't there, paste it. Then send. \(account)"
+        }
+        let links = AppLinks.newChat(key, website: website)
+        if links.app.isEmpty {
+            return "Open \(label) copies the prompt and opens its website. Start a new chat, paste the prompt, and send. \(account)"
+        }
+        // Gemini (Andrew, Dec 12: "It opens Gemini but there is no prompt ready to press enter").
+        return "Open \(label) copies the prompt and tries the \(label) app first, then its website. \(label) opens without the prompt, so tap the message box, tap Paste, and send. \(account)"
     }
 
     /// "Having trouble?" (phase 2, 6.3), for the AI picked.

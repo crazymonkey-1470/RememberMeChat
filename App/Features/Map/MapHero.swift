@@ -257,7 +257,10 @@ enum HeroDrawing {
                 // color in proportion to what it knows (an empty ring read as much less color, Dec 11).
                 context.fill(circle, with: .color(Tok.ground.opacity(dot.opacity)))
                 context.fill(circle, with: .color(dot.color.opacity(0.4 * dot.opacity)))
-                context.stroke(circle, with: .color(dot.color.opacity(dot.opacity)), lineWidth: 1.6 * unit)
+                // The ring is drawn inside the dot, so it never reaches a neighbouring dot (Codex review, Dec 11).
+                let stroke = min(1.6 * unit, r * 0.65)
+                let ring = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2).insetBy(dx: stroke / 2, dy: stroke / 2))
+                context.stroke(ring, with: .color(dot.color.opacity(dot.opacity)), lineWidth: stroke)
             } else {
                 context.fill(circle, with: .color(dot.color.opacity(dot.opacity)))
             }

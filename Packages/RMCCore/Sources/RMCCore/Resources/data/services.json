@@ -170,6 +170,7 @@
       "match": ["\\bmuse\\b"],
       "website": "https://apps.apple.com/app/muse-from-meta/id6760173601",
       "more": "Include everything in your memory files, like Memory.md and Identity.md.",
+      "tip": "Muse is in Instagram messages in the US, Canada, Mexico, Japan and Singapore. Elsewhere, paste the prompt into the Muse app. Chats with Muse in Instagram also show in the Muse app.",
       "gist": "Memory file, reset to delete, opt-out",
       "memory": "Muse keeps what it learns about you in a memory file (Memory.md). Tap the Assistant icon › Identity › Memory to edit or delete entries, or ask Muse to forget a topic. Meta says Muse may still remember things it learned from content you deleted, and its help pages describe no switch that turns memory off.",
       "theirCopy": "Reset, in Settings › Data controls, permanently deletes all your Muse data: chat history, files and active tasks. Deleting single messages or side chats doesn't erase what Muse learned from them. Muse keeps backups, and Meta doesn't say for how long. Meta says Muse chats aren't shared with its advertising systems.",
@@ -184,13 +185,15 @@
       "request": {
         "channel": "form", "portal": "https://www.meta.com/help/superintelligence/1047255454427887/",
         "steps": "Download or reset your data in Muse under Settings › Data controls. For a formal privacy request, follow the Muse Privacy Policy, which Meta's Muse privacy help page links to.",
-        "caveat": "Muse is a separate app from the Meta AI assistant in Facebook, Instagram and WhatsApp, which has its own settings. What Meta knows from Facebook and Instagram, like the interests it uses for ads, isn't in Muse's reply: see Accounts Center › Ad preferences, or Download your information."
+        "caveat": "Chats with Muse in Instagram messages show in the Muse app as side chats, where they can be deleted like any other. Meta AI, the older assistant in Facebook, Instagram and WhatsApp, is separate and has its own settings. What Meta knows from Facebook and Instagram, like the interests it uses for ads, isn't in Muse's reply: see Accounts Center › Ad preferences, or Download your information."
       },
       "sources": [
         {"title": "Meta Help: How to manage your Muse data", "url": "https://www.meta.com/help/superintelligence/2225571704857152/"},
         {"title": "Meta Help: How to customize Muse's personality and memories", "url": "https://www.meta.com/help/superintelligence/995796179982326/"},
         {"title": "Meta Help: How Muse handles your privacy, safety and security", "url": "https://www.meta.com/help/superintelligence/1047255454427887/"},
-        {"title": "Meta: Introducing Muse (September 2026)", "url": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/"}
+        {"title": "Meta: Introducing Muse (September 2026)", "url": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/"},
+        {"title": "TechCrunch: Meta brings its Muse AI assistant directly into Instagram DMs (November 24, 2026)", "url": "https://techcrunch.com/2026/11/24/meta-brings-its-muse-ai-assistant-directly-into-instagram-dms/"},
+        {"title": "Engadget: Meta is bringing Muse to Instagram", "url": "https://www.engadget.com/2326663/meta-is-bringing-muse-to-instagram/"}
       ]
     },
     {

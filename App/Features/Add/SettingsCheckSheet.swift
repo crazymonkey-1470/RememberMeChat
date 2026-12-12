@@ -41,13 +41,14 @@ struct SettingsCheckSheet: View {
                             .accessibilityIdentifier("settingsPath")
                         MetaText("Can't find it? Search \(label)'s settings for \u{201C}Memory\u{201D}. Menus change often. Checked \(VerifiedDate.text(model.registry.lastVerified)).")
                         if !info.website.isEmpty {
+                            let links = AppLinks.open(aiKey, website: info.website)
                             Button("Open \(label)") {
-                                let links = AppLinks.open(aiKey, website: info.website)
                                 Task { await AppOpener.open(links) }
                             }
                             .buttonStyle(.secondary)
                             .accessibilityIdentifier("openAISettings")
-                            MetaText("Opens the \(label) app if it's on this iPhone, or its website if not. Then follow the path above.")
+                            MetaText(Self.openHelp(links, label: label))
+                                .accessibilityIdentifier("openAISettingsHelp")
                         }
                     }
 
@@ -125,6 +126,13 @@ struct SettingsCheckSheet: View {
     }
 
     @ViewBuilder
+    /// Where "Open" goes, as it really happens: the app first, its website, or Muse's App Store page.
+    static func openHelp(_ links: AppLinks, label: String) -> String {
+        if links.webIsAppStore { return "Opens \(label) in the App Store. Tap Open there if it's on this iPhone. Then follow the path above." }
+        return links.app.isEmpty ? "Opens \(label)'s website. Then follow the path above."
+                                 : "Tries the \(label) app first, then its website. Then follow the path above."
+    }
+
     private func numbered<Content: View>(_ n: Int, _ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {

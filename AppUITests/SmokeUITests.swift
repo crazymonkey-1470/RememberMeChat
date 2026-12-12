@@ -339,6 +339,57 @@ final class SmokeUITests: XCTestCase {
         XCTAssertLessThan(wait.frame.minY, app.buttons["copyPrompt"].frame.minY)
         XCTAssertTrue(text(app, containing: "copies the prompt and starts a new chat with it").exists)
         XCTAssertTrue(text(app, containing: "Share › What AI Knows").exists)
+
+        // Another AI: the note names it and still comes before the buttons; the help says what its button really does.
+        app.buttons["pick-Gemini"].tap()
+        XCTAssertTrue(wait.label.contains("Gemini can take a minute or two to answer"), wait.label)
+        XCTAssertLessThan(wait.frame.minY, app.buttons["copyPrompt"].frame.minY)
+        XCTAssertLessThan(wait.frame.minY, open.frame.minY)
+        XCTAssertEqual(open.label, "Open Gemini")
+        XCTAssertTrue(text(app, containing: "Gemini opens without the prompt, so tap the message box, tap Paste, and send.").exists)
+        // Muse's chat is in Instagram's messages (Dec 12).
+        let muse = app.buttons["pick-Muse"]
+        if !muse.isHittable { app.swipeUp() }
+        muse.tap()
+        XCTAssertEqual(open.label, "Open Instagram")
+        XCTAssertTrue(text(app, containing: "Start a chat with Muse in your messages").exists)
+        XCTAssertTrue(app.staticTexts["aiTip"].label.contains("US, Canada, Mexico, Japan and Singapore"))
+    }
+
+    // Codex review, Dec 11: an open Profile fact is a full 44-point target, and the disclosures say whether they're open.
+    @MainActor
+    func testProfileAndSensitiveDisclosuresExposeTheirState() {
+        let profile = launch(["-RMCSample", "YES", "-RMCScreen", "profile"])
+        let work = profile.buttons["profileTopic-work"]
+        XCTAssertTrue(work.waitForExistence(timeout: 10))
+        XCTAssertEqual(work.value as? String, "Closed")
+        let fact = profile.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Manages a small team")).firstMatch
+        XCTAssertFalse(fact.exists)
+        if !work.isHittable { profile.swipeUp() }
+        work.tap()
+        XCTAssertEqual(work.value as? String, "Open")
+        XCTAssertTrue(fact.waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(fact.frame.height, 44, "An open Profile fact needs a full-sized hit area")
+        work.tap()
+        XCTAssertEqual(work.value as? String, "Closed")
+        XCTAssertFalse(fact.exists)
+        // Open all, then Close all.
+        let openAll = profile.buttons["profileOpenAll"]
+        if !openAll.isHittable { profile.swipeDown() }
+        openAll.tap()
+        XCTAssertEqual(work.value as? String, "Open")
+        openAll.tap()
+        XCTAssertEqual(work.value as? String, "Closed")
+
+        let sensitive = launch(["-RMCSample", "YES", "-RMCScreen", "sensitive"])
+        let people = sensitive.buttons["sensitiveGroup-people"]
+        XCTAssertTrue(people.waitForExistence(timeout: 10))
+        XCTAssertEqual(people.value as? String, "Closed")
+        people.tap()
+        XCTAssertEqual(people.value as? String, "Open")
+        XCTAssertTrue(sensitive.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Has a sister in Denver")).firstMatch.exists)
+        people.tap()
+        XCTAssertEqual(people.value as? String, "Closed")
     }
 
     @MainActor
