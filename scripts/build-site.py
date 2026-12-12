@@ -31,12 +31,17 @@ OPERATOR = "one independent developer"
 SUPPORT_EMAIL = "support@whataiknows.app"
 OG_IMAGE = "assets/og-image.png"
 OG_ALT = "What AI Knows: see what your AIs remember about you. whataiknows.app"
-# The app's own words, for the rain behind the home page header (never anything from a film).
-RAIN_WORDS = ["likes", "lives_in", "remembered", "forgot", "0x3f", "stated", "inferred", "works_at", "0x7a",
-              "prefers", "asked", "0x1c", "saved_memory", "past_chats", "not_me", "0xe2", "knows", "guessed"]
-SCREENS = [("01-map.png", "The map: everything your AIs reported, colored by which AI knows it"),
-           ("03-grade.png", "Grading what an AI guessed: right or wrong"),
-           ("04-results-card.png", "A results card with numbers only, ready to share")]
+RAIN_WORDS = ["home_city", "migraine", "rent", "salary", "therapy", "prescription", "mortgage", "mobile",
+              "birth_date", "allergy", "diagnosis", "visa", "partner", "school", "address", "debt", "family",
+              "income", "beliefs", "legal", "employer", "zip_code", "contact", "savings"]
+SCREENS = [
+    ("map", "Explore the map", "Pick a topic and see which assistants mentioned it.",
+     "Sample map with 13 details from three assistants grouped around You"),
+    ("compare", "Compare assistants", "Find out which details overlap and which appear in just one reply.",
+     "Comparison of seven details from ChatGPT, six from Claude and five from Gemini"),
+    ("timeline", "Go back in time", "Follow changes over time when an assistant supplies dates.",
+     "Timeline of estimated dates for details reported by the three assistants"),
+]
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'none'; "
        "base-uri 'none'; form-action 'none'")
 FOOTER = ("This site uses no trackers, cookies, analytics or JavaScript. It's hosted on GitHub Pages, which keeps its own "
@@ -132,8 +137,9 @@ def page(path, title, description, body, kind="theme", hero=""):
         up, canonical = "/", f"{BASE_URL}/404.html"
     else:
         up, canonical = "../" * path.count("/"), f"{BASE_URL}/{path}"
+    home_url = up or "./"
     current = ' aria-current="page"'
-    nav = "".join(f'<li><a href="{up}{href}"{current if href == path else ""}>{esc(name)}</a></li>'
+    nav = "".join(f'<li><a href="{up + href if href else home_url}"{current if href == path else ""}>{esc(name)}</a></li>'
                   for href, name in NAV)
     og = f"{BASE_URL}/{OG_IMAGE}"
     return f"""<!DOCTYPE html>
@@ -168,7 +174,7 @@ def page(path, title, description, body, kind="theme", hero=""):
 </head>
 <body class="{kind}">
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap"><a class="brand" href="{up}">What AI Knows</a><nav aria-label="Site"><ul>{nav}</ul></nav></div></header>
+<header><div class="wrap"><a class="brand" href="{home_url}">What AI Knows</a><nav aria-label="Site"><ul>{nav}</ul></nav></div></header>
 {hero}<main id="main"><div class="wrap">
 {body}
 </div></main>
@@ -179,42 +185,38 @@ def page(path, title, description, body, kind="theme", hero=""):
 
 
 def rain():
-    """Columns of the app's own words, repeated twice so the CSS loop is seamless. Fixed, so builds match."""
-    cols, n = [], len(RAIN_WORDS)
-    for c in range(22):
-        words = [RAIN_WORDS[(c * 7 + i * 5) % n] for i in range(6)]
-        text = " ".join(words)
-        cols.append(f"<span>{esc(text)} {esc(text)}</span>")
-    return '<div class="rain" aria-hidden="true">' + "".join(cols) + "</div>"
+    """Two identical halves keep the columns seamless. All values are fictional."""
+    cols = []
+    for c in range(20):
+        words = [RAIN_WORDS[(c * 7 + i * 5) % len(RAIN_WORDS)] for i in range(11)]
+        strand = "".join(f"<i>{esc(word)}</i>" for word in words)
+        cols.append(f"<span>{strand}{strand}</span>")
+    return '<div class="rain">' + "".join(cols) + "</div>"
 
 
 def hero():
-    return f"""<section class="hero" aria-labelledby="hero-title">
-{rain()}<div class="grid" aria-hidden="true"></div>
-<div class="wrap">
-<p class="hud" aria-hidden="true">// what your AIs remember</p>
-<h1 class="glitch" id="hero-title" data-text="What AI Knows">What AI Knows</h1>
-<p class="lede"><span class="cursor">See what your AI assistants say they remember about you, check it, and clean it up.</span></p>
-<p class="soon">Coming soon to the App Store</p>
-</div>
-</section>
-"""
+    return read(os.path.join(SITE, "home.html")).replace("{{rain}}", rain())
 
 
-STEPS = [("Copy the prompt", "Pick ChatGPT, Claude, Gemini or another assistant, and copy one prompt into a new chat."),
-         ("Paste the reply", "Copy what it sends back and paste it into What AI Knows."),
-         ("See what it knows", "Every fact on one map, which AI knows it, and which ones it guessed. Then check each one.")]
+STEPS = [("Ask your AI", "Choose an assistant in Add an AI. Copy the prompt into a new chat and wait for the full reply."),
+         ("Review the reply", "Paste the answer back or share its text to What AI Knows. Choose which details to keep."),
+         ("Check the details", "Grade guesses, flag old information and review sensitive topics like health, money and family.")]
 
 
 def home_blocks():
-    steps = '<ol class="steps">' + "".join(
-        f'<li class="step"><b>0{i}</b><strong>{esc(t)}.</strong> {esc(d)}</li>' for i, (t, d) in enumerate(STEPS, 1)) + "</ol>"
-    promise = ('<div class="card promise"><p><strong>Nothing leaves your phone.</strong> The app has no account, no servers '
-               'and no internet code, so what your AIs know about you stays on your iPhone. You don\'t have to take our '
-               'word for it: <a href="verify/">here\'s how to check</a>.</p></div>')
-    screens = '<div class="screens">' + "".join(
-        f'<img src="assets/screens/{esc(f)}" alt="{esc(alt)}" width="415" height="900" loading="lazy">' for f, alt in SCREENS) + "</div>"
-    return {"{{steps}}": steps, "{{promise}}": promise, "{{screens}}": screens}
+    steps = '<h2 id="how">From a chat to your map</h2><ol class="steps">' + "".join(
+        f'<li class="step"><b aria-hidden="true">0{i}</b><strong>{esc(t)}</strong> {esc(d)}</li>'
+        for i, (t, d) in enumerate(STEPS, 1)) + "</ol>"
+    promise = ('<div class="promise"><p>What AI Knows organizes replies on your device. It has no account, servers or '
+               'analytics. You choose what to share or export. Your AI provider handles the messages you send in its chat, '
+               'and your iPhone backup settings apply.</p><a href="verify/">See how to verify this</a></div>')
+    views = "".join(
+        f'<label class="view"><input type="radio" name="preview" {"checked" if i == 0 else ""}>'
+        f'<span><strong>{esc(title)}</strong>{esc(note)}</span></label>'
+        f'<div class="phone"><img src="assets/screens/{name}.png" width="415" height="900" alt="{esc(alt)}"></div>'
+        for i, (name, title, note, alt) in enumerate(SCREENS))
+    tour = read(os.path.join(SITE, "tour.html")).replace("{{views}}", views)
+    return {"{{steps}}": steps, "{{promise}}": promise, "{{tour}}": tour}
 
 
 def links_list(links):
@@ -324,7 +326,7 @@ def build(out):
         home = home.replace(key, value)
     write("", page("", "What AI Knows: what your AIs know about you",
                    "A free iPhone app that shows what your AI assistants say they remember about you, and what each AI company keeps.",
-                   home, hero=hero()))
+                   home, kind="home", hero=hero()))
     for s in known:
         write(f"ai/{s['key']}", ai_page(s, checked))
     write("rights", rights_page(jurisdictions))

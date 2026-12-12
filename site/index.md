@@ -1,42 +1,33 @@
-// 01 how it works
-## Three steps
+{{tour}}
 
+// Getting started
 {{steps}}
 
-// 02 the promise
-## Nothing leaves your phone
+Try the sample person first if you’d like to explore without using your own information.
+
+// Your data
+## Your map stays on your iPhone
 
 {{promise}}
 
-// 03 the app
-## See it
+// Beyond the map
+## What else could a company keep?
 
-{{screens}}
-
-Then check each fact (right, wrong, out of date, or right but you don't remember telling it), see what each AI's own memory settings don't list, ask an AI to forget, and use your privacy rights. Share your numbers, never your facts.
-
-// 04 the companies
-## Three places an AI keeps you
+An assistant’s answer can include guesses and leave things out. Even if a detail disappears from its reply, the company may still have it in a chat or an account record.
 
 {{layers}}
 
-## What each AI company keeps
+## Check your assistant’s settings
 
 {{services}}
 
-// 05 honesty
-## How this site and the app stay honest
-- The app shows what each AI's memory **reports when asked**. That isn't everything a company holds: chat logs, account and usage data stay with the company, and only its own export or a legal request shows those.
-- The app never deletes anything from a company. It helps you ask, then checks on your next import whether the AI still reports it.
-- Company facts are summaries of each company's published pages, with the date they were checked and links to the sources.
-- The rights pages aren't legal advice.
+// Take control
+## What you can do next
 
-## More
-- [Your privacy rights, where you live](rights/)
-- [How to check the privacy claims yourself](verify/)
-- [Help and troubleshooting](support/)
-- [Privacy policy](privacy/)
+Use the app to draft a request to forget a detail, then ask again and compare the replies. The app can help you make the request. Only the provider can confirm what it deleted.
 
-// 06 who
-## Who makes it
-What AI Knows is made by one independent developer. Questions: [support@whataiknows.app](mailto:support@whataiknows.app). The source code is public on [GitHub](https://github.com/crazymonkey-1470/RememberMeChat).
+- [Explore privacy rights where you live](rights/)
+- [Get help with your first import](support/)
+- [Read the privacy policy](privacy/)
+
+Company summaries link to their sources and show when we checked them. The rights guides are for general information. For legal advice, consult a qualified professional.
