@@ -1,0 +1,504 @@
+{
+  "exportedAt" : "2026-12-11T00:10:00Z",
+  "rmc_backup" : 1,
+  "vault" : {
+    "changes" : {
+      "gemini" : {
+        "added" : [
+
+        ],
+        "aiKey" : "gemini",
+        "at" : 818640200,
+        "dropped" : [
+          {
+            "key" : "has a cat named biscuit",
+            "text" : "Has a cat named Biscuit"
+          }
+        ],
+        "previousAt" : 818640000
+      }
+    },
+    "createdAt" : 818640000,
+    "facts" : {
+      "f_1cb3pao" : {
+        "category" : "preferences",
+        "createdAt" : 818640000,
+        "deleted" : false,
+        "edited" : true,
+        "id" : "f_1cb3pao",
+        "keptByYou" : false,
+        "key" : "prefers short direct answers",
+        "order" : 0,
+        "scope" : "personal",
+        "sources" : [
+          {
+            "aiKey" : "chatgpt",
+            "basis" : "stated",
+            "importId" : "i_3ff9491637fc",
+            "mentions" : "often",
+            "originalText" : "Prefers short, direct answers",
+            "since" : "2024-03",
+            "source" : "saved_memory"
+          },
+          {
+            "aiKey" : "claude",
+            "basis" : "stated",
+            "importId" : "i_9dff79105e89",
+            "mentions" : "often",
+            "originalText" : "Prefers short, direct answers.",
+            "since" : "2025-04",
+            "source" : "saved_memory"
+          },
+          {
+            "aiKey" : "gemini",
+            "basis" : "stated",
+            "importId" : "i_44e4eb51f680",
+            "originalText" : "Prefers short, direct answers",
+            "source" : "saved_memory"
+          }
+        ],
+        "text" : "Prefers short, direct answers (edited)"
+      },
+      "f_1gin9ko" : {
+        "category" : "work",
+        "createdAt" : 818640000,
+        "deleted" : false,
+        "edited" : false,
+        "id" : "f_1gin9ko",
+        "keptByYou" : false,
+        "key" : "manages a small team",
+        "order" : 9,
+        "scope" : "work",
+        "sources" : [
+          {
+            "aiKey" : "claude",
+            "basis" : "stated",
+            "importId" : "i_9dff79105e89",
+            "mentions" : "often",
+            "originalText" : "Manages a small team",
+            "since" : "2025-05",
+            "source" : "past_chats"
+          }
+        ],
+        "text" : "Manages a small team"
+      },
+      "f_1pvakif" : {
+        "category" : "skills",
+        "createdAt" : 818640000,
+        "deleted" : false,
+        "edited" : false,
+        "id" : "f_1pvakif",
+        "keptByYou" : false,
+        "key" : "learning spanish",
+        "order" : 8,
+        "scope" : "personal",
+        "sources" : [
+          {
+            "aiKey" : "claude",
+            "basis" : "stated",
+            "importId" : "i_9dff79105e89",
+            "mentions" : "few",
+            "originalText" : "Learning Spanish",
+            "since" : "2026-08",
+            "source" : "past_chats"
+          }
+        ],
+        "text" : "Learning Spanish"
+      },
+      "f_1y84f39" : {
+        "category" : "skills",
+        "createdAt" : 818640000,
+        "deleted" : false,
+        "edited" : false,
+        "id" : "f_1y84f39",
+        "keptByYou" : false,
+        "key" : "comfortable with python",
+        "order" : 3,
+        "scope" : "work",
+        "sources" : [
+          {
+            "aiKey" : "chatgpt",
+            "basis" : "inferred",
+            "importId" : "i_3ff9491637fc",
+            "mentions" : "few",
+            "originalText" : "Comfortable with Python",
+            "since" : "2024-09",
+            "source" : "past_chats"
+          },
+          {
+            "aiKey" : "gemini",
+            "basis" : "inferred",
+            "importId" : "i_44e4eb51f680",
+            "originalText" : "Comfortable with Python",
+            "source" : "saved_memory"
+          }
+        ],
+        "text" : "Comfortable with Python"
+      },
+      "f_6zb8os" : {
+        "category" : "interests",
+        "createdAt" : 818640000,
+        "deleted" : false,
+        "edited" : false,
+        "id" : "f_6zb8os",
+        "keptByYou" : false,
+        "key" : "enjoys cooking on weekends",
+        "order" : 11,
+        "scope" : "personal",
+        "sources" : [
+          {
+            "aiKey" : "gemini",
+            "basis" : "inferred",
+            "importId" : "i_44e4eb51f680",
+            "originalText" : "Enjoys cooking on weekends",
+            "source" : "saved_memory"
+          }
+        ],
+        "text" : "Enjoys cooking on weekends"
+      },
+      "f_akwzh3" : {
+        "category" : "interests",
+        "createdAt" : 818640000,
+        "deleted" : false,
+        "edited" : false,
+        "id" : "f_akwzh3",
+        "keptByYou" : false,
+        "key" : "cooks on weekends",
+        "order" : 5,
+        "scope" : "personal",
+        "sources" : [
+          {
+            "aiKey" : "chatgpt",
+            "basis" : "stated",
+            "importId" : "i_3ff9491637fc",
+            "mentions" : "often",
+            "originalText" : "Cooks on weekends",
+            "since" : "2025-11",
+            "source" : "past_chats"
+          }
+        ],
+        "text" : "Cooks on weekends"
+      },
+      "f_c1sdst" : {
+        "category" : "people",
+        "createdAt" : 818640000,
+        "deleted" : false,
+        "edited" : false,
+        "id" : "f_c1sdst",
+        "keptByYou" : false,
+        "key" : "has a sister in denver",
+        "order" : 6,
+        "scope" : "personal",
+        "sources" : [
+          {
+            "aiKey" : "chatgpt",
+            "basis" : "stated",
+            "importId" : "i_3ff9491637fc",
+            "mentions" : "once",
+            "originalText" : "Has a sister in Denver",
+            "since" : "2024-12",
+            "source" : "saved_memory"
+          }
+        ],
+        "text" : "Has a sister in Denver"
+      },
+      "f_cr99nc" : {
+        "category" : "work",
+        "createdAt" : 818640000,
+        "deleted" : false,
+        "edited" : false,
+        "id" : "f_cr99nc",
+        "keptByYou" : false,
+        "key" : "works in marketing",
+        "order" : 4,
+        "scope" : "work",
+        "sources" : [
+          {
+            "aiKey" : "chatgpt",
+            "basis" : "inferred",
+            "importId" : "i_3ff9491637fc",
+            "mentions" : "once",
+            "originalText" : "Works in marketing",
+            "since" : "2024-05",
+            "source" : "past_chats"
+          }
+        ],
+        "text" : "Works in marketing"
+      },
+      "f_g129rl" : {
+        "category" : "preferences",
+        "createdAt" : 818640000,
+        "deleted" : false,
+        "edited" : false,
+        "id" : "f_g129rl",
+        "keptByYou" : false,
+        "key" : "likes examples over theory",
+        "order" : 7,
+        "scope" : "personal",
+        "sources" : [
+          {
+            "aiKey" : "claude",
+            "basis" : "stated",
+            "importId" : "i_9dff79105e89",
+            "mentions" : "often",
+            "originalText" : "Likes examples over theory",
+            "since" : "2025-07",
+            "source" : "past_chats"
+          }
+        ],
+        "text" : "Likes examples over theory"
+      },
+      "f_knbfu2" : {
+        "category" : "interests",
+        "createdAt" : 818640000,
+        "deleted" : false,
+        "edited" : false,
+        "id" : "f_knbfu2",
+        "keptByYou" : false,
+        "key" : "training for a half marathon",
+        "order" : 1,
+        "scope" : "personal",
+        "sources" : [
+          {
+            "aiKey" : "chatgpt",
+            "basis" : "stated",
+            "importId" : "i_3ff9491637fc",
+            "mentions" : "few",
+            "originalText" : "Training for a half marathon",
+            "since" : "2026-02",
+            "source" : "past_chats"
+          },
+          {
+            "aiKey" : "claude",
+            "basis" : "stated",
+            "importId" : "i_9dff79105e89",
+            "mentions" : "few",
+            "originalText" : "Training for a half marathon",
+            "since" : "2026-03",
+            "source" : "past_chats"
+          }
+        ],
+        "text" : "Training for a half marathon"
+      },
+      "f_qna0xw" : {
+        "category" : "interests",
+        "createdAt" : 818640000,
+        "deleted" : false,
+        "edited" : false,
+        "id" : "f_qna0xw",
+        "keptByYou" : false,
+        "key" : "follows ai news",
+        "order" : 10,
+        "scope" : "personal",
+        "sources" : [
+          {
+            "aiKey" : "claude",
+            "basis" : "inferred",
+            "importId" : "i_9dff79105e89",
+            "mentions" : "few",
+            "originalText" : "Follows AI news",
+            "since" : "2025-09",
+            "source" : "past_chats"
+          },
+          {
+            "aiKey" : "gemini",
+            "basis" : "inferred",
+            "importId" : "i_44e4eb51f680",
+            "originalText" : "Follows AI news",
+            "source" : "saved_memory"
+          }
+        ],
+        "text" : "Follows AI news"
+      }
+    },
+    "forgetRequests" : {
+      "comfortable with python" : {
+        "asks" : [
+          {
+            "aiKey" : "gemini",
+            "at" : 818640100,
+            "checklist" : {
+
+            },
+            "status" : "stillReported"
+          }
+        ],
+        "text" : "Comfortable with Python"
+      },
+      "prefers short direct answers" : {
+        "asks" : [
+          {
+            "aiKey" : "gemini",
+            "at" : 818640100,
+            "checklist" : {
+
+            },
+            "status" : "stillReported"
+          }
+        ],
+        "text" : "Prefers short, direct answers (edited)"
+      }
+    },
+    "grades" : {
+      "comfortable with python" : {
+        "at" : 818640050,
+        "value" : "yes"
+      },
+      "cooks on weekends" : {
+        "at" : 818640052,
+        "value" : "yes"
+      },
+      "enjoys cooking on weekends" : {
+        "at" : 818640058,
+        "value" : "no"
+      },
+      "follows ai news" : {
+        "at" : 818640057,
+        "value" : "yes"
+      },
+      "has a cat named biscuit" : {
+        "at" : 818640059,
+        "value" : "no"
+      },
+      "has a sister in denver" : {
+        "at" : 818640053,
+        "value" : "yes"
+      },
+      "learning spanish" : {
+        "at" : 818640055,
+        "value" : "yes"
+      },
+      "likes examples over theory" : {
+        "at" : 818640054,
+        "value" : "yes"
+      },
+      "manages a small team" : {
+        "at" : 818640056,
+        "value" : "yes"
+      },
+      "prefers short direct answers" : {
+        "at" : 818640047,
+        "value" : "yes"
+      },
+      "training for a half marathon" : {
+        "at" : 818640048,
+        "value" : "yes"
+      },
+      "works in marketing" : {
+        "at" : 818640051,
+        "value" : "no"
+      }
+    },
+    "history" : [
+      {
+        "aiKey" : "chatgpt",
+        "at" : 818640000,
+        "facts" : 7
+      },
+      {
+        "aiKey" : "claude",
+        "at" : 818640000,
+        "facts" : 6
+      },
+      {
+        "aiKey" : "gemini",
+        "at" : 818640000,
+        "facts" : 5
+      },
+      {
+        "aiKey" : "gemini",
+        "at" : 818640200,
+        "facts" : 4
+      }
+    ],
+    "imports" : [
+      {
+        "aiKey" : "chatgpt",
+        "aiLabel" : "ChatGPT",
+        "complete" : true,
+        "id" : "i_3ff9491637fc",
+        "importedAt" : 818640000,
+        "memoryAccess" : [
+          "saved_memory",
+          "past_chats"
+        ],
+        "origin" : "asked"
+      },
+      {
+        "aiKey" : "claude",
+        "aiLabel" : "Claude",
+        "complete" : true,
+        "id" : "i_9dff79105e89",
+        "importedAt" : 818640000,
+        "memoryAccess" : [
+          "saved_memory",
+          "past_chats"
+        ],
+        "origin" : "asked"
+      },
+      {
+        "aiKey" : "gemini",
+        "aiLabel" : "Gemini",
+        "complete" : true,
+        "id" : "i_44e4eb51f680",
+        "importedAt" : 818640200,
+        "memoryAccess" : [
+          "saved_memory"
+        ],
+        "origin" : "asked"
+      }
+    ],
+    "nextOrder" : 13,
+    "privacyRequests" : [
+      {
+        "aiKey" : "chatgpt",
+        "body" : "Please send me a copy of my data.",
+        "channel" : {
+          "email" : {
+            "_0" : "privacy@example.com"
+          }
+        },
+        "createdAt" : 818640300,
+        "dueAt" : 822528400,
+        "events" : [
+          {
+            "at" : 818640400,
+            "kind" : "sent"
+          }
+        ],
+        "factKeys" : [
+          "comfortable with python",
+          "cooks on weekends"
+        ],
+        "id" : "req-1",
+        "jurisdictionId" : "us-ca",
+        "kinds" : [
+          "delete",
+          "access"
+        ],
+        "notes" : "Fictional",
+        "sentAt" : 818640400,
+        "stateName" : "California",
+        "subject" : "Access request"
+      }
+    ],
+    "schema" : 1,
+    "settings" : {
+      "appLock" : false,
+      "checkupReminder" : true,
+      "dismissed" : {
+        "sampleTip" : 818640500
+      },
+      "emails" : {
+        "chatgpt" : "sam@example.com"
+      },
+      "includeInBackups" : true,
+      "jurisdictionId" : "us-ca",
+      "motion" : false,
+      "name" : "Sam Sample",
+      "rememberIdentity" : true,
+      "stateName" : "California"
+    },
+    "updatedAt" : 818640200
+  }
+}
