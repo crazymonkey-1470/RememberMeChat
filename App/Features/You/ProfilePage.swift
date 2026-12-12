@@ -62,6 +62,7 @@ struct ProfilePage: View {
             .padding(20)
             .padding(.bottom, 24)
         }
+        .clipped() // Keep scrolling text inside the safe area above the floating tabs.
     }
 }
 

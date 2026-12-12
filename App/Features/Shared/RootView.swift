@@ -132,8 +132,8 @@ struct ToastView: View {
                     }
                 }
                 Spacer(minLength: 0)
-                if let action = toast.action, let title = toast.actionTitle {
-                    Button { model.performToastAction(action) } label: {
+                if let title = toast.actionTitle {
+                    Button { model.performToastAction(toast) } label: {
                         Text(title)
                             .font(Typo.bodyMedium)
                             .foregroundStyle(Tok.onHeading)

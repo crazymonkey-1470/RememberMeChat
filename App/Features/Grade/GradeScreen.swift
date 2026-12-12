@@ -115,13 +115,13 @@ struct GradeScreen: View {
 
     private func commit(_ fact: Fact, _ value: GradeValue) {
         guard !committing else { return }
+        let session = model.gradingSession
         committing = true
         hapticTrigger += 1
         withAnimation(.easeIn(duration: 0.26)) { offset = value.isRight ? 600 : -600 }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(260))
-            model.grade(fact.id, value)
-            model.gradedThisSession += 1
+            model.grade(fact.id, value, deckSession: session)
             offset = 0
             committing = false
         }
@@ -129,7 +129,6 @@ struct GradeScreen: View {
 
     private func undo() {
         guard model.undoLastGrade() != nil else { return }
-        model.gradedThisSession = max(0, model.gradedThisSession - 1)
         offset = 0
     }
 

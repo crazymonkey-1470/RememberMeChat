@@ -41,6 +41,64 @@ final class ClearSampleTests: XCTestCase {
         try FileManager.default.contentsOfDirectory(atPath: dir.path).filter { $0.hasPrefix("unreadable-") }
     }
 
+    func testSwitchingMapsClearsProgressAndRejectsPendingSwipes() throws {
+        let model = launch()
+        model.restore(mine())
+        let original = model.vault
+        let card = try XCTUnwrap(original.guessDeck().first)
+        let previous = model.gradingSession
+        model.grade(card.id, .yes, deckSession: previous)
+        XCTAssertEqual(model.gradedThisSession, 1)
+        model.loadSample()
+        XCTAssertEqual(model.gradedThisSession, 0)
+        XCTAssertNil(model.undoLastGrade())
+        let sample = try XCTUnwrap(model.vault.guessDeck().first)
+        model.grade(sample.id, .no, deckSession: model.gradingSession)
+        XCTAssertTrue(model.clearSample())
+        XCTAssertEqual(model.gradedThisSession, 0)
+        XCTAssertNil(model.undoLastGrade())
+        model.restore(original)
+        model.grade(card.id, .no, deckSession: previous)
+        XCTAssertEqual(model.vault.grades, original.grades)
+        XCTAssertNil(model.undoLastGrade())
+    }
+
+    func testUndoOnlyCountsDeckActionsAndCannotCrossMaps() throws {
+        let model = launch()
+        model.loadSample()
+        let card = try XCTUnwrap(model.vault.guessDeck().first)
+        model.grade(card.id, .yes, deckSession: model.gradingSession)
+        model.grade(card.id, .no)
+        XCTAssertEqual(model.undoLastGrade(), card.id)
+        XCTAssertEqual(model.gradedThisSession, 1)
+        XCTAssertEqual(model.undoLastGrade(), card.id)
+        XCTAssertEqual(model.gradedThisSession, 0)
+        model.deleteFact(card.id)
+        let undo = try XCTUnwrap(model.toast)
+        XCTAssertTrue(model.clearSample())
+        XCTAssertNil(model.toast)
+        model.performToastAction(undo)
+        XCTAssertTrue(model.vault.facts.isEmpty)
+    }
+
+    func testRestoreAndEraseInvalidatePendingUndo() throws {
+        let model = launch()
+        for erase in [false, true] {
+            model.restore(mine())
+            let card = try XCTUnwrap(model.vault.guessDeck().first)
+            model.grade(card.id, .yes, deckSession: model.gradingSession)
+            model.deleteFact(card.id)
+            let undo = try XCTUnwrap(model.toast)
+            if erase { XCTAssertTrue(model.deleteEverything()) }
+            else { model.restore(Vault(now: Date())) }
+            XCTAssertEqual(model.gradedThisSession, 0)
+            XCTAssertNil(model.undoLastGrade())
+            XCTAssertNil(model.toast)
+            model.performToastAction(undo)
+            XCTAssertTrue(model.vault.facts.isEmpty)
+        }
+    }
+
     func testClearingTheSampleBringsBackYourSavedMap() throws {
         let model = launch()
         model.restore(mine())
@@ -115,7 +173,11 @@ final class ClearSampleTests: XCTestCase {
         XCTAssertTrue(stuckModel.isSample)
         let saved = try Data(contentsOf: realURL)
 
+        let card = try XCTUnwrap(stuckModel.vault.guessDeck().first)
+        stuckModel.grade(card.id, .yes, deckSession: stuckModel.gradingSession)
         XCTAssertFalse(stuckModel.clearSample())
+        XCTAssertEqual(stuckModel.gradedThisSession, 1)
+        XCTAssertEqual(stuckModel.undoLastGrade(), card.id)
         XCTAssertTrue(stuckModel.isSample)
         XCTAssertEqual(stuckModel.sampleProblem, "The sample couldn't be cleared, so it stays for now. Your saved map wasn't changed. Try again.")
         XCTAssertNotNil(stuck.stored)

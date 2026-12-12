@@ -150,6 +150,7 @@ struct ComparePage: View {
             .padding(20)
             .padding(.bottom, 24)
         }
+        .clipped() // Keep scrolling text inside the safe area above the floating tabs.
     }
 
     // RMCCore.Category in full: in the app, a bare Category also matches the Objective-C runtime's Category type.
@@ -226,6 +227,7 @@ struct FactsPage: View {
             .padding(20)
             .padding(.bottom, 24)
         }
+        .clipped() // Keep scrolling text inside the safe area above the floating tabs.
         .scrollDismissesKeyboard(.interactively)
     }
 }

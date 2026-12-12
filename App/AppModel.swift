@@ -85,6 +85,7 @@ struct GradeUndo: Equatable {
     var factId: String
     var key: String
     var previous: Grade?
+    var fromDeck: Bool
 }
 
 /// App state. Every rule lives in RMCCore; this holds the vault, saves it, and tracks navigation.
@@ -107,10 +108,10 @@ final class AppModel {
     var deleteProblem: String?
     var isLocked = false
     var isCovered = false
-    var gradeUndoStack: [GradeUndo] = []
-    /// Cards graded since the app opened, for the deck's "3 of 5": kept here, not in the Grade page, so it lasts
-    /// while the page is closed and opened again, as it did when Grade was a tab.
-    var gradedThisSession = 0
+    private(set) var gradeUndoStack: [GradeUndo] = []
+    private(set) var gradingSession = UUID()
+    /// Only swiped cards count toward the deck. Undoing a detail-sheet edit leaves the counter alone.
+    var gradedThisSession: Int { gradeUndoStack.lazy.filter { $0.fromDeck }.count }
     /// Shown in Your data when the last restore failed.
     var restoreError: String?
     /// A reply shared from another app, waiting for the Add screen to open Review (phase 2, S1).
@@ -295,7 +296,7 @@ final class AppModel {
         vault.settings.appearance = appearance
         isSample = true
         sampleProblem = nil
-        resetNavigation()
+        resetMapSession()
         saveNow()
     }
 
@@ -329,14 +330,24 @@ final class AppModel {
             vault.settings.appearance = appearance
             saveNow()
         }
-        gradeUndoStack = []
-        resetNavigation()
+        resetMapSession()
         return true
     }
 
     static let unreadableMapMessage = "Your saved map couldn't be opened, so the sample stays for now. Nothing was deleted."
 
-    func resetNavigation() {
+    private func resetGrading() {
+        gradingSession = UUID()
+        gradeUndoStack = []
+    }
+
+    /// Only called after replacing the vault. Never let an old Undo put a fact into a different map.
+    private func resetMapSession() {
+        resetGrading()
+        toastTask?.cancel()
+        toastTask = nil
+        toast = nil
+        untickedInEarlierParts = [:]
         mapFilter = nil
         selectedGroupId = nil
         sheet = nil
@@ -400,9 +411,12 @@ final class AppModel {
 
     func fact(_ id: String) -> Fact? { vault.facts[id] }
 
-    func grade(_ factId: String, _ value: GradeValue?) {
+    func grade(_ factId: String, _ value: GradeValue?, deckSession: UUID? = nil) {
+        // A swipe finishes after its animation, possibly after a restore with the same fact IDs.
+        if let deckSession, deckSession != gradingSession { return }
         guard let fact = vault.facts[factId] else { return }
-        gradeUndoStack.append(GradeUndo(factId: factId, key: fact.key, previous: vault.grades[fact.key]))
+        gradeUndoStack.append(GradeUndo(factId: factId, key: fact.key, previous: vault.grades[fact.key],
+                                        fromDeck: deckSession != nil))
         mutate { $0.grade(factId: factId, value, now: Date()) }
     }
 
@@ -442,7 +456,8 @@ final class AppModel {
         }
     }
 
-    func performToastAction(_ action: ToastAction) {
+    func performToastAction(_ displayed: Toast) {
+        guard toast?.id == displayed.id, let action = displayed.action else { return }
         switch action {
         case .undoDelete(let removed): undoDelete(removed)
         case .gradeThem:
@@ -457,7 +472,7 @@ final class AppModel {
         var copy = vault
         let result = try copy.applyMerge(reply: reply, list: list, now: Date())
         vault = copy
-        gradeUndoStack = []
+        resetGrading()
         scheduleSave()
         return result
     }
@@ -478,8 +493,7 @@ final class AppModel {
             sampleProblem = nil
         }
         vault = restored
-        gradeUndoStack = []
-        resetNavigation()
+        resetMapSession()
         saveNow()
     }
 
@@ -497,14 +511,12 @@ final class AppModel {
             if shareStore.hasPending { left.append(shareStore.fileURL.lastPathComponent) }
         }
         sharedReply = nil
-        untickedInEarlierParts = [:]
         isSample = false
         sampleProblem = nil
         vault = Vault(now: Date())
-        gradeUndoStack = []
         loadProblem = nil
         Reminders.cancelAll()
-        resetNavigation()
+        resetMapSession()
         deleteProblem = left.isEmpty ? nil
             : "These files are still on this iPhone: \(left.joined(separator: ", ")). Try again. If they stay, deleting the app removes them."
         return left.isEmpty
