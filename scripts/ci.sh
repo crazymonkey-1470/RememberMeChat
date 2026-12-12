@@ -59,6 +59,12 @@ write_report() {
       echo '```'
       echo
     fi
+    if [ -d "$OUT/failures" ] && ls "$OUT/failures" | grep -q "\.png$"; then
+      echo "## Pictures of the failures"
+      echo "The screen as each failed check saw it, in failures/."
+      ls "$OUT/failures" | grep "\.png$" | sed 's/^/- /'
+      echo
+    fi
     echo "## Screenshots"
     ls "$OUT/screenshots" 2>/dev/null | sed 's/^/- /'
     if [ -d "$OUT/screenshots-6.9" ]; then
@@ -103,6 +109,21 @@ xcodebuild test -project RememberMeChat.xcodeproj -scheme RememberMeChat \
   CODE_SIGNING_ALLOWED=NO > "$OUT/xcodebuild.log" 2>&1
 XB=$?
 if [ "$XB" -eq 0 ]; then record "xcodebuild test" pass; else record "xcodebuild test" FAIL; fi
+# The pictures that go with failed checks (an audit's screen, the screen when a check gave up), for the ci-results
+# branch: the result bundle itself can't be downloaded from here. Named after their tests.
+if [ "$XB" -ne 0 ] && [ -d build/Tests.xcresult ]; then
+  if xcrun xcresulttool export attachments --path build/Tests.xcresult --output-path "$OUT/failures" --only-failures > "$OUT/failures.log" 2>&1; then
+    python3 - "$OUT/failures" >> "$OUT/failures.log" 2>&1 <<'PY' || true
+import json, os, re, sys
+folder = sys.argv[1]
+for test in json.load(open(os.path.join(folder, "manifest.json"))):
+    name = re.sub(r"[^A-Za-z0-9]+", "-", test["testIdentifier"]).strip("-")
+    for i, item in enumerate(test["attachments"], 1):
+        ext = os.path.splitext(item["exportedFileName"])[1]
+        os.rename(os.path.join(folder, item["exportedFileName"]), os.path.join(folder, f"{name}-{i}{ext}"))
+PY
+  fi
+fi
 grep -E "Executed [0-9]+ tests|\*\* TEST (SUCCEEDED|FAILED) \*\*|\*\* BUILD FAILED \*\*" "$OUT/xcodebuild.log" | tail -4 >> "$OUT/summary.txt" || true
 
 # 6. Screenshots (whenever the app was built, even if a test failed)

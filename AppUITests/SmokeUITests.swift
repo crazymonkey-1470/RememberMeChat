@@ -267,9 +267,16 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(slider.waitForExistence(timeout: 10))
         XCTAssertTrue((slider.value as? String ?? "").hasPrefix("Now, 13 things"), "\(slider.value ?? "")")
         slider.adjust(toNormalizedSliderPosition: 0)
-        // The sample's earliest date is ChatGPT's "Prefers short, direct answers", March 2024.
-        expectation(for: NSPredicate(format: "value == %@", "Mar 2024, 1 thing"), evaluatedWith: slider)
-        waitForExpectations(timeout: 5)
+        // The sample's earliest date is ChatGPT's "Prefers short, direct answers", March 2024. A failure says where
+        // the slider stopped, with a picture (CI publishes it).
+        let earliest = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Mar 2024, 1 thing"), object: slider)
+        if XCTWaiter().wait(for: [earliest], timeout: 5) != .completed {
+            var issue = XCTIssue(type: .assertionFailure,
+                                 compactDescription: "The slider reads '\(slider.value ?? "")' after moving to the start; it is at \(slider.frame)",
+                                 sourceCodeContext: XCTSourceCodeContext(location: XCTSourceCodeLocation(filePath: #filePath, lineNumber: #line)))
+            issue.add(XCTAttachment(screenshot: app.screenshot()))
+            record(issue)
+        }
         XCTAssertTrue(app.buttons["pill-Preferences"].exists)
         XCTAssertFalse(app.buttons["pill-Goals"].exists)
     }

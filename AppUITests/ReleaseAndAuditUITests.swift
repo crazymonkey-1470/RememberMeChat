@@ -100,6 +100,7 @@ class AccessibilityAuditTests: XCTestCase {
     @MainActor
     private func audit(_ app: XCUIApplication, _ screen: String, tabScreen: Bool = true, scrolls: Int = 2) throws {
         var found: [String] = []
+        var pictures: [XCTAttachment] = []
         for pass in 0...scrolls {
             // Let a sheet finish sliding and fading in first: a half-faded button fails the contrast check
             // (CI run 47810496370 flagged "Share my results" and "Close" on the results card that way).
@@ -116,13 +117,14 @@ class AccessibilityAuditTests: XCTestCase {
                     if let e = issue.element, e.exists {
                         if !e.frame.isEmpty, !clear.contains(e.frame), !self.isFixedBar(e, app) { return true }
                         element = "type \(e.elementType.rawValue), id '\(e.identifier)', \(e.frame.integral), label '\(e.label)'"
-                    } else if !pictured {
-                        // An issue with no element (such as text with no accessibility element) can't be pointed at,
-                        // so keep a picture of the screen as the audit saw it, in the test results.
+                    }
+                    // A picture of the screen as the audit saw it, once a pass, goes with the failure: an issue with no
+                    // element (such as text with no accessibility element) can't be pointed at any other way, and CI
+                    // publishes the failures' pictures.
+                    if !pictured {
                         let shot = XCTAttachment(screenshot: app.screenshot())
                         shot.name = "\(screen) pass \(pass): \(Self.name(issue.auditType))"
-                        shot.lifetime = .keepAlways
-                        self.add(shot)
+                        pictures.append(shot)
                         pictured = true
                     }
                     let line = "\(Self.name(issue.auditType)): \(issue.compactDescription) [\(element)]"
@@ -135,7 +137,12 @@ class AccessibilityAuditTests: XCTestCase {
             }
         }
         for line in found { print("AUDIT \(screen): \(line)") }
-        XCTAssertTrue(found.isEmpty, "\(screen): \(found.count) accessibility issue(s):\n" + found.joined(separator: "\n"))
+        guard !found.isEmpty else { return }
+        var failure = XCTIssue(type: .assertionFailure,
+                               compactDescription: "\(screen): \(found.count) accessibility issue(s):\n" + found.joined(separator: "\n"),
+                               sourceCodeContext: XCTSourceCodeContext(location: XCTSourceCodeLocation(filePath: #filePath, lineNumber: #line)))
+        for picture in pictures { failure.add(picture) }
+        record(failure)
     }
 
     /// Runs one audit and prints how long it took. An audit that runs out of time is run once more, and the retry is

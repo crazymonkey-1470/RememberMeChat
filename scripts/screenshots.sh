@@ -88,5 +88,7 @@ shot 34-map-light         -RMCSample YES -RMCScreen map -RMCAppearance light
 shot 35-grade-light       -RMCSample YES -RMCScreen grade -RMCAppearance light
 shot 36-you-light         -RMCSample YES -RMCScreen you -RMCAppearance light
 shot 37-data-light        -RMCSample YES -RMCScreen data -RMCAppearance light
+# Dec 12: a page pushed on the Profile tab, under its navigation bar, in light.
+shot 38-privacy-light     -RMCSample YES -RMCScreen privacy -RMCAppearance light
 xcrun simctl terminate "$DEV" "$BUNDLE_ID" >/dev/null 2>&1 || true
 exit $fail
