@@ -166,19 +166,44 @@ final class VaultTests: XCTestCase {
         XCTAssertEqual(v.facts.count, 1)
     }
 
-    func testMapGroupsCapAtEight() throws {
+    /// Dec 12 (Andrew): on the map, "Sensitive Info" takes Projects' place with the sensitive topics (People, Values,
+    /// Health) and sensitive words under any topic; project facts show under Work. So every topic fits, with no "More".
+    func testMapGroupsPutSensitiveFactsInSensitiveInfoAndProjectsUnderWork() throws {
         var v = Vault(now: day())
         let facts = Category.allCases.enumerated().flatMap { i, c in
             (0...i).map { #"{"text":"Fact \#(c.rawValue) \#($0)","category":"\#(c.rawValue)","basis":"stated"}"# }
         }.joined(separator: ",")
         try v.importReply("{\"ai\":\"Claude\",\"facts\":[\(facts)]}", pickedKey: "claude", now: day())
         let groups = v.mapGroups()
-        XCTAssertEqual(groups.count, 8)
-        XCTAssertEqual(groups.last?.title, "More")
-        XCTAssertEqual(groups.last?.categories, [.identity, .work, .skills, .projects])
-        XCTAssertEqual(groups.prefix(7).map(\.id), ["goals", "preferences", "people", "interests", "values", "health", "other"])
+        XCTAssertEqual(groups.map(\.id), ["identity", "work", "skills", "sensitive", "goals", "preferences", "interests", "other"])
+        XCTAssertEqual(groups.map(\.facts.count), [1, 2 + 4, 3, 7 + 9 + 10, 5, 6, 8, 11])
+        XCTAssertEqual(groups[1].categories, [.work, .projects])
+        XCTAssertEqual(groups[3].title, "Sensitive Info")
+        XCTAssertEqual(groups[3].categories, [.people, .values, .health])
         XCTAssertEqual(groups.map(\.facts.count).reduce(0, +), v.visibleFacts.count)
-        XCTAssertEqual(sampleVault().mapGroups().map(\.id), ["work", "skills", "goals", "preferences", "people", "interests", "other"])
+        // The same facts as the Sensitive things page.
+        XCTAssertEqual(Set(groups[3].facts.map(\.id)), Set(v.sensitiveGroups().flatMap(\.facts).map(\.id)))
+        // The profile's list keeps every topic.
+        XCTAssertEqual(v.topicGroups().map(\.id), Category.allCases.map(\.rawValue))
+        XCTAssertEqual(sampleVault().mapGroups().map(\.id), ["work", "skills", "sensitive", "goals", "preferences", "interests", "other"])
+    }
+
+    /// A fact with sensitive words under another topic moves to Sensitive Info on the map, and only on the map.
+    func testSensitiveWordsMoveAFactToSensitiveInfoOnTheMapOnly() throws {
+        var v = Vault(now: day())
+        try v.importReply(#"{"ai":"Claude","facts":[{"text":"Building a budgeting app","category":"projects","basis":"stated"},{"text":"Works as a nurse at a hospital","category":"work","basis":"stated"},{"text":"Has a sister in Ohio","category":"people","basis":"inferred"},{"text":"Writes Swift","category":"skills","basis":"stated"}]}"#, pickedKey: "claude", now: day())
+        let map = v.mapGroups()
+        XCTAssertEqual(map.map(\.id), ["work", "skills", "sensitive"])
+        XCTAssertEqual(map.map { $0.facts.map(\.text) }, [["Building a budgeting app"], ["Writes Swift"],
+                                                          ["Works as a nurse at a hospital", "Has a sister in Ohio"]])
+        XCTAssertEqual(map[0].categories, [.projects])
+        XCTAssertEqual(map[2].categories, [.work, .people])
+        XCTAssertEqual(v.sensitiveCount, 2)
+        XCTAssertEqual(v.topicGroups().map(\.id), ["work", "skills", "projects", "people"])
+        XCTAssertEqual(v.topicGroups()[0].facts.map(\.text), ["Works as a nurse at a hospital"])
+        // The map as of a month uses the same rule.
+        let first = try XCTUnwrap(v.visibleFacts.first { $0.text == "Has a sister in Ohio" })
+        XCTAssertEqual(v.mapGroups(facts: [first]).map(\.id), ["sensitive"])
     }
 
     func testGradeDeckOrder() {

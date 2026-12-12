@@ -277,6 +277,24 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Profile"].exists)
     }
 
+    // Dec 12 (Andrew): the map's title is "Visual Map of AI's Knowledge", with no "What AI Knows" label over it, and
+    // Sensitive Info is a topic in Projects' place. The sample's one sensitive fact, about a person, is there, not
+    // under People; the profile still lists it under People.
+    @MainActor
+    func testTheMapsTitleAndSensitiveInfo() {
+        let app = launch(["-RMCSample", "YES", "-RMCScreen", "map"])
+        XCTAssertTrue(app.staticTexts["Visual Map of AI's Knowledge"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["What AI Knows"].exists)
+        let sensitive = app.buttons["pill-Sensitive Info"]
+        XCTAssertTrue(sensitive.exists)
+        XCTAssertFalse(app.buttons["pill-People"].exists)
+        XCTAssertFalse(app.buttons["pill-Projects"].exists)
+        sensitive.tap()
+        XCTAssertTrue(text(app, containing: "Has a sister in Denver").waitForExistence(timeout: 5))
+        let profile = launch(["-RMCSample", "YES", "-RMCScreen", "profile"])
+        XCTAssertTrue(profile.buttons["profileTopic-people"].waitForExistence(timeout: 10))
+    }
+
     // Dec 10: the time slider fills the map in, month by month, from when each AI says it learned each thing.
     @MainActor
     func testTimeSliderShowsTheMapAsOfAMonth() {

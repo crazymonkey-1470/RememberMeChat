@@ -511,11 +511,33 @@ extension Vault {
         }
     }
 
-    /// Pills for the map: categories with at least one visible fact, in display order.
-    /// With more than 8, the 7 largest plus "More" (which holds the rest). `subset` limits the map to some of the
-    /// visible facts (the map as of a month on the timeline).
+    /// Pills for the map: topics with at least one visible fact, in display order. "Sensitive Info" takes Projects'
+    /// place and holds every fact the Sensitive things page lists, out of its usual topic; project facts show under
+    /// Work (Andrew, Dec 12: the map only, so the profile's list and All facts keep every topic). With more than 8,
+    /// the 7 largest plus "More" (which holds the rest). `subset` limits the map to some of the visible facts (the map
+    /// as of a month on the timeline).
     public func mapGroups(facts subset: [Fact]? = nil) -> [MapGroup] {
-        var groups = topicGroups(facts: subset)
+        let visible = subset ?? visibleFacts
+        let sensitive = visible.filter(SensitiveKind.isSensitive)
+        let others = visible.filter { !SensitiveKind.isSensitive($0) }
+        var groups: [MapGroup] = []
+        for category in Category.allCases {
+            let members: [Category]
+            switch category {
+            case .projects:
+                if !sensitive.isEmpty {
+                    let categories = Category.allCases.filter { c in sensitive.contains { $0.category == c } }
+                    groups.append(MapGroup(id: MapGroup.sensitiveId, title: MapGroup.sensitiveTitle, categories: categories, facts: sensitive))
+                }
+                continue
+            case .work: members = [.work, .projects]
+            default: members = [category]
+            }
+            let list = others.filter { members.contains($0.category) }
+            guard !list.isEmpty else { continue }
+            groups.append(MapGroup(id: category.rawValue, title: category.title,
+                                   categories: members.filter { c in list.contains { $0.category == c } }, facts: list))
+        }
         guard groups.count > 8 else { return groups }
         let largest = Set(groups.enumerated()
             .sorted { $0.element.facts.count != $1.element.facts.count ? $0.element.facts.count > $1.element.facts.count : $0.offset < $1.offset }
@@ -595,6 +617,10 @@ public struct MapGroup: Sendable, Equatable, Identifiable {
     public var title: String
     public var categories: [Category]
     public var facts: [Fact]
+
+    /// The map's group of sensitive facts (Dec 12).
+    public static let sensitiveId = "sensitive"
+    public static let sensitiveTitle = "Sensitive Info"
 }
 
 public struct ForgetListEntry: Sendable, Equatable, Identifiable {

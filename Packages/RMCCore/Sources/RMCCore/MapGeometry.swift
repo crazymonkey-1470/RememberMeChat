@@ -123,14 +123,21 @@ public enum MapGeometry {
                 point = clampCluster(point)
                 if hitsPill(point, pills) {
                     // Clamping can push a cluster back onto a pill at the hero's edge: look nearby for a free spot,
-                    // nearest angle first, then other radii.
-                    search: for dAngle in [0.0, 6, -6, 12, -12, 18, -18, 24, -24] {
-                        for dr in [0.0, -8, -16, 8, 16, -24] {
-                            let candidate = clampCluster(MapPoint(x: center.x + (r + dr) * cos(rad(angle + dAngle)),
-                                                                  y: center.y + (r + dr) * sin(rad(angle + dAngle))))
-                            if !hitsPill(candidate, pills) && !youRect.intersects(box(candidate)) {
-                                point = candidate
-                                break search
+                    // nearest angle first, then other radii. When none is free (a full map at the largest text sizes,
+                    // Dec 12), look further.
+                    let near: [(angles: [Double], radii: [Double])] = [
+                        ([0, 6, -6, 12, -12, 18, -18, 24, -24], [0, -8, -16, 8, 16, -24]),
+                        ([30, -30, 36, -36, 42, -42, 48, -48], [0, -8, -16, -24, -32, 8, 16, 24]),
+                    ]
+                    search: for (angles, radii) in near {
+                        for dAngle in angles {
+                            for dr in radii {
+                                let candidate = clampCluster(MapPoint(x: center.x + (r + dr) * cos(rad(angle + dAngle)),
+                                                                      y: center.y + (r + dr) * sin(rad(angle + dAngle))))
+                                if !hitsPill(candidate, pills) && !youRect.intersects(box(candidate)) {
+                                    point = candidate
+                                    break search
+                                }
                             }
                         }
                     }
@@ -169,19 +176,47 @@ public enum MapGeometry {
                     moved = true
                 }
             }
-            for i in pills.indices where pills[i].rect.intersects(youRect) {
-                // Move straight away from the You node, vertically (there's more room above and below).
-                let you = youRect
-                if pills[i].rect.center.y < center.y {
-                    pills[i].rect.center.y = you.minY - pills[i].rect.size.height / 2 - 4
-                } else {
-                    pills[i].rect.center.y = you.maxY + pills[i].rect.size.height / 2 + 4
-                }
-                moved = true
-            }
+            if moveOffYou(&pills) { moved = true }
             for i in pills.indices { clamp(&pills[i]) }
             if !moved { break }
         }
+        // Two pills one above the other at a side can't be pushed apart sideways once one reaches the edge: wide pills
+        // at the largest text sizes, such as Sensitive Info over Goals (Dec 12). What still overlaps is pushed apart up
+        // and down. A layout the sideways pass settles stays as it was.
+        guard pills.indices.contains(where: { i in pills.indices.contains { j in j > i && pills[i].rect.intersects(pills[j].rect) } })
+        else { return }
+        for _ in 0..<12 {
+            var moved = false
+            for i in pills.indices {
+                for j in pills.indices where j > i && pills[i].rect.intersects(pills[j].rect) {
+                    let overlap = min(pills[i].rect.maxY, pills[j].rect.maxY) - max(pills[i].rect.minY, pills[j].rect.minY)
+                    let push = overlap / 2 + 4
+                    let iIsAbove = pills[i].rect.center.y < pills[j].rect.center.y
+                        || (pills[i].rect.center.y == pills[j].rect.center.y && i < j)
+                    pills[i].rect.center.y += iIsAbove ? -push : push
+                    pills[j].rect.center.y += iIsAbove ? push : -push
+                    moved = true
+                }
+            }
+            if moveOffYou(&pills) { moved = true }
+            for i in pills.indices { clamp(&pills[i]) }
+            if !moved { break }
+        }
+    }
+
+    /// Moves any pill on the You node straight away from it, vertically (there's more room above and below).
+    static func moveOffYou(_ pills: inout [MapPill]) -> Bool {
+        var moved = false
+        for i in pills.indices where pills[i].rect.intersects(youRect) {
+            let you = youRect
+            if pills[i].rect.center.y < center.y {
+                pills[i].rect.center.y = you.minY - pills[i].rect.size.height / 2 - 4
+            } else {
+                pills[i].rect.center.y = you.maxY + pills[i].rect.size.height / 2 + 4
+            }
+            moved = true
+        }
+        return moved
     }
 
     static func clamp(_ pill: inout MapPill) {

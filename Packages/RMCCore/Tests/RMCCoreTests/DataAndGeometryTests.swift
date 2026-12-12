@@ -229,6 +229,61 @@ final class GeometryTests: XCTestCase {
         }
     }
 
+    /// Dec 12: "Sensitive Info", the longest pill, in Projects' place: the sample's map and the most a map can have
+    /// (8 topics), at the default text size and as wide as Dynamic Type xxLarge makes the pills. At xxLarge it sat on
+    /// Goals until overlaps the sideways pass leaves are pushed apart up and down.
+    func testSensitiveInfoFitsWithTheOtherPills() {
+        let sample: [(String, Int)] = [("Work", 2), ("Skills", 2), ("Sensitive Info", 1), ("Goals", 2), ("Preferences", 2), ("Interests", 3), ("Other", 1)]
+        let full: [(String, Int)] = [("Identity", 3), ("Work", 6), ("Skills", 4), ("Sensitive Info", 16), ("Goals", 5),
+                                     ("Preferences", 6), ("Interests", 8), ("Other", 11)]
+        for topics in [sample, full] {
+            for (perChar, extra, height) in [(7.0, 40.0, 44.0), (9.5, 52.0, 48.0)] {
+                let layout = MapGeometry.layout(topics.map { name, k in
+                    MapCategoryInput(id: name, pillSize: MapSize(width: perChar * Double(name.count) + extra, height: height),
+                                     facts: (0..<k).map { MapFactInput(id: "\(name)\($0)", aiCount: 1 + $0 % 3) })
+                })
+                assertNoOverlaps(layout)
+                for c in layout.clusters {
+                    for pill in layout.pills {
+                        XCTAssertFalse(pill.rect.intersects(MapGeometry.box(c.point)), "\(c.factId) overlaps \(pill.id) at \(perChar)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// Every set of the map's topics (Dec 12), with 1, 4 and 16 facts each, at both pill sizes: no pill on another, on
+    /// You or past the edge, and no fact's dots on a pill.
+    func testEveryMixOfTheMapsTopicsFits() {
+        let topics = ["Identity", "Work", "Skills", "Sensitive Info", "Goals", "Preferences", "Interests", "Other"]
+        for mask in 1..<(1 << topics.count) {
+            let names = topics.indices.filter { mask & (1 << $0) != 0 }.map { topics[$0] }
+            for k in [1, 4, 16] {
+                for (perChar, extra, height) in [(7.0, 40.0, 44.0), (9.5, 52.0, 48.0)] {
+                    let layout = MapGeometry.layout(names.map { name in
+                        MapCategoryInput(id: name, pillSize: MapSize(width: perChar * Double(name.count) + extra, height: height),
+                                         facts: (0..<k).map { MapFactInput(id: "\(name)\($0)", aiCount: 1 + $0 % 3) })
+                    })
+                    assertNoOverlaps(layout)
+                    for c in layout.clusters {
+                        for pill in layout.pills where pill.rect.intersects(MapGeometry.box(c.point)) {
+                            XCTFail("\(c.factId) on \(pill.id) with \(names), \(k) each, at \(perChar)")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// A layout the sideways pass settles isn't moved up or down: the sample of builds 3 to 5 is where it was.
+    func testTheSecondPassLeavesSettledLayoutsAlone() {
+        let layout = MapGeometry.layout(input(["Work", "Skills", "Goals", "Preferences", "People", "Interests", "Other"]))
+        for (i, pill) in layout.pills.enumerated() {
+            XCTAssertEqual(pill.rect.center.y, 175 + MapGeometry.pillRadiusY * sin(MapGeometry.pillAngle(i, of: 7) * .pi / 180),
+                           accuracy: 0.001, pill.id)
+        }
+    }
+
     func testFactPlacement() {
         let one = MapGeometry.layout([MapCategoryInput(id: "a", pillSize: MapSize(width: 60, height: 44), facts: [MapFactInput(id: "x", aiCount: 1)]),
                                       MapCategoryInput(id: "b", pillSize: MapSize(width: 60, height: 44), facts: [])])

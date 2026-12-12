@@ -117,13 +117,14 @@ final class MapFairnessTests: XCTestCase {
         }
     }
 
-    /// The profile lists every topic on its own; the map folds the smallest into "More" past 8.
+    /// The profile lists every topic on its own; the map puts project facts under Work and the sensitive ones in
+    /// Sensitive Info (Dec 12).
     func testTheProfileListsEveryTopic() throws {
         var v = Vault(now: Date(timeIntervalSince1970: 1_780_000_000))
         let facts = RMCCore.Category.allCases.map { #"{"text":"Fact about \#($0.rawValue)","category":"\#($0.rawValue)","basis":"stated"}"# }
             .joined(separator: ",")
         try v.importReply("{\"ai\":\"Claude\",\"facts\":[\(facts)]}", pickedKey: "claude", now: Date(timeIntervalSince1970: 1_780_000_000))
         XCTAssertEqual(v.topicGroups().map(\.id), RMCCore.Category.allCases.map(\.rawValue))
-        XCTAssertEqual(v.mapGroups().count, 8)
+        XCTAssertEqual(v.mapGroups().map(\.id), ["identity", "work", "skills", "sensitive", "goals", "preferences", "interests", "other"])
     }
 }
