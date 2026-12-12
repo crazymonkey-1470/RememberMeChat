@@ -20,8 +20,11 @@ final class ReleaseBehaviorTests: XCTestCase {
 
 /// Phase 2, P3: Xcode's accessibility audit on the main screens, at the top and after scrolling. Every issue on a
 /// screen is listed in one failure message, so one CI run shows them all. Exclusions are filtered in `ignored` with
-/// a reason in DECISIONS.md.
-final class AccessibilityAuditTests: XCTestCase {
+/// a reason in DECISIONS.md. These run in dark mode; `LightModeAccessibilityAuditTests` runs every one in light mode.
+class AccessibilityAuditTests: XCTestCase {
+    /// The mode every screen is audited in.
+    var appearance: String { "dark" }
+
     override func setUp() {
         continueAfterFailure = true
     }
@@ -29,7 +32,7 @@ final class AccessibilityAuditTests: XCTestCase {
     @MainActor
     private func launch(_ extra: [String]) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-RMCResetState", "YES", "-RMCMotion", "NO"] + extra
+        app.launchArguments = ["-RMCResetState", "YES", "-RMCMotion", "NO", "-RMCAppearance", appearance] + extra
         app.launch()
         return app
     }
@@ -271,5 +274,16 @@ final class AccessibilityAuditTests: XCTestCase {
         let window = app.windows.firstMatch.frame
         XCTAssertGreaterThanOrEqual(card.frame.minX, window.minX, "card starts off screen: \(card.frame)")
         XCTAssertLessThanOrEqual(card.frame.maxX, window.maxX, "card ends off screen: \(card.frame)")
+    }
+}
+
+/// Light mode (Dec 11): every audit above, contrast included, on the light colors.
+final class LightModeAccessibilityAuditTests: AccessibilityAuditTests {
+    override var appearance: String { "light" }
+
+    /// A layout check at the largest text size; the mode doesn't change it, and the dark run covers it.
+    @MainActor
+    override func testGradeCardFitsTheScreenAtTheLargestTextSize() throws {
+        throw XCTSkip("Layout only: covered by AccessibilityAuditTests")
     }
 }

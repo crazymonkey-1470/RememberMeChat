@@ -11,7 +11,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(isEnabled ? Tok.onHeading : Tok.muted)
             .frame(maxWidth: .infinity, minHeight: 48)
             .padding(.horizontal, 16)
-            .background(Capsule().fill(isEnabled ? Tok.heading.opacity(configuration.isPressed ? 0.8 : 1) : Tok.pillBorder))
+            .background(Capsule().fill(isEnabled ? Tok.heading.opacity(configuration.isPressed ? 0.8 : 1) : Tok.disabledFill))
             .contentShape(Capsule())
     }
 }

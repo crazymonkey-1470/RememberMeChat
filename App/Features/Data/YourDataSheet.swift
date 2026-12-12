@@ -97,6 +97,17 @@ struct YourDataSheet: View {
                     // Settings
                     VStack(alignment: .leading, spacing: 4) {
                         SectionLabel("Settings", icon: "gearshape")
+                        // Light mode (Dec 11): follows the iPhone unless Light or Dark is picked here.
+                        Text("Appearance").font(Typo.body).foregroundStyle(Tok.text)
+                            .accessibilityAddTraits(.isHeader)
+                        FlowChips(choices: ["system", "light", "dark"], selected: model.vault.settings.appearance ?? "system",
+                                  label: { ["system": "Match iPhone", "light": "Light", "dark": "Dark"][$0] ?? $0 },
+                                  color: { _ in nil }) { key in
+                            model.mutate { $0.settings.appearance = key == "system" ? nil : key }
+                        }
+                        .padding(.vertical, 4)
+                        MetaText("Match iPhone follows your iPhone's Light or Dark setting.")
+                            .padding(.bottom, 8)
                         Toggle("Motion", isOn: Binding(
                             get: { model.vault.settings.motion && !reduceMotion },
                             set: { value in model.mutate { $0.settings.motion = value } }))

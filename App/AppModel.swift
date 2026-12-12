@@ -266,11 +266,23 @@ final class AppModel {
 
     var motionEnabled: Bool { vault.settings.motion && launch.motion != false }
 
+    /// Light or dark as chosen in Settings; nil follows the iPhone (light mode, Dec 11).
+    var colorScheme: ColorScheme? {
+        switch launch.appearance ?? vault.settings.appearance {
+        case "light": return .light
+        case "dark": return .dark
+        default: return nil
+        }
+    }
+
     // MARK: Sample
 
     func loadSample() {
         saveNow()
+        // The sample has its own settings; it keeps the light or dark choice, so the app doesn't change color.
+        let appearance = vault.settings.appearance
         vault = SamplePerson.vault(now: Date())
+        vault.settings.appearance = appearance
         isSample = true
         resetNavigation()
         saveNow()
@@ -279,7 +291,13 @@ final class AppModel {
     func clearSample() {
         try? sampleStore.delete()
         isSample = false
+        // A light or dark choice made while the sample was open stays.
+        let appearance = vault.settings.appearance
         vault = (try? realStore.load()) ?? Vault(now: Date())
+        if vault.settings.appearance != appearance {
+            vault.settings.appearance = appearance
+            saveNow()
+        }
         gradeUndoStack = []
         resetNavigation()
     }

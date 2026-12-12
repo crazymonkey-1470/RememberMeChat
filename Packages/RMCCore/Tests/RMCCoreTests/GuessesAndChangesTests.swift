@@ -167,6 +167,20 @@ final class GuessesAndChangesTests: XCTestCase {
         XCTAssertEqual(old.visibleFacts.map(\.text), ["Plays chess"])
     }
 
+    /// Light mode (Dec 11): a file saved before it follows the iPhone, and a choice survives saving and opening.
+    func testTheLightOrDarkChoiceIsSavedAndOlderFilesFollowTheIPhone() throws {
+        var v = Vault(now: day())
+        XCTAssertNil(v.settings.appearance)
+        v.settings.appearance = "light"
+        let saved = try Backup.encodeVault(v)
+        XCTAssertEqual(try Backup.decodeVault(saved).settings.appearance, "light")
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: saved) as? [String: Any])
+        var settings = try XCTUnwrap(object["settings"] as? [String: Any])
+        settings["appearance"] = nil
+        object["settings"] = settings
+        XCTAssertNil(try Backup.decodeVault(JSONSerialization.data(withJSONObject: object)).settings.appearance)
+    }
+
     // MARK: Get more
 
     func testGetMoreAsksAgainTopicByTopicWithAHint() {
