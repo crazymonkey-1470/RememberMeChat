@@ -52,13 +52,6 @@ write_report() {
       echo '```'
       echo
     fi
-    if [ -f "$OUT/xcodebuild.log" ] && grep -qE "^AUDIT-RETRY |^AUDIT-TIME .*: ([2-9][0-9]|[0-9]{3,})\.[0-9] s" "$OUT/xcodebuild.log"; then
-      echo "## Slow or retried accessibility audits"
-      echo '```'
-      grep -E "^AUDIT-RETRY |^AUDIT-TIME .*: ([2-9][0-9]|[0-9]{3,})\.[0-9] s" "$OUT/xcodebuild.log" | head -40
-      echo '```'
-      echo
-    fi
     echo "## Screenshots"
     ls "$OUT/screenshots" 2>/dev/null | sed 's/^/- /'
     if [ -d "$OUT/screenshots-6.9" ]; then

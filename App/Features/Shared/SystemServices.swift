@@ -18,36 +18,27 @@ enum Clipboard {
 
 /// Opens an AI's app (Andrew, Dec 11: "Open ChatGPT" went to the website though the app was installed). Tries each
 /// of `links.app` in turn: a universal link only if an installed app claims it, a scheme only if an app answers to it.
-/// The first that opens an app wins; if none does, `links.web` opens in the browser. A link that doesn't work does
-/// nothing, so trying several is safe. Opening a link is the system's job: What AI Knows itself still sends nothing.
+/// Stop at the first successful handoff. The website fallback lets iOS handle the HTTPS link normally.
 @MainActor
 enum AppOpener {
     private static var opening = false
 
-    /// How a link is handed to the system: the URL, and whether only an installed app may open it. Tests replace it.
-    typealias Opener = @MainActor @Sendable (URL, _ appOnly: Bool) async -> Bool
-
-    static let system: Opener = { url, appOnly in
-        await UIApplication.shared.open(url, options: appOnly ? [.universalLinksOnly: true] : [:])
-    }
-
-    /// Returns true if an app opened (false: the website opened, or nothing did, or another open was still going).
+    /// Returns true if an app opened (false: the website opened, or nothing did).
     @discardableResult
-    static func open(_ links: AppLinks, using opener: Opener = system) async -> Bool {
-        // A quick second tap while the first is still being handed to the system doesn't start a second one, which
-        // could open the website as well (Codex review, Dec 11).
+    static func open(_ links: AppLinks) async -> Bool {
+        // A rapid second tap during UIKit's first handoff should not trigger another fallback.
         guard !opening else { return false }
         opening = true
         defer { opening = false }
         for link in links.app {
             switch link {
             case .universal(let url):
-                if await opener(url, true) { return true }
+                if await UIApplication.shared.open(url, options: [.universalLinksOnly: true]) { return true }
             case .scheme(let url):
-                if await opener(url, false) { return true }
+                if await UIApplication.shared.open(url) { return true }
             }
         }
-        if let web = links.web { _ = await opener(web, false) }
+        if let web = links.web { _ = await UIApplication.shared.open(web) }
         return false
     }
 }

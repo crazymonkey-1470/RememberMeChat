@@ -302,26 +302,6 @@ final class SmokeUITests: XCTestCase {
         }
     }
 
-    // Build 4: adding an AI while the sample is open clears the sample first. If the saved map can't be opened,
-    // the sample stays, nothing is deleted and nothing is added.
-    @MainActor
-    func testAnUnreadableSavedMapKeepsTheSampleWhenAddingAnAI() {
-        let app = launch(["-RMCSample", "YES", "-RMCUnreadableMap", "YES", "-RMCPasteFixture", "01-clean-fenced"])
-        XCTAssertTrue(app.buttons["clearSample"].waitForExistence(timeout: 10))
-        app.tabBars.buttons["Add an AI"].tap()
-        let add = app.buttons["addToMap"]
-        XCTAssertTrue(add.waitForExistence(timeout: 5))
-        add.tap()
-        let confirm = app.alerts.buttons["Clear sample"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
-        confirm.tap()
-        let problem = app.descendants(matching: .any)["sampleProblem"]
-        XCTAssertTrue(problem.waitForExistence(timeout: 5))
-        XCTAssertEqual(problem.label, "Your saved map couldn't be opened, so the sample stays for now. Nothing was deleted.")
-        XCTAssertTrue(app.buttons["clearSample"].exists)
-        XCTAssertFalse(app.staticTexts["7 facts from ChatGPT"].waitForExistence(timeout: 2), "nothing is read or added")
-    }
-
     // "Open ChatGPT" copies the prompt and opens ChatGPT with it. Not tapped here: it would leave the app.
     @MainActor
     func testAddOffersToOpenTheAIWithThePrompt() {
@@ -332,31 +312,10 @@ final class SmokeUITests: XCTestCase {
         let open = app.buttons["openAI"]
         XCTAssertTrue(open.waitForExistence(timeout: 5))
         XCTAssertEqual(open.label, "Open ChatGPT")
-        // The wait note sits above the buttons, so it's read before they're tapped.
-        let wait = app.staticTexts["waitNote"]
-        XCTAssertTrue(wait.exists)
-        XCTAssertTrue(wait.label.contains("ChatGPT can take a minute or two to answer"))
-        XCTAssertLessThan(wait.frame.minY, app.buttons["copyPrompt"].frame.minY)
         XCTAssertTrue(text(app, containing: "copies the prompt and starts a new chat with it").exists)
         XCTAssertTrue(text(app, containing: "Share › What AI Knows").exists)
-
-        // Another AI: the note names it and still comes before the buttons; the help says what its button really does.
-        app.buttons["pick-Gemini"].tap()
-        XCTAssertTrue(wait.label.contains("Gemini can take a minute or two to answer"), wait.label)
-        XCTAssertLessThan(wait.frame.minY, app.buttons["copyPrompt"].frame.minY)
-        XCTAssertLessThan(wait.frame.minY, open.frame.minY)
-        XCTAssertEqual(open.label, "Open Gemini")
-        XCTAssertTrue(text(app, containing: "Gemini opens without the prompt, so tap the message box, tap Paste, and send.").exists)
-        // Muse's chat is in Instagram's messages (Dec 12).
-        let muse = app.buttons["pick-Muse"]
-        if !muse.isHittable { app.swipeUp() }
-        muse.tap()
-        XCTAssertEqual(open.label, "Open Instagram")
-        XCTAssertTrue(text(app, containing: "Start a chat with Muse in your messages").exists)
-        XCTAssertTrue(app.staticTexts["aiTip"].label.contains("US, Canada, Mexico, Japan and Singapore"))
     }
 
-    // Codex review, Dec 11: an open Profile fact is a full 44-point target, and the disclosures say whether they're open.
     @MainActor
     func testProfileAndSensitiveDisclosuresExposeTheirState() {
         let profile = launch(["-RMCSample", "YES", "-RMCScreen", "profile"])
@@ -369,17 +328,10 @@ final class SmokeUITests: XCTestCase {
         work.tap()
         XCTAssertEqual(work.value as? String, "Open")
         XCTAssertTrue(fact.waitForExistence(timeout: 5))
-        XCTAssertGreaterThanOrEqual(fact.frame.height, 44, "An open Profile fact needs a full-sized hit area")
+        XCTAssertGreaterThanOrEqual(fact.frame.height, 44, "The expanded profile fact needs a full-sized hit area")
         work.tap()
         XCTAssertEqual(work.value as? String, "Closed")
         XCTAssertFalse(fact.exists)
-        // Open all, then Close all.
-        let openAll = profile.buttons["profileOpenAll"]
-        if !openAll.isHittable { profile.swipeDown() }
-        openAll.tap()
-        XCTAssertEqual(work.value as? String, "Open")
-        openAll.tap()
-        XCTAssertEqual(work.value as? String, "Closed")
 
         let sensitive = launch(["-RMCSample", "YES", "-RMCScreen", "sensitive"])
         let people = sensitive.buttons["sensitiveGroup-people"]
@@ -398,48 +350,5 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["5 facts from ChatGPT"].waitForExistence(timeout: 5))
         XCTAssertTrue(text(app, containing: "This reply wasn't in the usual format, so check each item before adding.").exists)
         XCTAssertEqual(app.buttons["reviewAdd"].label, "Add 5 facts")
-    }
-
-    // Light mode (Dec 11)
-
-    /// How bright the screen is at a point of plain background (0 black, 1 white), from a screenshot.
-    @MainActor
-    private func brightness(_ app: XCUIApplication, x: Double = 0.01, y: Double = 0.5) -> Double {
-        Thread.sleep(forTimeInterval: 1) // let the change finish
-        guard let image = app.screenshot().image.cgImage,
-              let pixel = image.cropping(to: CGRect(x: Int(Double(image.width) * x), y: Int(Double(image.height) * y),
-                                                    width: 1, height: 1)) else { return -1 }
-        var rgba = [UInt8](repeating: 0, count: 4)
-        let drawn = rgba.withUnsafeMutableBytes { bytes -> Bool in
-            guard let context = CGContext(data: bytes.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
-                                          space: CGColorSpaceCreateDeviceRGB(),
-                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
-            context.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
-            return true
-        }
-        return drawn ? Double(Int(rgba[0]) + Int(rgba[1]) + Int(rgba[2])) / (3 * 255) : -1
-    }
-
-    /// Appearance in Settings: Match iPhone at first, then Light and Dark change the whole screen, and Match iPhone
-    /// goes back to the iPhone's own setting.
-    @MainActor
-    func testAppearanceSwitchesBetweenLightAndDark() throws {
-        let app = launch(["-RMCSample", "YES", "-RMCScreen", "data"])
-        let system = app.buttons["pick-Match iPhone"]
-        XCTAssertTrue(system.waitForExistence(timeout: 10))
-        XCTAssertTrue(system.isSelected)
-        let iPhone = brightness(app)
-
-        app.buttons["pick-Light"].tap()
-        XCTAssertTrue(app.buttons["pick-Light"].isSelected)
-        XCTAssertGreaterThan(brightness(app), 0.8, "Light should give a light background")
-
-        app.buttons["pick-Dark"].tap()
-        XCTAssertTrue(app.buttons["pick-Dark"].isSelected)
-        XCTAssertLessThan(brightness(app), 0.2, "Dark should give a dark background")
-
-        system.tap()
-        XCTAssertTrue(system.isSelected)
-        XCTAssertEqual(brightness(app), iPhone, accuracy: 0.05, "Match iPhone should go back to the iPhone's setting")
     }
 }

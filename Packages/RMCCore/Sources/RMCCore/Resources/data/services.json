@@ -17,7 +17,7 @@
   },
   "services": [
     {
-      "key": "chatgpt", "label": "ChatGPT", "company": "OpenAI", "color": "#5FE0B5", "colorLight": "#0BA275",
+      "key": "chatgpt", "label": "ChatGPT", "company": "OpenAI", "color": "#5FE0B5",
       "match": ["chat ?gpt", "openai", "\\bgpt"],
       "website": "https://chatgpt.com",
       "more": "Include your memory summary and what you can reference from past chats.",
@@ -47,7 +47,7 @@
       ]
     },
     {
-      "key": "claude", "label": "Claude", "company": "Anthropic", "color": "#9A8CFF", "colorLight": "#694FD2",
+      "key": "claude", "label": "Claude", "company": "Anthropic", "color": "#9A8CFF",
       "match": ["claude", "anthropic"],
       "website": "https://claude.ai",
       "more": "Search our past chats for each topic.",
@@ -79,7 +79,7 @@
       ]
     },
     {
-      "key": "gemini", "label": "Gemini", "company": "Google", "color": "#F07A4A", "colorLight": "#B04511",
+      "key": "gemini", "label": "Gemini", "company": "Google", "color": "#F07A4A",
       "match": ["gemini", "bard", "google"],
       "website": "https://gemini.google.com",
       "more": "Include what you can see through my connected Google apps, like my Search and YouTube history, and our past chats.",
@@ -110,7 +110,7 @@
       ]
     },
     {
-      "key": "grok", "label": "Grok", "company": "SpaceXSI (formerly xAI)", "color": "#E8C547", "colorLight": "#AC8A0F",
+      "key": "grok", "label": "Grok", "company": "SpaceXSI (formerly xAI)", "color": "#E8C547",
       "match": ["grok", "xai", "spacexsi", "spacexai"],
       "website": "https://grok.com",
       "more": "Search our past conversations for each topic.",
@@ -138,7 +138,7 @@
       ]
     },
     {
-      "key": "copilot", "label": "Copilot", "company": "Microsoft", "color": "#6BC7F2", "colorLight": "#0B79A0",
+      "key": "copilot", "label": "Copilot", "company": "Microsoft", "color": "#6BC7F2",
       "match": ["copilot", "microsoft"],
       "website": "https://copilot.com",
       "more": "Include your saved memories and our past conversations.",
@@ -166,11 +166,10 @@
       ]
     },
     {
-      "key": "muse", "label": "Muse", "company": "Meta", "color": "#F27BC4", "colorLight": "#971670",
+      "key": "muse", "label": "Muse", "company": "Meta", "color": "#F27BC4",
       "match": ["\\bmuse\\b"],
       "website": "https://apps.apple.com/app/muse-from-meta/id6760173601",
       "more": "Include everything in your memory files, like Memory.md and Identity.md.",
-      "tip": "Muse is in Instagram messages in the US, Canada, Mexico, Japan and Singapore. Elsewhere, paste the prompt into the Muse app. Chats with Muse in Instagram also show in the Muse app.",
       "gist": "Memory file, reset to delete, opt-out",
       "memory": "Muse keeps what it learns about you in a memory file (Memory.md). Tap the Assistant icon › Identity › Memory to edit or delete entries, or ask Muse to forget a topic. Meta says Muse may still remember things it learned from content you deleted, and its help pages describe no switch that turns memory off.",
       "theirCopy": "Reset, in Settings › Data controls, permanently deletes all your Muse data: chat history, files and active tasks. Deleting single messages or side chats doesn't erase what Muse learned from them. Muse keeps backups, and Meta doesn't say for how long. Meta says Muse chats aren't shared with its advertising systems.",
@@ -185,19 +184,17 @@
       "request": {
         "channel": "form", "portal": "https://www.meta.com/help/superintelligence/1047255454427887/",
         "steps": "Download or reset your data in Muse under Settings › Data controls. For a formal privacy request, follow the Muse Privacy Policy, which Meta's Muse privacy help page links to.",
-        "caveat": "Chats with Muse in Instagram messages show in the Muse app as side chats, where they can be deleted like any other. Meta AI, the older assistant in Facebook, Instagram and WhatsApp, is separate and has its own settings. What Meta knows from Facebook and Instagram, like the interests it uses for ads, isn't in Muse's reply: see Accounts Center › Ad preferences, or Download your information."
+        "caveat": "Muse is a separate app from the Meta AI assistant in Facebook, Instagram and WhatsApp, which has its own settings. What Meta knows from Facebook and Instagram, like the interests it uses for ads, isn't in Muse's reply: see Accounts Center › Ad preferences, or Download your information."
       },
       "sources": [
         {"title": "Meta Help: How to manage your Muse data", "url": "https://www.meta.com/help/superintelligence/2225571704857152/"},
         {"title": "Meta Help: How to customize Muse's personality and memories", "url": "https://www.meta.com/help/superintelligence/995796179982326/"},
         {"title": "Meta Help: How Muse handles your privacy, safety and security", "url": "https://www.meta.com/help/superintelligence/1047255454427887/"},
-        {"title": "Meta: Introducing Muse (September 2026)", "url": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/"},
-        {"title": "TechCrunch: Meta brings its Muse AI assistant directly into Instagram DMs (November 24, 2026)", "url": "https://techcrunch.com/2026/11/24/meta-brings-its-muse-ai-assistant-directly-into-instagram-dms/"},
-        {"title": "Engadget: Meta is bringing Muse to Instagram", "url": "https://www.engadget.com/2326663/meta-is-bringing-muse-to-instagram/"}
+        {"title": "Meta: Introducing Muse (September 2026)", "url": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/"}
       ]
     },
     {
-      "key": "other", "label": "Other", "company": "", "color": "#B8C2D0", "colorLight": "#6E7A8B",
+      "key": "other", "label": "Other", "company": "", "color": "#B8C2D0",
       "match": [],
       "website": "",
       "gist": "Check its settings",

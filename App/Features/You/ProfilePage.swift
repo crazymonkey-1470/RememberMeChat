@@ -115,7 +115,6 @@ struct ProfileDossier: View {
                     HStack {
                         MetaText("Tap a topic to see what's in it.")
                         Spacer(minLength: 8)
-                        // By set, not by count: a topic left open after its facts went doesn't count (Codex review, Dec 11).
                         OpenAllButton(allOpen: open.isSuperset(of: all)) {
                             open = open.isSuperset(of: all) ? [] : all
                         }
@@ -170,7 +169,6 @@ struct ProfileLine: View {
                         .accessibilityLabel("Confirmed")
                 }
             }
-            // A full-sized hit area for each fact (Codex review, Dec 11).
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }

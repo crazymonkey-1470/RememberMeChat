@@ -19,6 +19,7 @@ struct GradeScreen: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    Wordmark()
                     H1("Does your AI really know you?")
                     if model.vault.facts.isEmpty {
                         BodyText("Add an AI first. Then check what it guessed about you.", color: Tok.muted)

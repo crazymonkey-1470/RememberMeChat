@@ -11,8 +11,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(isEnabled ? Tok.onHeading : Tok.muted)
             .frame(maxWidth: .infinity, minHeight: 48)
             .padding(.horizontal, 16)
-            // Disabled: muted on `border` keeps 4.5:1 in both modes (on `pillBorder` it was 3.7:1 in light mode).
-            .background(Capsule().fill(isEnabled ? Tok.heading.opacity(configuration.isPressed ? 0.8 : 1) : Tok.border))
+            .background(Capsule().fill(isEnabled ? Tok.heading.opacity(configuration.isPressed ? 0.8 : 1) : Tok.pillBorder))
             .contentShape(Capsule())
     }
 }

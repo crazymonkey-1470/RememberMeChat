@@ -47,8 +47,8 @@ struct SettingsCheckSheet: View {
                             }
                             .buttonStyle(.secondary)
                             .accessibilityIdentifier("openAISettings")
-                            MetaText(Self.openHelp(links, label: label))
-                                .accessibilityIdentifier("openAISettingsHelp")
+                            MetaText(links.app.isEmpty ? "Opens \(label)'s website. Then follow the path above."
+                                     : "Tries the \(label) app first, then its website. Follow the path above.")
                         }
                     }
 
@@ -123,13 +123,6 @@ struct SettingsCheckSheet: View {
             .buttonStyle(.primary)
             .accessibilityIdentifier("shareAfterSettings")
         Button("Done") { dismiss() }.buttonStyle(.secondary)
-    }
-
-    /// Where "Open" goes, as it really happens: the app first, its website, or Muse's App Store page.
-    static func openHelp(_ links: AppLinks, label: String) -> String {
-        if links.webIsAppStore { return "Opens \(label) in the App Store. Tap Open there if it's on this iPhone. Then follow the path above." }
-        return links.app.isEmpty ? "Opens \(label)'s website. Then follow the path above."
-                                 : "Tries the \(label) app first, then its website. Then follow the path above."
     }
 
     @ViewBuilder

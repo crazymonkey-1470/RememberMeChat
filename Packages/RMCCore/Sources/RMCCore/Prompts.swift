@@ -82,10 +82,9 @@ public enum SamplePerson {
 /// sends nothing. `AppLinks` decides the order the app tries the AI's app and its website in.
 public enum PromptLink {
     /// Links that may carry a prompt. ChatGPT and Claude worked on Andrew's iPhone (Dec 10); Claude's `/new` is one of
-    /// the paths its app claims (claude.ai's apple-app-site-association, read Dec 11). Grok's is known from user reports.
-    /// Gemini didn't take the prompt on Andrew's iPhone (Dec 11) and Copilot's new-chat prefill is unverified, so both
-    /// use paste (Codex review, Dec 11). Where a link drops the prompt, nothing is lost: the prompt is copied too, and
-    /// the help line says to paste it.
+    /// the paths its app claims (claude.ai's apple-app-site-association, read Dec 11). Grok's is known from user reports;
+    /// Gemini did not accept the prompt on-device, and Copilot's new-chat prefill is unverified. Both use paste.
+    /// Where a link drops the prompt, nothing is lost: the prompt is copied too, and the help line says to paste it.
     static let prefill: [String: String] = [
         "chatgpt": "https://chatgpt.com/?q=",
         "claude": "https://claude.ai/new?q=",
@@ -109,29 +108,23 @@ public enum PromptLink {
     static func encode(_ text: String) -> String? { text.addingPercentEncoding(withAllowedCharacters: unreserved) }
 }
 
-/// One way into an AI's app. A universal link is an https address the AI's app claims: tried "app only", it opens the
-/// installed app or does nothing. A custom scheme can be claimed by more than one app, so only Claude's bare scheme,
-/// which Anthropic documents, is used, as a fallback (Codex review, Dec 11).
+/// A universal link only opens a registered app when tried in app-only mode. A custom scheme can be claimed
+/// by more than one app, so only the vendor-documented bare Claude scheme is used as a fallback.
 public enum AppLink: Sendable, Equatable {
     case universal(URL)
     case scheme(URL)
 }
 
-/// How "Open ChatGPT" reaches the AI. The app tries each of `app` in turn and stops at the first that opens an app; if
-/// none does, it opens `web` in the browser. DEVICE-TEST covers each on a real iPhone.
+/// Orders the app links before the web fallback. The system opens the app or website.
 public struct AppLinks: Sendable, Equatable {
     public var app: [AppLink]
     public var web: URL?
 
     public init(app: [AppLink], web: URL?) { self.app = app; self.web = web }
 
-    /// Consumer iOS routes claimed by the vendors' apple-app-site-association files, checked Dec 11, 2026 (Codex).
-    /// - ChatGPT: the prompt route `/?q=`, then the claimed `#native` fragment, which opens the app.
-    /// - Claude: the app claims `/new` with any query; `claude://` is the documented bare scheme.
-    /// - Gemini: the app claims `/chat`; the website is `/app`. No link fills the prompt.
-    /// - Grok: the claimed root, with the prompt.
-    /// - Copilot: the standalone app claims shares, referrals, joining conversations and tasks, but no new chat, and
-    ///   copilot.com belongs to Microsoft 365's app, so it opens the consumer website.
+    /// Consumer iOS routes claimed by the vendors' apple-app-site-association files, checked Dec 11, 2026.
+    /// Copilot's standalone app claims shares, referrals, joining conversations and tasks, but no new-chat route.
+    /// copilot.com is associated with Microsoft 365's app, so don't use it to launch the standalone app.
     static func paths(_ key: String, prompt: String?) -> (universal: [String], schemes: [String], web: String?) {
         let q = prompt.flatMap(PromptLink.encode).flatMap { $0.isEmpty ? nil : "?q=\($0)" } ?? ""
         switch key {
@@ -152,27 +145,14 @@ public struct AppLinks: Sendable, Equatable {
         }
     }
 
-    /// Muse is in Instagram's messages (Nov 24, 2026, in five countries), where most people will find it, so its chat
-    /// opens there (Andrew, Dec 12: "focus on Meta in Instagram the most"). Instagram's app claims every path on
-    /// www.instagram.com but a few (its apple-app-site-association, read Dec 12), the inbox included. No link starts
-    /// a chat with Muse or fills the prompt, so the prompt is pasted.
-    static let chatInApp: [String: (name: String, url: String)] = [
-        "muse": ("Instagram", "https://www.instagram.com/direct/inbox/"),
-    ]
-
-    /// The app the new chat opens in, when it isn't the AI's own: "Open Instagram" for Muse.
-    public static func chatAppName(_ key: String) -> String? { chatInApp[key]?.name }
-
     /// Opens the AI's app at a new chat, with the prompt where its link takes one (`PromptLink.prefill`). An AI not
     /// listed here opens `website`.
     public static func newChat(_ key: String, website: String, prompt: String = Prompts.master) -> AppLinks {
-        if let chat = chatInApp[key], let url = URL(string: chat.url) { return AppLinks(app: [.universal(url)], web: url) }
-        return make(key, website: website, prompt: PromptLink.fillsPrompt(key) ? prompt : nil)
+        make(key, website: website, prompt: PromptLink.fillsPrompt(key) ? prompt : nil)
     }
 
     /// Opens the AI's app, for "Check its settings" and the forget steps. No app offers a documented way to open its
-    /// settings, so the steps on screen say where to tap. Muse's settings are in the Muse app, so it opens its website
-    /// (the App Store page, which offers Open when the app is installed).
+    /// settings, so the steps on screen say where to tap.
     public static func open(_ key: String, website: String) -> AppLinks {
         make(key, website: website, prompt: nil)
     }
@@ -184,7 +164,4 @@ public struct AppLinks: Sendable, Equatable {
         let web = paths.web.flatMap { URL(string: $0) } ?? (website.isEmpty ? nil : URL(string: website))
         return AppLinks(app: app, web: web)
     }
-
-    /// Whether the fallback is an App Store page rather than a website.
-    public var webIsAppStore: Bool { web?.host == "apps.apple.com" }
 }

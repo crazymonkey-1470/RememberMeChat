@@ -5,7 +5,7 @@ import XCTest
 /// appears more on the map").
 final class MapFairnessTests: XCTestCase {
     /// How many dots each AI gets from the facts `drawnFacts` picks.
-    private func dots(_ keys: [[String]], limit: Int = 16) -> [String: Int] {
+    private func dots(_ keys: [[String]], limit: Int = MapGeometry.maxDotsPerCategory) -> [String: Int] {
         var out: [String: Int] = [:]
         for i in MapGeometry.drawnFacts(keys, limit: limit) { for key in keys[i] { out[key, default: 0] += 1 } }
         return out
@@ -13,7 +13,7 @@ final class MapFairnessTests: XCTestCase {
 
     func testATopicThatFitsDrawsEverything() {
         let keys = Array(repeating: ["claude"], count: 10) + Array(repeating: ["chatgpt"], count: 6)
-        XCTAssertEqual(MapGeometry.drawnFacts(keys, limit: 16), Array(0..<16))
+        XCTAssertEqual(MapGeometry.drawnFacts(keys), Array(0..<16))
     }
 
     func testTheAIAddedFirstNoLongerFillsATopic() {
@@ -52,7 +52,7 @@ final class MapFairnessTests: XCTestCase {
 
     func testPickedFactsKeepTheirOrder() {
         let keys = (0..<40).map { $0 % 3 == 0 ? ["claude"] : ["chatgpt"] }
-        let picked = MapGeometry.drawnFacts(keys, limit: 16)
+        let picked = MapGeometry.drawnFacts(keys)
         XCTAssertEqual(picked, picked.sorted())
         XCTAssertEqual(Set(picked).count, 16)
     }
@@ -61,17 +61,7 @@ final class MapFairnessTests: XCTestCase {
         let keys: [[String]] = Array(repeating: [], count: 20) + [["claude"]]
         let drawn = dots(keys.map { $0.isEmpty ? ["other"] : $0 })
         XCTAssertEqual(drawn["claude"], 1)
-        XCTAssertEqual(MapGeometry.drawnFacts(keys, limit: 16).count, 16)
-    }
-
-    /// An AI listed twice on one fact counts once (Codex review, Dec 11).
-    func testSamplingCountsAParticularAIOncePerFact() {
-        let normal = [["b"], ["a"], ["a", "b"], ["a"], ["b"], ["c"]]
-        let repeated = [["b"], ["a", "a", "a"], ["a", "b", "a"], ["a"], ["b"], ["c"]]
-        XCTAssertEqual(MapGeometry.fairOrder(repeated), MapGeometry.fairOrder(normal))
-        for limit in 0...normal.count {
-            XCTAssertEqual(MapGeometry.drawnFacts(repeated, limit: limit), MapGeometry.drawnFacts(normal, limit: limit), "limit \(limit)")
-        }
+        XCTAssertEqual(MapGeometry.drawnFacts(keys).count, 16)
     }
 
     func testDotsNeverOverlap() {
@@ -88,33 +78,42 @@ final class MapFairnessTests: XCTestCase {
         }
     }
 
-    /// The map's sample: every fact fits, so every AI's dots match its count exactly.
-    func testTheSampleMapShowsEveryFact() {
-        let v = SamplePerson.vault(now: Date(timeIntervalSince1970: 1_780_000_000))
-        let groups = v.mapGroups()
-        let layout = MapGeometry.layout(groups.map { group in
-            MapCategoryInput(id: group.id, pillSize: MapSize(width: 7 * Double(group.title.count) + 52, height: 44),
-                             facts: MapGeometry.fairOrder(group.facts.map { v.aiKeys(of: $0) })
-                                .map { MapFactInput(id: group.facts[$0].id, aiCount: max(1, v.aiKeys(of: group.facts[$0]).count)) })
-        })
-        XCTAssertEqual(layout.box, MapGeometry.clusterBox, "the sample keeps the usual dot size")
-        let placed = Set(layout.clusters.map(\.factId))
-        var drawn: [String: Int] = [:]
-        for fact in groups.flatMap(\.facts) where placed.contains(fact.id) { for key in v.aiKeys(of: fact) { drawn[key, default: 0] += 1 } }
-        for key in v.importedAIs {
-            XCTAssertEqual(drawn[key], v.visibleFacts.filter { $0.isReported(by: key) }.count, key)
+    func testCrowdedClustersKeepPositiveDotsInsideTheirBox() {
+        // Custom AI names allow more than the six built-in services to share a fact.
+        for n in [16, 64, 160, 200, 1_000] {
+            let dots = MapGeometry.dots(count: n)
+            XCTAssertEqual(dots.count, n)
+            for i in dots.indices {
+                let dot = dots[i], other = dots[(i + 1) % n]
+                XCTAssertGreaterThan(dot.radius, 0, "\(n) providers")
+                XCTAssertLessThanOrEqual(hypot(dot.offset.x, dot.offset.y) + dot.radius,
+                                         MapGeometry.clusterBox + 0.000_001, "\(n) providers")
+                XCTAssertGreaterThanOrEqual(hypot(dot.offset.x - other.offset.x, dot.offset.y - other.offset.y),
+                                            dot.radius + other.radius)
+                if dot.radius <= 0 { break }
+            }
         }
     }
 
-    /// `fairOrder` is the order `drawnFacts` picks in, whatever the limit.
-    func testFairOrderStartsWithWhatAnyLimitDraws() {
-        var keys: [[String]] = []
-        for i in 0..<60 { keys.append(i % 7 == 0 ? ["claude"] : i % 11 == 0 ? ["gemini", "chatgpt"] : ["chatgpt"]) }
-        keys.append([])
-        let order = MapGeometry.fairOrder(keys)
-        XCTAssertEqual(order.sorted(), Array(keys.indices), "every fact once")
-        for limit in [1, 5, 16, 40, 61] {
-            XCTAssertEqual(MapGeometry.drawnFacts(keys, limit: limit), Array(order.prefix(limit)).sorted(), "limit \(limit)")
+    func testSamplingCountsAParticularAIOncePerFact() {
+        let normal = [["b"], ["a"], ["a", "b"], ["a"], ["b"], ["c"]]
+        let repeated = [["b"], ["a", "a", "a"], ["a", "b", "a"], ["a"], ["b"], ["c"]]
+        for limit in 0...normal.count {
+            XCTAssertEqual(MapGeometry.drawnFacts(repeated, limit: limit),
+                           MapGeometry.drawnFacts(normal, limit: limit), "limit \(limit)")
+        }
+    }
+
+    /// The map's sample: every fact fits, so every AI's dots match its count exactly.
+    func testTheSampleMapShowsEveryFact() {
+        let v = SamplePerson.vault(now: Date(timeIntervalSince1970: 1_780_000_000))
+        var drawn: [String: Int] = [:]
+        for group in v.mapGroups() {
+            let keys = group.facts.map { v.aiKeys(of: $0) }
+            for i in MapGeometry.drawnFacts(keys) { for key in keys[i] { drawn[key, default: 0] += 1 } }
+        }
+        for key in v.importedAIs {
+            XCTAssertEqual(drawn[key], v.visibleFacts.filter { $0.isReported(by: key) }.count, key)
         }
     }
 

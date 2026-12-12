@@ -45,8 +45,6 @@ public struct ServiceInfo: Codable, Sendable, Equatable, Identifiable {
     public var label: String
     public var company: String
     public var color: String
-    /// The same AI's color in light mode: darker, so its dots keep 3:1 against the light background.
-    public var colorLight: String?
     public var match: [String]
     public var website: String
     public var gist: String
@@ -160,9 +158,6 @@ public struct ServiceRegistry: Sendable {
     }
 
     public func color(for key: String) -> String { info(for: key).color }
-
-    /// The AI's color in light mode (its dark-mode color if the file gives none).
-    public func colorLight(for key: String) -> String { info(for: key).colorLight ?? info(for: key).color }
 
     /// The company name, or the AI's own label for `other:` keys (whose company is unknown).
     public func company(for key: String, label: String? = nil) -> String {

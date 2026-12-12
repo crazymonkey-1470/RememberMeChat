@@ -419,8 +419,6 @@ public struct Settings: Codable, Sendable, Equatable {
     public var dismissed: [String: Date] = [:]
     /// Remind me to ask my AIs again a month after the latest reply. Nil (off) in files saved before Dec 10 2026.
     public var checkupReminder: Bool?
-    /// "light" or "dark" keeps the app in that mode; nil, the default, follows the iPhone's own setting (Dec 11 2026).
-    public var appearance: String?
 
     public init() {}
 }

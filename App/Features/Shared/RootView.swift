@@ -36,20 +36,13 @@ struct RootView: View {
         .sheet(item: $model.sheet) { sheet in
             SheetContent(sheet: sheet)
                 .environment(model)
+                .preferredColorScheme(.dark)
         }
         .onChange(of: scenePhase) { _, phase in
             model.scenePhaseChanged(phase)
             Shield.shared.update(model: model) // right away, before iOS takes the app switcher snapshot
         }
         .onChange(of: model.isLocked || model.isCovered, initial: true) { _, _ in Shield.shared.update(model: model) }
-        .onChange(of: model.colorScheme, initial: true) { _, scheme in
-            // Light or dark is set on the windows, so sheets follow too. SwiftUI's preferredColorScheme isn't used:
-            // a sheet kept the old mode after going back to Match iPhone (nil) with it (smoke test, Dec 11).
-            for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
-                for window in scene.windows { window.overrideUserInterfaceStyle = Shield.style(scheme) }
-            }
-            Shield.shared.update(model: model)
-        }
         .task { model.takeSharedReply() } // a reply shared while the app wasn't running
     }
 
@@ -74,22 +67,6 @@ struct RootView: View {
 struct SampleBar: View {
     @Environment(AppModel.self) private var model
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            row
-            if let problem = model.sampleProblem {
-                MetaText(problem, color: Tok.danger)
-                    .padding(.bottom, 8)
-                    .accessibilityIdentifier("sampleProblem")
-            }
-        }
-        .padding(.horizontal, 20)
-        .background(Tok.guessBg.opacity(0.6))
-        .onChange(of: model.sampleProblem) { _, problem in
-            if let problem { AccessibilityNotification.Announcement(problem).post() }
-        }
-    }
-
-    private var row: some View {
         HStack(spacing: 6) {
             Text("Sample person").font(Typo.meta).foregroundStyle(Tok.guessText)
             Text("·").font(Typo.meta).foregroundStyle(Tok.muted)
@@ -105,6 +82,8 @@ struct SampleBar: View {
             .accessibilityIdentifier("clearSample")
             Spacer()
         }
+        .padding(.horizontal, 20)
+        .background(Tok.guessBg.opacity(0.6))
     }
 }
 
@@ -167,14 +146,6 @@ final class Shield {
     static let shared = Shield()
     private(set) var window: UIWindow?
 
-    static func style(_ scheme: ColorScheme?) -> UIUserInterfaceStyle {
-        switch scheme {
-        case .light: return .light
-        case .dark: return .dark
-        default: return .unspecified
-        }
-    }
-
     func update(model: AppModel) {
         guard model.isLocked || model.isCovered else {
             guard let window else { return }
@@ -184,15 +155,13 @@ final class Shield {
             return
         }
         if window == nil, let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
-            let host = UIHostingController(rootView: ShieldView().environment(model))
+            let host = UIHostingController(rootView: ShieldView().environment(model).preferredColorScheme(.dark))
             host.view.backgroundColor = UIColor(Tok.ground)
             let window = UIWindow(windowScene: scene)
             window.windowLevel = .alert + 1
             window.rootViewController = host
             self.window = window
         }
-        // Its own window, so it takes the light or dark choice here rather than from the main view.
-        window?.overrideUserInterfaceStyle = Self.style(model.colorScheme)
         window?.isHidden = false
         if model.isLocked { window?.makeKey() }
     }

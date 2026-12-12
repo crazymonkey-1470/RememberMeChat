@@ -19,8 +19,7 @@ shot() { # name, then launch arguments
   local name="$1"; shift
   if [ -n "${RMC_SHOTS:-}" ] && [[ " $RMC_SHOTS " != *" $name "* ]]; then return; fi
   xcrun simctl terminate "$DEV" "$BUNDLE_ID" >/dev/null 2>&1 || true
-  # Dark unless the shot asks for light: the simulator's own setting is usually light (light mode, Dec 11).
-  if ! xcrun simctl launch "$DEV" "$BUNDLE_ID" -RMCResetState YES -RMCMotion NO -RMCAppearance dark "$@" >/dev/null; then
+  if ! xcrun simctl launch "$DEV" "$BUNDLE_ID" -RMCResetState YES -RMCMotion NO "$@" >/dev/null; then
     echo "error: couldn't launch for $name"; fail=1; return
   fi
   sleep 4
@@ -82,11 +81,5 @@ shot 29-changes           -RMCSample YES -RMCScreen changes
 shot 30-grade-caught-up   -RMCSample YES -RMCGradeSample YES -RMCScreen grade
 shot 31-you-large-text    -RMCSample YES -RMCScreen you -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 shot 32-request-facts     -RMCSample YES -RMCScreen request-details
-# Dec 11: light mode.
-shot 33-first-run-light   -RMCScreen map -RMCAppearance light
-shot 34-map-light         -RMCSample YES -RMCScreen map -RMCAppearance light
-shot 35-grade-light       -RMCSample YES -RMCScreen grade -RMCAppearance light
-shot 36-you-light         -RMCSample YES -RMCScreen you -RMCAppearance light
-shot 37-data-light        -RMCSample YES -RMCScreen data -RMCAppearance light
 xcrun simctl terminate "$DEV" "$BUNDLE_ID" >/dev/null 2>&1 || true
 exit $fail
