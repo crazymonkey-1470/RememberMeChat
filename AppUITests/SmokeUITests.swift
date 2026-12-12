@@ -302,7 +302,11 @@ final class SmokeUITests: XCTestCase {
         let slider = app.sliders["timeSlider"]
         XCTAssertTrue(slider.waitForExistence(timeout: 10))
         XCTAssertTrue((slider.value as? String ?? "").hasPrefix("Now, 13 things"), "\(slider.value ?? "")")
-        slider.adjust(toNormalizedSliderPosition: 0)
+        // Drag the thumb from Now to past the start, as a person would. `adjust(toNormalizedSliderPosition: 0)` failed in
+        // two of three CI runs on iOS 26.5 (Dec 12): one step of this slider is about 3% of its width, so landing 1.5%
+        // off the start reads as the next month. A drag that ends past the start can only stop on the first month.
+        slider.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: slider.coordinate(withNormalizedOffset: CGVector(dx: -0.3, dy: 0.5)))
         // The sample's earliest date is ChatGPT's "Prefers short, direct answers", March 2024. A failure says where
         // the slider stopped, with a picture (CI publishes it).
         let earliest = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Mar 2024, 1 thing"), object: slider)
