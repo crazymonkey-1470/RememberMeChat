@@ -326,3 +326,28 @@ The home page screenshots in `site/assets/screens/` are copied from `docs/app-st
     - 34 accessibility audits: 33 pass and the light large-text grade card check is skipped, as intended. No audit needed a retry. The slowest single audit took 4.8 s; the map's took 2.2 to 3.1 s.
     - The Release build for iPhone succeeds, all 41 binary checks pass, and the Release behaviour test passes. The app and share extension are version 1.0, build 4.
     - The privacy, TestFlight preflight, site, source-check, build-pick and App Store metadata checks pass.
+- 2026-12-12 05:24 (Andrew, after testing build 4 on his iPhone: "I ... prefer Build 3"): **Build 5 is Build 3 with light mode.** Version 1.0, build 5. Nothing was uploaded; Codex reviews, tests and uploads it.
+  - **Build 3's source, checked on the Mac.** TestFlight build 3 was archived from `b0dc487` in `/private/tmp/wak-release-next-1211`, a clean worktree. No source file there changed after the commit (12:57 EST, Dec 11). The archive (`WAK-3.xcarchive`, 13:00 EST) was made with `CURRENT_PROJECT_VERSION=3` on the command line and uploaded at 13:03 ("Upload succeeded"). Codex's four commits (`cd10440`, `4d0c236`, `51a9b7a`, `b0dc487`, on top of `2523257`) were never pushed.
+  - **How the branch got there, history kept.** `4293d1f` merges `b0dc487`, unchanged, into this branch. Every file except this log is set to `b0dc487`'s content, so at that commit the app is exactly build 3's. Nothing was rewritten or force-pushed; build 4's commits stay in the history.
+  - **Added on top of build 3:**
+    - Light mode, as in build 4 (`c55905b`, `9524f82`): Settings › Your data › Appearance offers Match iPhone (the default), Light and Dark. It includes the light colors for the tokens and the AIs, the launch color, the share extension, and setting the mode on the windows. Every dark value is build 3's.
+    - One difference from build 4: a disabled primary button keeps build 3's dark fill (`2A3342`). Build 4 had moved it to `border` in both modes for light-mode contrast. The new `Tok.disabledFill` keeps that fix in light mode only (`DCE2EA`, 4.7:1); in dark it's 6.0:1, as in build 3.
+    - Clear sample reads the saved map first (`0c01ba6`): if it can't be read, the sample stays, nothing is deleted, and the sample bar says so. Its four app tests and the smoke test came with it.
+    - Tests and CI only: the contrast tests check Dark and Light (`e31ef30`); audits run their image checks separately and get one retry after a timeout, which CI's report lists (`e2d53b0`).
+    - `SavedFileCompatibilityTests`: a saved map and a backup written by build 3's own code and by build 4's, from the fictional sample person. Each opens with the same content, and saving it again gives the same keys and values. Build 3's has no appearance, so the app follows the iPhone; build 4's keeps Light.
+  - **Not in build 5 (build 4 only):** the fuller map (`d2136e7`), the "Map of AI's Knowledge" heading (`45be609`), the Add an AI wait note (`6f7581f`), removing the "What AI Knows" label (`f223c23`), Muse through Instagram and Gemini's paste help (`22b639e`), build 4's re-port of Codex's fixes, and their tests (`MapRoomTests`, `OpenLinkHelpTests`). Build 5 has Codex's own fixes as build 3 shipped them. So Muse's button still opens its App Store page, and Gemini's help is build 3's, as Andrew saw them in build 3.
+  - **Dark mode against build 3, screen by screen.** Build 3 was built from its own folder (Debug, for the simulator) without changing it. Both builds took the same 32 screenshots, with the same launch options and status bar, in Dark on an iPhone 18 Pro simulator. Build 5 had `-RMCAppearance dark`. Compared pixel by pixel:
+    - 27 screens are identical.
+    - Map, Grade and Grade caught up differ only in the tab bar's glass blur, by at most 2 of 255 in a color channel.
+    - About shows the build number: 1 for a local build of build 3, 5 here. The rest of that line moves with it.
+    - Your data has the Appearance choice under Settings, and the rows below it move down.
+    - The first pass caught six build 3 screens and one build 5 screen before the app drew. Those seven were taken again, for both builds, with a longer wait and a blank check.
+    - The screenshots, the side-by-side images and the numbers are on the Mac in `build/build5-dark-compare` (not in git).
+  - **Checked** on `577e505`'s code, on the Mac (iPhone 18 Pro Simulator, Xcode 27.2, set to Light as on CI). Every file there matched the commit (225 of 225).
+    - 250 core tests pass on Linux.
+    - 42 app unit tests pass, including the four Clear sample tests and the contrast tests.
+    - 21 smoke tests pass, including Appearance and Clear sample with an unreadable map.
+    - All 17 accessibility audits pass in Dark. In Light, 16 pass and the large-text grade card check is skipped, as intended. The light Profile audit timed out once (15.5 s) and passed on its one retry (10.0 s). Run alone, it and the dark Profile audit then passed six times without a retry (2.3 to 2.9 s per pass).
+    - The Release build for iPhone succeeds, all 41 binary checks pass, and the Release behaviour test passes. The app and share extension are version 1.0, build 5.
+    - The privacy, TestFlight preflight, site, source-check, build-pick and App Store metadata checks pass.
+    - Light screenshots of the map, Add an AI, Grade and Profile show build 3's layouts in light colors.
