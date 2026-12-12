@@ -14,7 +14,7 @@ final class PromptLinkTests: XCTestCase {
         let claude = try XCTUnwrap(PromptLink.url(for: "claude", website: "https://claude.ai"))
         XCTAssertEqual(claude.host, "claude.ai")
         XCTAssertEqual(claude.path, "/new")
-        XCTAssertEqual(query(claude), Prompts.master)
+        XCTAssertEqual(query(claude), Prompts.master(for: "claude"))
         XCTAssertTrue(PromptLink.fillsPrompt("chatgpt"))
         XCTAssertTrue(PromptLink.fillsPrompt("claude"))
     }
@@ -30,7 +30,7 @@ final class PromptLinkTests: XCTestCase {
     func testGrokCarriesThePromptAndCopilotUsesItsWebsite() throws {
         let grok = try XCTUnwrap(PromptLink.url(for: "grok", website: "https://grok.com"))
         XCTAssertEqual(grok.host, "grok.com")
-        XCTAssertEqual(query(grok), Prompts.master)
+        XCTAssertEqual(query(grok), Prompts.master(for: "grok"))
         XCTAssertTrue(PromptLink.fillsPrompt("grok"))
         XCTAssertFalse(PromptLink.fillsPrompt("copilot"))
         let copilot = AppLinks.newChat("copilot", website: "https://copilot.microsoft.com")
@@ -88,7 +88,7 @@ final class PromptLinkTests: XCTestCase {
         let chat = AppLinks.newChat("claude", website: "https://claude.ai")
         guard case .universal(let url) = chat.app.first else { return XCTFail("Prompt link should be app-only") }
         XCTAssertEqual(url.path, "/new")
-        XCTAssertEqual(query(url), Prompts.master)
+        XCTAssertEqual(query(url), Prompts.master(for: "claude"))
         XCTAssertEqual(strings(chat).dropFirst(), ["scheme claude://"])
     }
 

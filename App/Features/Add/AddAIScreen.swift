@@ -45,6 +45,8 @@ struct AddAIScreen: View {
                     FlowChips(choices: choices, selected: pickedKey, label: { $0 == "other" ? "Other" : model.registry.label(for: $0) },
                               color: { $0 == "other" ? nil : Tok.ai($0) }) { key in
                         picked = key
+                        copied = false
+                        copiedMore = false
                         error = nil
                     }
                     if pickedKey == "other" {
@@ -63,15 +65,23 @@ struct AddAIScreen: View {
                         .buttonStyle(.primary)
                         .accessibilityIdentifier("copyPrompt")
                     if pickedKey != "other", !model.registry.info(for: pickedKey).website.isEmpty {
-                        Button("Open \(aiLabel)") {
-                            copyPrompt()
-                            let links = AppLinks.newChat(pickedKey, website: model.registry.info(for: pickedKey).website, prompt: prompt)
+                        Button(openTitle) {
+                            let text = prompt
+                            copyPrompt(text)
+                            let links = AppLinks.newChat(pickedKey, website: model.registry.info(for: pickedKey).website, prompt: text)
                             Task { await AppOpener.open(links) }
                         }
                         .buttonStyle(.secondary)
                         .accessibilityIdentifier("openAI")
                     }
                     MetaText(openHelp)
+                    if pickedKey == "gemini" || pickedKey == "copilot" {
+                        ShareLink(item: prompt) {
+                            Label("Share prompt…", systemImage: "square.and.arrow.up")
+                        }
+                        .accessibilityHint("Choose \(aiLabel) if it appears in the share sheet.")
+                        .accessibilityIdentifier("sharePrompt")
+                    }
                     if pickedKey != "other", let tip = model.registry.info(for: pickedKey).tip {
                         MetaText(tip).accessibilityIdentifier("aiTip")
                     }
@@ -240,8 +250,8 @@ struct AddAIScreen: View {
         .card()
     }
 
-    private func copyPrompt() {
-        Clipboard.copy(prompt, sensitive: false)
+    private func copyPrompt(_ text: String? = nil) {
+        Clipboard.copy(text ?? prompt, sensitive: false)
         copied = true
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(2))
@@ -303,7 +313,21 @@ struct AddAIScreen: View {
 
     /// Step 2's helper. "Open ChatGPT" copies the prompt and opens the AI's app (its website if the app isn't on this
     /// iPhone); for the AIs in `PromptLink.prefill` the link carries the prompt too.
+    private var openTitle: String {
+        switch pickedKey {
+        case "copilot": return "Copy & open Copilot on the web"
+        case "gemini": return "Copy & open Gemini"
+        default: return "Open \(aiLabel)"
+        }
+    }
+
     private var openHelp: String {
+        if pickedKey == "gemini" || pickedKey == "copilot" {
+            return "In a new personal chat, paste the copied prompt and send it. You can also choose \(aiLabel) from Share prompt if it appears there."
+        }
+        if pickedKey == "claude" || pickedKey == "grok" {
+            return "Open \(aiLabel) copies the prompt and tries to fill it in. If the chat is empty, paste it. Send once, then wait for the full reply. Use your personal account."
+        }
         let account = "Use a personal account, not a work one."
         if pickedKey == "other" { return "Open a new chat in \(aiLabel), paste it, and send. \(account)" }
         if PromptLink.fillsPrompt(pickedKey) {

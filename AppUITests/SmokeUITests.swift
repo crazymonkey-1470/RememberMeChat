@@ -384,6 +384,25 @@ final class SmokeUITests: XCTestCase {
     }
 
     @MainActor
+    func testProviderPromptHandoff() {
+        let app = launch(["-RMCScreen", "add"])
+        for (label, title, canShare) in [
+            ("Claude", "Open Claude", false),
+            ("Gemini", "Copy & open Gemini", true),
+            ("Grok", "Open Grok", false),
+            ("Copilot", "Copy & open Copilot on the web", true)
+        ] {
+            let pick = app.buttons["pick-\(label)"]
+            XCTAssertTrue(pick.waitForExistence(timeout: 10))
+            pick.tap()
+            XCTAssertEqual(app.buttons["openAI"].label, title)
+            XCTAssertEqual(app.buttons["sharePrompt"].exists, canShare)
+            XCTAssertTrue(app.staticTexts["aiTip"].exists)
+            XCTAssertEqual(app.buttons["copyPrompt"].label, "Copy the prompt")
+        }
+    }
+
+    @MainActor
     func testProfileAndSensitiveDisclosuresExposeTheirState() {
         let profile = launch(["-RMCSample", "YES", "-RMCScreen", "profile"])
         let work = profile.buttons["profileTopic-work"]
