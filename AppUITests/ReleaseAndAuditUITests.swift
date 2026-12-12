@@ -107,6 +107,9 @@ class AccessibilityAuditTests: XCTestCase {
             let clear = clearArea(app, tabScreen: tabScreen, scrolled: pass > 0)
             let checks: XCUIAccessibilityAuditType = pass == 0 ? .all : XCUIAccessibilityAuditType.all.subtracting(Self.pixelChecks)
             var pictured = false
+            let started = Date()
+            // How long each audit takes is printed, so a slow screen shows before it runs out of time.
+            defer { print("AUDIT-TIME \(screen) pass \(pass): \(String(format: "%.1f", Date().timeIntervalSince(started))) s") }
             try app.performAccessibilityAudit(for: checks) { issue in
                 if self.ignored(issue) { return true }
                 var element = "no element"

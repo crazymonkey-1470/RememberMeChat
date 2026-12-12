@@ -298,11 +298,14 @@ final class ReviewTextTests: XCTestCase {
 }
 
 /// Phase 2, P3: WCAG 2 contrast of the v1 9.1 tokens. Text pairs need 4.5:1, AI dots 3:1 on surface.
+/// Each color is resolved in Dark and in Light on purpose, so the result never depends on the simulator's own mode.
 @MainActor
 final class ContrastTests: XCTestCase {
-    func luminance(_ color: Color) -> Double {
+    static let modes: [UIUserInterfaceStyle] = [.dark, .light]
+
+    func luminance(_ color: Color, _ style: UIUserInterfaceStyle) -> Double {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
+        UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getRed(&r, green: &g, blue: &b, alpha: &a)
         func channel(_ c: CGFloat) -> Double {
             let c = Double(c)
             return c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
@@ -310,46 +313,59 @@ final class ContrastTests: XCTestCase {
         return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
     }
 
-    func ratio(_ a: Color, _ b: Color) -> Double {
-        let (la, lb) = (luminance(a), luminance(b))
+    func ratio(_ a: Color, _ b: Color, _ style: UIUserInterfaceStyle) -> Double {
+        let (la, lb) = (luminance(a, style), luminance(b, style))
         return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
     }
 
     func rounded(_ value: Double) -> Double { (value * 100).rounded() / 100 }
 
+    func testTheTwoModesResolveDifferently() {
+        XCTAssertLessThan(luminance(Tok.ground, .dark), 0.02)
+        XCTAssertGreaterThan(luminance(Tok.ground, .light), 0.9)
+    }
+
     func testReferenceRatios() {
-        let pairs: [(String, Color, Color, Double)] = [
-            ("text on ground", Tok.text, Tok.ground, 16.09),
-            ("text on surface", Tok.text, Tok.surface, 14.85),
-            ("muted on ground", Tok.muted, Tok.ground, 8.93),
-            ("muted on surface", Tok.muted, Tok.surface, 8.24),
-            ("text on raised", Tok.text, Tok.raised, 13.75),
-            ("muted on raised", Tok.muted, Tok.raised, 7.63),
-            ("danger on raised", Tok.danger, Tok.raised, 7.09),
-            ("guessText on guessBg", Tok.guessText, Tok.guessBg, 8.43),
-            ("danger on surface", Tok.danger, Tok.surface, 7.65),
-            ("Claude dot on surface", Tok.ai("claude"), Tok.surface, 6.30),
-            ("Gemini dot on surface", Tok.ai("gemini"), Tok.surface, 6.31),
+        let pairs: [(String, Color, Color, dark: Double, light: Double)] = [
+            ("text on ground", Tok.text, Tok.ground, 16.09, 14.95),
+            ("text on surface", Tok.text, Tok.surface, 14.85, 15.62),
+            ("muted on ground", Tok.muted, Tok.ground, 8.93, 5.62),
+            ("muted on surface", Tok.muted, Tok.surface, 8.24, 5.87),
+            ("text on raised", Tok.text, Tok.raised, 13.75, 16.18),
+            ("muted on raised", Tok.muted, Tok.raised, 7.63, 6.08),
+            ("danger on raised", Tok.danger, Tok.raised, 7.09, 5.90),
+            ("guessText on guessBg", Tok.guessText, Tok.guessBg, 8.43, 5.36),
+            ("danger on surface", Tok.danger, Tok.surface, 7.65, 5.70),
+            ("Claude dot on surface", Tok.ai("claude"), Tok.surface, 6.30, 5.55),
+            ("Gemini dot on surface", Tok.ai("gemini"), Tok.surface, 6.31, 5.47),
         ]
-        for (name, foreground, background, expected) in pairs {
-            XCTAssertEqual(rounded(ratio(foreground, background)), expected, name)
+        for (name, foreground, background, dark, light) in pairs {
+            XCTAssertEqual(rounded(ratio(foreground, background, .dark)), dark, "\(name), dark")
+            XCTAssertEqual(rounded(ratio(foreground, background, .light)), light, "\(name), light")
         }
     }
 
     func testEveryTextPairAndDotMeetsTheMinimum() {
-        for (name, foreground, background) in [("text/ground", Tok.text, Tok.ground), ("text/surface", Tok.text, Tok.surface),
-                                                ("heading/ground", Tok.heading, Tok.ground), ("muted/ground", Tok.muted, Tok.ground),
-                                                ("muted/surface", Tok.muted, Tok.surface), ("guessText/guessBg", Tok.guessText, Tok.guessBg),
-                                                ("guessText/ground", Tok.guessText, Tok.ground), ("danger/surface", Tok.danger, Tok.surface),
-                                                ("text/raised", Tok.text, Tok.raised), ("muted/raised", Tok.muted, Tok.raised),
-                                                ("danger/raised", Tok.danger, Tok.raised), ("guessText/raised", Tok.guessText, Tok.raised),
-                                                ("onHeading/heading", Tok.onHeading, Tok.heading)] {
-            XCTAssertGreaterThanOrEqual(ratio(foreground, background), 4.5, name)
-        }
-        for service in ServiceRegistry.shared.services {
-            XCTAssertGreaterThanOrEqual(ratio(Tok.ai(service.key), Tok.surface), 3, service.key)
-            // An AI's color is also the big number on the map's first tile when that AI is picked.
-            XCTAssertGreaterThanOrEqual(ratio(Tok.ai(service.key), Tok.raised), 3, service.key)
+        let textPairs: [(String, Color, Color)] = [
+            ("text/ground", Tok.text, Tok.ground), ("text/surface", Tok.text, Tok.surface),
+            ("heading/ground", Tok.heading, Tok.ground), ("muted/ground", Tok.muted, Tok.ground),
+            ("muted/surface", Tok.muted, Tok.surface), ("guessText/guessBg", Tok.guessText, Tok.guessBg),
+            ("guessText/ground", Tok.guessText, Tok.ground), ("danger/surface", Tok.danger, Tok.surface),
+            ("text/raised", Tok.text, Tok.raised), ("muted/raised", Tok.muted, Tok.raised),
+            ("danger/raised", Tok.danger, Tok.raised), ("guessText/raised", Tok.guessText, Tok.raised),
+            ("onHeading/heading", Tok.onHeading, Tok.heading), ("muted/border", Tok.muted, Tok.border),
+        ]
+        for style in Self.modes {
+            let mode = style == .dark ? "dark" : "light"
+            for (name, foreground, background) in textPairs {
+                XCTAssertGreaterThanOrEqual(ratio(foreground, background, style), 4.5, "\(name), \(mode)")
+            }
+            for service in ServiceRegistry.shared.services {
+                XCTAssertGreaterThanOrEqual(ratio(Tok.ai(service.key), Tok.surface, style), 3, "\(service.key), \(mode)")
+                // An AI's color is also the big number on the map's first tile when that AI is picked.
+                XCTAssertGreaterThanOrEqual(ratio(Tok.ai(service.key), Tok.raised, style), 3, "\(service.key), \(mode)")
+                XCTAssertGreaterThanOrEqual(ratio(Tok.ai(service.key), Tok.ground, style), 3, "\(service.key), \(mode)")
+            }
         }
     }
 }
