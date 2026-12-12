@@ -1,0 +1,4 @@
+ok: nothing set fails
+ok: one secret missing fails
+ok: a key that isn't a .p8 fails
+ok: fake values pass
