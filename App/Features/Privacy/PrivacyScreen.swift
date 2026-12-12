@@ -32,7 +32,6 @@ struct PrivacyHome: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Wordmark()
                     H1("Your data rights").accessibilityIdentifier("privacyTitle")
                     if RequestCounts.counts(model.vault.privacyRequests, now: now) == nil {
                         MetaText("Ask companies what they keep, and to delete it.")
