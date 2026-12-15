@@ -1,6 +1,20 @@
 {
-  "checkedAt": "2026-12-08 02:57",
+  "checkedAt": "2026-12-15 10:47",
   "results": {
+    "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/",
+      "hash": "1668025a61a51fa62d3eb8f6d59b1d39a7222c355d8bf6d853c53ef981949571",
+      "status": "ok"
+    },
+    "https://apps.apple.com/app/muse-from-meta/id6760173601": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://apps.apple.com/us/app/muse-from-meta/id6760173601",
+      "hash": "59c1a92b192394535c31fd7c2886be07bc6ee57849d0ba3f6b5025da826fa3fc",
+      "status": "ok"
+    },
     "https://arxiv.org/abs/2505.23270": {
       "changed": false,
       "code": 200,
@@ -21,12 +35,12 @@
       "finalUrl": "https://claude.ai",
       "status": "couldn't check"
     },
-    "https://copilot.microsoft.com": {
+    "https://copilot.com": {
       "changed": false,
       "code": 200,
-      "finalUrl": "https://copilot.com/",
+      "finalUrl": "https://copilot.com",
       "hash": "fa48e19a2afcf0a0fff73af3ac90a610f077f57971bfbabd0f38abc7575df1fa",
-      "status": "moved"
+      "status": "ok"
     },
     "https://cppa.ca.gov/webapplications/complaint": {
       "changed": false,
@@ -43,10 +57,10 @@
       "status": "ok"
     },
     "https://eur-lex.europa.eu/eli/reg/2016/679/oj": {
-      "changed": false,
-      "code": 200,
+      "changed": true,
+      "code": 202,
       "finalUrl": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
-      "hash": "538502c691ffac08cc61c28b3d135bead662ad2def0c0719d2184273188bf77f",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "status": "ok"
     },
     "https://gemini.google.com": {
@@ -64,31 +78,31 @@
       "status": "ok"
     },
     "https://help.openai.com/en/articles/20001057-right-to-be-forgotten-and-personal-data-removal-from-chatgpt": {
-      "changed": false,
+      "changed": true,
       "code": 200,
       "finalUrl": "https://help.openai.com/en/articles/20001057-right-to-be-forgotten-and-personal-data-removal-from-chatgpt",
-      "hash": "44afe155225cc8af16f9f791512df44d4879db42064aacb68c7861c3dd0e5dd5",
+      "hash": "e3922904b5bef78b7d07e3ffb7fd80cff8002a55f461f19e51bd0283b130c4cc",
       "status": "ok"
     },
     "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance": {
-      "changed": false,
+      "changed": true,
       "code": 200,
       "finalUrl": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
-      "hash": "62f04087aaa8c2c08f9eba6d3c0aa72e802c72a85ca0976239ee7a291d38a158",
+      "hash": "08838e2f91f9c095cc9704c2862501b130d0805aa66ed509775fff0b24e3f882",
       "status": "ok"
     },
     "https://help.openai.com/en/articles/7260999-how-can-i-export-my-data-from-chatgpt": {
-      "changed": false,
+      "changed": true,
       "code": 200,
       "finalUrl": "https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data",
-      "hash": "0760941ab36e777b3213dcc5fe8f48f04e131a7f4e1882aa486e1fa5e4beed6f",
+      "hash": "252b9e7573936c268fbe5eafd6dc8c7f7f9397a77e3ccbc7b390022200f25a62",
       "status": "ok"
     },
     "https://help.openai.com/en/articles/8590148-memory-faq": {
-      "changed": false,
+      "changed": true,
       "code": 200,
       "finalUrl": "https://help.openai.com/en/articles/8590148-memory-in-chatgpt",
-      "hash": "dea4954b3ecc13d7d2e14983859c2743c6c7c62ebfa2a9e9fee9a7c7cdd08aab",
+      "hash": "b5d92ed57865558999089ab19cae2a96621eddea91696af133ce65e2676b6eea",
       "status": "ok"
     },
     "https://help.x.com/using-x/about-grok": {
@@ -104,18 +118,19 @@
       "hash": "2a5aa89bb26c5745993f709c51013dc78ef29c9bc75bbc581faec33dbf029696",
       "status": "ok"
     },
+    "https://le.utah.gov/xcode/Title13/Chapter61/13-61-S203.html": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://le.utah.gov/xcode/Title13/Chapter61/13-61-S203.html",
+      "hash": "53aa3ef3aad15cef37c65cd2caa1ebb870c0e734c541f382c6d2302bb10f20df",
+      "status": "ok"
+    },
     "https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-personalization-memory": {
       "changed": false,
       "code": 200,
       "finalUrl": "https://learn.microsoft.com/en-us/copilot/manage/copilot-personalization-memory",
       "hash": "2d9f2c671c1652a9a366fbb037f3fea07b56cd140d4ee18e5e6aadc79df541c9",
       "status": "ok"
-    },
-    "https://njconsumeraffairs.gov/ocp/Pages/NJ-Data-Privacy-Law-FAQ.aspx": {
-      "changed": false,
-      "code": 404,
-      "finalUrl": "https://dca.njoag.gov/ocp/Pages/NJ-Data-Privacy-Law-FAQ.aspx",
-      "status": "broken"
     },
     "https://njconsumeraffairs.nj.gov/file-a-complaint/": {
       "changed": false,
@@ -139,10 +154,10 @@
       "status": "ok"
     },
     "https://openai.com/index/response-to-nyt-data-demands/": {
-      "changed": false,
+      "changed": true,
       "code": 200,
       "finalUrl": "https://openai.com/index/response-to-nyt-data-demands/",
-      "hash": "531a5899a0769bd6322e26eac99ce3bed9bacb7e175cc23c276793f9f1da8863",
+      "hash": "fc9377e8ae2b7a4e49f0541e32afbdb62ad31afc022a2e1bc5508276afc3828d",
       "status": "ok"
     },
     "https://openai.com/policies/privacy-policy/california-privacy-rights-reporting/": {
@@ -153,10 +168,10 @@
       "status": "ok"
     },
     "https://privacy.ca.gov/complaints/": {
-      "changed": false,
+      "changed": true,
       "code": 200,
       "finalUrl": "https://privacy.ca.gov/submit-a-complaint/ccpa-complaints/",
-      "hash": "495706d080ce005dd4fa204083e4d6053b1c3e06cf54e4fb2f60db946722c1ef",
+      "hash": "8d39fc3d3bff76867d56cca9776305b99daae12351197b7f2c1684954e00194a",
       "status": "ok"
     },
     "https://privacy.claude.com": {
@@ -167,17 +182,17 @@
       "status": "ok"
     },
     "https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data": {
-      "changed": false,
+      "changed": true,
       "code": 200,
       "finalUrl": "https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data",
-      "hash": "5abf3a6afd52ee2be8655bed5241f568d863036c0714da02406e48d2d4d8d90f",
+      "hash": "30e0f53971e8d1b06acf17d84cfb9512eccdbf615de9cf684c9f0e5b057ef509",
       "status": "ok"
     },
     "https://privacy.claude.com/en/articles/12109829": {
-      "changed": false,
+      "changed": true,
       "code": 200,
       "finalUrl": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
-      "hash": "d61d26f47bc474b5ea50ee02f175709a7236ca9c4ac834d6c180450cea9e9254",
+      "hash": "e1598e5d8b696a029d5e467dfbb697f48ba47309c7510362db987d1645aef815",
       "status": "ok"
     },
     "https://privacy.claude.com/en/articles/15865314-privacy-rights-requests-relating-to-anthropic-s-training-data": {
@@ -193,6 +208,20 @@
       "finalUrl": "https://privacy.openai.com",
       "status": "couldn't check"
     },
+    "https://pub.njleg.gov/Bills/2024/PL25/367_.HTM": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://pub.njleg.gov/Bills/2024/PL25/367_.HTM",
+      "hash": "f635946b23af2123e63cc8063fdbfeebfcdb42b657a64875a77ed674bec609bc",
+      "status": "ok"
+    },
+    "https://pub.njleg.gov/bills/2022/PL23/266_.HTM": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://pub.njleg.gov/bills/2022/PL23/266_.HTM",
+      "hash": "bb412fecd453e8eff545d73ee14eb356d983ef5c7dc3730fe67b2410bdd34c58",
+      "status": "ok"
+    },
     "https://reportfraud.ftc.gov": {
       "changed": false,
       "code": 200,
@@ -200,25 +229,39 @@
       "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "status": "ok"
     },
-    "https://support.claude.com/en/articles/11817273": {
+    "https://spacexsi.com/legal/faq": {
       "changed": false,
       "code": 200,
+      "finalUrl": "https://spacexsi.com/legal/faq",
+      "hash": "a9198754c0d50f6844f5aa7a8d0fb004ac47391799fb3071e4c65a2b191ffe2d",
+      "status": "ok"
+    },
+    "https://spacexsi.com/privacy-portal": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://spacexsi.com/privacy-portal",
+      "hash": "9936f589649e04231a816da11bb58c5a0d30592c18e8a63954290c7fee5fa7b9",
+      "status": "ok"
+    },
+    "https://support.claude.com/en/articles/11817273": {
+      "changed": true,
+      "code": 200,
       "finalUrl": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context",
-      "hash": "57356282e649b97b1eb3bfced27c23e5dcd3d91abb1d7c4417402e7d225adf58",
+      "hash": "c4120aff8b33f05bb34655cd9972521f4dd3749a156566aba567aebe23a961d2",
       "status": "ok"
     },
     "https://support.claude.com/en/articles/9450526": {
-      "changed": false,
+      "changed": true,
       "code": 200,
       "finalUrl": "https://support.claude.com/en/articles/9450526-export-your-claude-data",
-      "hash": "cc917f4a83bee1da18b996feda5d7cf569e6ae3241cfe81bda056e8de3d68dee",
+      "hash": "cec9549d36cf07a8a299eca6ecddcc0a5898dd5ba06498071f29aeb8c3397da4",
       "status": "ok"
     },
     "https://support.google.com/gemini/answer/13594961": {
-      "changed": false,
+      "changed": true,
       "code": 200,
       "finalUrl": "https://support.google.com/gemini/answer/13594961",
-      "hash": "3f64b94ab04d53315f157cd64e0cf04f7fb7b8aa8e2b6ad2d5d922cca1ac155c",
+      "hash": "fb96fa52ba93e6f4b450a4c15405b39b4ecb6773846cb46a4c423697aaa1c614",
       "status": "ok"
     },
     "https://support.google.com/gemini/answer/16413516": {
@@ -264,17 +307,45 @@
       "status": "ok"
     },
     "https://techcrunch.com/2025/04/16/xai-adds-a-memory-feature-to-grok": {
-      "changed": false,
+      "changed": true,
       "code": 200,
       "finalUrl": "https://techcrunch.com/2025/04/16/xai-adds-a-memory-feature-to-grok/",
-      "hash": "c0a2c16484c4e9ae2cbbe68ac0b7f815a8cb55df83886c1f0a44be677082de46",
+      "hash": "9a77a8aaa71c7119f277787fdc115fe659e71a07e20b7a34484e1c91ca3f737f",
       "status": "ok"
     },
     "https://www.anthropic.com/legal/privacy": {
-      "changed": false,
+      "changed": true,
       "code": 200,
       "finalUrl": "https://www.anthropic.com/legal/privacy",
-      "hash": "6876cdcd1f81052fabe92f5ef1fc9395aebb3b8572d653aceb70898b33315235",
+      "hash": "52ee18c75645f8e3074e4d01e0a9a2bbdbea1ff09bad27eca49a6d16081fc4f6",
+      "status": "ok"
+    },
+    "https://www.legis.iowa.gov/docs/code/715D.3.pdf": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://www.legis.iowa.gov/docs/code/715D.3.pdf",
+      "hash": "42931c6e4af6fa19739143cda23d300ae5a2dceb5b9862e8d069816d14149d0e",
+      "status": "ok"
+    },
+    "https://www.meta.com/help/superintelligence/1047255454427887/": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://www.meta.com/help/superintelligence/1047255454427887/",
+      "hash": "1adcd9fe22d7d97639588a8d08ddc0b5de35b1343a52e5450de2db720d63c9e3",
+      "status": "ok"
+    },
+    "https://www.meta.com/help/superintelligence/2225571704857152/": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://www.meta.com/help/superintelligence/2225571704857152/",
+      "hash": "e1e3baf38e09e3cf2a745acdd2440b4568366459c0883dceca1a1d11b3e1e4de",
+      "status": "ok"
+    },
+    "https://www.meta.com/help/superintelligence/995796179982326/": {
+      "changed": false,
+      "code": 200,
+      "finalUrl": "https://www.meta.com/help/superintelligence/995796179982326/",
+      "hash": "37fefca31061d99b27d340d039b2b67deeb8ff9ac2b2a163a73103b75d00a851",
       "status": "ok"
     },
     "https://www.microsoft.com/privacy/privacy-support-requests": {
@@ -292,25 +363,11 @@
       "status": "ok"
     },
     "https://www.research.ibm.com/blog/llm-unlearning": {
-      "changed": false,
+      "changed": true,
       "code": 200,
       "finalUrl": "https://research.ibm.com/blog/llm-unlearning",
-      "hash": "3ac08a68f852a22c4411a31be1527d908defc6d8e57c39a12991ad194d88d75f",
+      "hash": "8277604dcdf2f23a5a30db415cb2a173bea4b4099f63426ae4fc4d41180e104d",
       "status": "ok"
-    },
-    "https://x.ai/legal/faq": {
-      "changed": false,
-      "code": 200,
-      "finalUrl": "https://spacexsi.com/legal/faq",
-      "hash": "a9198754c0d50f6844f5aa7a8d0fb004ac47391799fb3071e4c65a2b191ffe2d",
-      "status": "moved"
-    },
-    "https://x.ai/privacy-portal": {
-      "changed": false,
-      "code": 200,
-      "finalUrl": "https://spacexsi.com/privacy-portal",
-      "hash": "9936f589649e04231a816da11bb58c5a0d30592c18e8a63954290c7fee5fa7b9",
-      "status": "moved"
     }
   }
 }
