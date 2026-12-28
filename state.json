@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-12-21 21:39",
+  "checkedAt": "2026-12-28 23:20",
   "results": {
     "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/": {
-      "changed": true,
+      "changed": false,
       "code": 200,
       "finalUrl": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/",
       "hash": "05b01d4e286455fa0acc7c2b5037d9d9ac4c8411c29c5a390532107a1e746fa7",
@@ -12,7 +12,7 @@
       "changed": true,
       "code": 200,
       "finalUrl": "https://apps.apple.com/us/app/muse-from-meta/id6760173601",
-      "hash": "ee0f508a22b238aa0909de8980d9b8336b950b0da6d3adda5cbb1b377605116a",
+      "hash": "a3f357de72b0c296785d4095bf267581e4e67fa74d181ff8005c66a5f16e1e25",
       "status": "ok"
     },
     "https://arxiv.org/abs/2505.23270": {
@@ -58,9 +58,9 @@
     },
     "https://eur-lex.europa.eu/eli/reg/2016/679/oj": {
       "changed": true,
-      "code": 200,
+      "code": 202,
       "finalUrl": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
-      "hash": "538502c691ffac08cc61c28b3d135bead662ad2def0c0719d2184273188bf77f",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "status": "ok"
     },
     "https://gemini.google.com": {
@@ -81,28 +81,28 @@
       "changed": true,
       "code": 200,
       "finalUrl": "https://help.openai.com/en/articles/20001057-right-to-be-forgotten-and-personal-data-removal-from-chatgpt",
-      "hash": "894d64a24c306f81091d8fda9370e423c06618ecb84e2b342c70fe59450ae05e",
+      "hash": "db5e0a709b9610e907be2d3f8dc477698c22aaab6cd589b003ecb2197583595b",
       "status": "ok"
     },
     "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance": {
       "changed": true,
       "code": 200,
       "finalUrl": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
-      "hash": "c455ef431e35bf99117a301095ceacabb1d87f72b27206572b2bdb2cf39d5026",
+      "hash": "b5a5f5d43871488399a0a0afc79fcf0776851af62026ce68b7d030cb8e35b299",
       "status": "ok"
     },
     "https://help.openai.com/en/articles/7260999-how-can-i-export-my-data-from-chatgpt": {
       "changed": true,
       "code": 200,
       "finalUrl": "https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data",
-      "hash": "1fe5fc4012817cfd5fb1eb43f3ca78fb3f2e6c933cd16fdd25cd022ba933d2f2",
+      "hash": "d23d492a63abdc2c7e53ff3f5a6349fecbad215bb5172baeba4910c2d63794c9",
       "status": "ok"
     },
     "https://help.openai.com/en/articles/8590148-memory-faq": {
       "changed": true,
       "code": 200,
       "finalUrl": "https://help.openai.com/en/articles/8590148-memory-in-chatgpt",
-      "hash": "ff61801e673a54b8eac811e007ca36e87f45f0a02d300fda960c03b5dce6adde",
+      "hash": "2f18e9d9319042132b29a6bb741a324f3b092181fd65ded0d453e3f147557132",
       "status": "ok"
     },
     "https://help.x.com/using-x/about-grok": {
@@ -125,7 +125,7 @@
       "status": "ok"
     },
     "https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-personalization-memory": {
-      "changed": true,
+      "changed": false,
       "code": 200,
       "finalUrl": "https://learn.microsoft.com/en-us/copilot/manage/copilot-personalization-memory",
       "hash": "4f7035c8fa5c2184a44ac31d9ee6d9402800c4ff25290255bc1aa73392a3dd2c",
@@ -146,7 +146,7 @@
       "status": "ok"
     },
     "https://oag.ca.gov/privacy/ccpa": {
-      "changed": true,
+      "changed": false,
       "code": 200,
       "finalUrl": "https://oag.ca.gov/privacy/ccpa",
       "hash": "9cb92661dfbee230d9b06a5cf9393db5ef0cabe988e779d179d69dce29df9321",
@@ -156,7 +156,7 @@
       "changed": true,
       "code": 200,
       "finalUrl": "https://openai.com/index/response-to-nyt-data-demands/",
-      "hash": "fbfd2f0f327fc5c072dce971f39462b16f1679d5cd96ce52004f62e0a65a7f00",
+      "hash": "ce79c9c0570b2c9cf43e9f6a4c376cfb8364de833c2852f69a8077199e9ff8f5",
       "status": "ok"
     },
     "https://openai.com/policies/privacy-policy/california-privacy-rights-reporting/": {
@@ -184,14 +184,14 @@
       "changed": true,
       "code": 200,
       "finalUrl": "https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data",
-      "hash": "af029dd4bba61db20e587b92d9c439e9431bf08585c0ec17c2fb7fcc6dbe6556",
+      "hash": "238d3c56423cfea285f65caed67c3b095e8bd4ba40fdfd766a5efe40fcfb46d2",
       "status": "ok"
     },
     "https://privacy.claude.com/en/articles/12109829": {
-      "changed": false,
+      "changed": true,
       "code": 200,
       "finalUrl": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
-      "hash": "e1598e5d8b696a029d5e467dfbb697f48ba47309c7510362db987d1645aef815",
+      "hash": "d61d26f47bc474b5ea50ee02f175709a7236ca9c4ac834d6c180450cea9e9254",
       "status": "ok"
     },
     "https://privacy.claude.com/en/articles/15865314-privacy-rights-requests-relating-to-anthropic-s-training-data": {
@@ -247,18 +247,18 @@
       "changed": true,
       "code": 200,
       "finalUrl": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context",
-      "hash": "6f7469c1e81da323f80657feb56805f34c948616e83803b5df23313dea166eff",
+      "hash": "45fca6ae33d75bce9832898200abea7c8cec4d5a2a8e0975cef9e30e1ede6c78",
       "status": "ok"
     },
     "https://support.claude.com/en/articles/9450526": {
       "changed": true,
       "code": 200,
       "finalUrl": "https://support.claude.com/en/articles/9450526-export-your-claude-data",
-      "hash": "ec246e780c6c65e908e42dcd13cf6c519d8db6ec8150afa3665532af7f3b9488",
+      "hash": "f772a4ac07e6cd441a142d129a5b3801059b0c392d4f3f27bc93453f50fb18e6",
       "status": "ok"
     },
     "https://support.google.com/gemini/answer/13594961": {
-      "changed": true,
+      "changed": false,
       "code": 200,
       "finalUrl": "https://support.google.com/gemini/answer/13594961",
       "hash": "c48f24308042177ab0931b5ae59adeab5329f221b329e9ee45955fafce947e25",
@@ -272,7 +272,7 @@
       "status": "ok"
     },
     "https://support.google.com/gemini/answer/16598469": {
-      "changed": true,
+      "changed": false,
       "code": 200,
       "finalUrl": "https://support.google.com/gemini/answer/16598469",
       "hash": "440bb2437b872f2c001751d6f4ea5e4fb06de8cb2f2734071e8031d844b109bc",
@@ -310,7 +310,7 @@
       "changed": true,
       "code": 200,
       "finalUrl": "https://techcrunch.com/2025/04/16/xai-adds-a-memory-feature-to-grok/",
-      "hash": "1482178391b2bc30b0aa1066b74efe9af32048c9b59136a2c345bc4189c2f92c",
+      "hash": "aedc14b3d088aaed4a6f252fdef6bbe6cbaf70ec39a672611950e6f6b8dab3a9",
       "status": "ok"
     },
     "https://www.anthropic.com/legal/privacy": {
@@ -321,7 +321,7 @@
       "status": "ok"
     },
     "https://www.legis.iowa.gov/docs/code/715D.3.pdf": {
-      "changed": true,
+      "changed": false,
       "code": 200,
       "finalUrl": "https://www.legis.iowa.gov/docs/code/715D.3.pdf",
       "hash": "3edc46b12ec1cf93b2400c0e2e3bc15576eaca9013ab023036c2bc6c142a723e",
@@ -331,21 +331,21 @@
       "changed": true,
       "code": 200,
       "finalUrl": "https://www.meta.com/help/superintelligence/1047255454427887/",
-      "hash": "4183cd2b58dcdb207cf4cb84358e314db11740227baf172d78decf813a5829ff",
+      "hash": "bcc75fde6725fb6f8460c558ff9f60867719ee1ab98321b636e8e511b96dd4d5",
       "status": "ok"
     },
     "https://www.meta.com/help/superintelligence/2225571704857152/": {
       "changed": true,
       "code": 200,
       "finalUrl": "https://www.meta.com/help/superintelligence/2225571704857152/",
-      "hash": "30daa8c3f7053c3d9d35168636692bce1871f7eeb3d8285b9ec111c9914e4afd",
+      "hash": "3827f7ed87ff4db37be1833993445e3d9851ce68b184837c7cee7167e4d2ecaa",
       "status": "ok"
     },
     "https://www.meta.com/help/superintelligence/995796179982326/": {
       "changed": true,
       "code": 200,
       "finalUrl": "https://www.meta.com/help/superintelligence/995796179982326/",
-      "hash": "c0e91f9917bf6d329c45f086f4868bb8bb7e5fa27a3bf980f6b6778d072e9924",
+      "hash": "8c49a5e9674cd3f43d083a43a312317b408041e8b3cbc3d6ebbbb28ae3f0aeea",
       "status": "ok"
     },
     "https://www.microsoft.com/privacy/privacy-support-requests": {
@@ -363,7 +363,7 @@
       "status": "ok"
     },
     "https://www.research.ibm.com/blog/llm-unlearning": {
-      "changed": true,
+      "changed": false,
       "code": 200,
       "finalUrl": "https://research.ibm.com/blog/llm-unlearning",
       "hash": "10ca5378cefb22fbbd7c233847737cae2c9fdd88d87db939bf8df6754c3b8c4c",
